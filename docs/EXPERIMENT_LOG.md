@@ -159,3 +159,20 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/ov-wiring-si337fkd/stdout` | `68da48088691e2fa759f1c9b41d88086a3ecb23d868cf9ba6fc8d14404baba9b` |
 | `evidence-private/ov-wiring-si337fkd/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
 | `evidence-private/ov-wiring-si337fkd/result.json` | `eaf8edc2910b8c372d977aff1ac41684986ef1d9af31ef5d8b9152c202c95e3a` |
+
+## 2026-12-17 22:50~22:56 KST · OpenCL 처리기 모의 검증
+
+- [연산과 측정 구분](ANALYSIS_KO.md), [D10](SCRIPT_ENGINEERING_KO.md)을 적용했다. 로컬 강의 자료 `E850_ARM_GPU_Lecture_16x9.pdf` SHA-256 `cf5613f2eb6ead07eca629553bf0d479f50572700885c504b730d41dfc7b854d` 3·8·12·17쪽, 기존 보드의 Mali 계산 시험과 Khronos 인터페이스를 대조했다.
+- clang AArch64 OpenCL 1.2 문법 진단 0건. 호스트 모의 API를 통해 같은 커널 소스를 스칼라 C로 실행했다. 입력 6개, 출력 3,110,400바이트의 SHA-256은 `200ec5ced1dd15afbe13abe0e94431a66d6b4d5a1b38d881058cdb7d85cddf78`이다. 두 선택 분기, 오류 6개, 해제 후 핸들 0을 확인했다. ARM64 해독기 라이브러리 버전 의존성은 GLIBC_2.17이다.
+- 제한 환경에서 호스트 소켓 sendall이 EPERM으로 거부됐다. 메모리 조각 전달만 통과했다. Unix 소켓 시험은 보드 접근 단계에 포함한다. 실물 Mali 처리와 속도·점유율은 아직 측정하지 않았다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/runtime/decoder.py` | `933af166a6b5d4ed921d26bf40b8fd7339d44044af3616d3d0d90f11695ade90` |
+| `tools/runtime/events.cl` | `83c9bb3c4a89d563f1fdc560fc1c0d2e84245b6c00f0cd6ac6352368f4177839` |
+| `tools/runtime/gpu.py` | `009bf206ffa880bb1bd912d50c97231947a414ec2c652386ac2308fd6895ba7d` |
+| `tests/opencl.c` | `84ae3d3357e0273006bcdfbea64453c503bcfa3c156b57c9999fef1c370c5874` |
+| `tests/test_gpu.py` | `cc5558417ba81e9abd977eb982e5b6f25544b5dfb2ad843cb4c8c4448e13d4d5` |
+| `build/exercises/arm.so` | `ff2ff2f45598ede93525d0b158c7c80fe84a8843ed2bdd6f691eadf36a4b29a9` |
+| `build/exercises/host.so` | `e7bf31303d6f4ba1a04fb1b260fd7d6194b3d37f29d00ac976069cdc535510f0` |
+| `build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
