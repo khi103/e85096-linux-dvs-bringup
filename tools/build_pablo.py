@@ -15,6 +15,8 @@ HW = "sensor/csi2/is-hw-csi-v1_2.c"
 VENDOR = "vendor/default/is-vender.c"
 POWER = "ischain/setup-is-module.c"
 PINS = {
+    "is-device-sensor_v2.c": "455a3bc41d8bad638ac48ce984e9c16b4f559708c6b852727cc0ce014f7bf313",
+    "is-groupmgr.c": "bb7b90b4504cf6b05582e206c7d03c66afbcae7d04a7d488a0cf6f92c0af1ed5",
     POWER: "4ade6bc0a1863976287a3d1dc9a0fba03731e1fd4ac0b291c90b2e3b046b04aa",
     "is-video.c": "a51d73cb7ebc8b3773d7aba514f7a85b6f81cfb5fddad5e2cd2c3a35b6d1f49f",
     "is-device-ischain.c": "f7c1bdb31c34b3566301dadbab4ff3242938bf25b410c59592453ee6d6fb6077",
@@ -145,10 +147,70 @@ static const struct kernel_param_ops dvs_counter_ops = {
                    f"module_param_cb({key}, &dvs_counter_ops, &{key}, 0444);")
     need("static uint e850_csi_err_stop = CSI_ERR_COUNT;" in src and
          "static uint e850_csi_crc_keep;" in src and "e850_csi_crc_count++;" in src, "CSI protection")
-    return src
+    return span(src, "\t\t/* Caller owns the VC framemgr lock.", "\t\tcsi_s_buf_addr(csi, frame, vc);",
+                '''		/* Both the VC and leader framemgr locks are held. The start IRQ
+		 * disarms CTRL, ACT_CTRL still belongs to the active buffer. */
+		struct is_frame *pending = peek_frame(framemgr, FS_PROCESS);
+		u32 __iomem *reg = csi->vc_reg[csi->scm][vc];
+		if (frame->state != FS_REQUEST || csi->dma_batch_num != 1 ||
+		    csi->f_id_dec || test_bit(IS_SUBDEV_VOTF_USE, &dma_subdev->state))
+			return -EINVAL;
+		if (!test_bit(CSIS_START_STREAM, &csi->state))
+			return -EAGAIN;
+		ret = dvs_can_arm(framemgr->queued_count[FS_PROCESS],
+			atomic_read(&csi->vvalid), csi_hw_g_output_dma_enable(reg, vc),
+			csi_hw_g_output_cur_dma_enable(reg, vc),
+			pending ? pending->dvaddr_buffer[0] : 0, frame->dvaddr_buffer[0]);
+		if (ret)
+			return ret;
+''')
+
+
+def stream_sensor(src):
+    src = once(src, "if (!device || (device->sensor_id != SENSOR_NAME_OV5647 &&\n"
+               "\t    device->sensor_id != SENSOR_NAME_S5KRC1S) || device->ischain)",
+               "if (!device || device->sensor_id != SENSOR_NAME_S5KRC1S || device->ischain)")
+    src = span(src, "\treturn !test_bit(sensor->group_sensor.leader.id, &frame->out_flag) ||",
+               "\nstatic int is_sensor_start(", '''	struct is_device_csi *csi = v4l2_get_subdevdata(sensor->subdev_csi);
+	return !csi || !dvs_fend_due(
+		test_bit(sensor->group_sensor.leader.id, &frame->out_flag),
+		test_bit(sensor->ssvc0.id, &frame->bak_flag),
+		frame->fcount, atomic_read(&csi->vblank_count));
+}
+
+static ulong dvs_waiting_line(struct is_frame *frame, void *data)
+{
+	struct is_device_sensor *sensor = data;
+	return !dvs_new_request(
+		test_bit(sensor->group_sensor.leader.id, &frame->out_flag),
+		test_bit(sensor->ssvc0.id, &frame->bak_flag));
+}
+''')
+    src = once(src, "if (fm->queued_count[FS_PROCESS] > 1) {",
+               "if (fm->queued_count[FS_PROCESS] > DVS_LEADERS) {")
+    src = once(src, "frame = peek_frame(fm, FS_PROCESS);\n\tif (!frame || !test_bit(group->leader.id,",
+               '''frame = fm->queued_count[FS_PROCESS] ?
+		find_frame(fm, FS_PROCESS, dvs_waiting_line, device) : NULL;
+	if (!frame || !test_bit(group->leader.id,''')
+    return once(src, "\t/* Busy is a defer, not a failed shot or cancellation of other buffers. */",
+                '''	/* The line IRQ programs the next frame. Link this exact tag to
+	 * the VC before either the DMA or FEND callback can see it. */
+	frame->fcount = READ_ONCE(device->fcount) + 1;''')
 
 
 def modify(name, src):
+    if name in ("is-device-sensor_v2.c", "is-device-csi_v4.c", "is-groupmgr.c"):
+        anchor = '#include "is-core.h"'
+        src = once(src, anchor, anchor + '\n#include "dvs-queue.h"')
+    if name == "is-device-sensor_v2.c":
+        return stream_sensor(src)
+    if name == "is-groupmgr.c":
+        return span(src, "/* One pending shot credit,", "\n\t\t\t}",
+                    '''/* Only one new VC0 address is programmed per line IRQ. */
+				group->init_shots = 1;
+				group->asyn_shots = 0;
+				group->skip_shots = 1;
+				group->sync_shots = DVS_LEADERS;''')
     if name == POWER:
         return span(src, "static int acquire_shared_rsc(", "static int exynos_is_module_pin_debug(",
                     '#include "dvs-power.h"\n\n')
@@ -200,7 +262,7 @@ def prepare(source, out, setfile):
         save(dest/name,data)
         after[name] = sha(data)
     need(set(PINS) | set(replacements) <= set(after), "source inventory")
-    for name in ("e850-dvs-profile.h","dvs-transfer.h","dvs-power.h"):
+    for name in ("e850-dvs-profile.h","dvs-transfer.h","dvs-power.h","dvs-queue.h"):
         data = (DRIVER/name).read_bytes()
         save(dest/name,data)
         after[name] = sha(data)

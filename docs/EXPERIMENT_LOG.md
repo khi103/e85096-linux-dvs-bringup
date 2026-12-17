@@ -111,3 +111,30 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/driver-49rkcz2t/fimc-is.ko` | `a68e4ab2e0c560adbf35faf1c09e54b7ac2c320167f62a15ba65990b5b8fe625` |
 | `build/driver-49rkcz2t/is-cis-s5krc1s.ko` | `d2207d649c17af4eb02e3b792bc507b69d2babe20998b4f68583d52d840b2d1b` |
 | `build/driver-49rkcz2t/modules.json` | `76904ccf68eeaf66b2a94f4398324f4ec6914ca8fa5a833b3f6530ea4fb02310` |
+
+## 2026-12-17 22:42 KST · 연속 수신 후보와 이벤트 해독 모의 시험
+
+- 원인은 OV5647 한 번에 한 버퍼 방식에서 동작 중인 DMA가 끝날 때까지 다음 요청을 연기하는 점이다. DVS 연속 입력에서 스캔이 빠질 수 있다. [D07·D08](SCRIPT_ENGINEERING_KO.md)과 [재현 명령](DRIVER_KO.md)을 적용했다. 원본 트리와 보드에는 손대지 않았다.
+- PC ASan·UBSan, ARM64 정적 빌드와 QEMU에서 같은 결과다. 256개 완료 순서 패턴, 총 262,144쌍, 잘못된 상태·주소 12개를 확인했다. 실제 IRQ 부하는 미측정이다.
+- 정상 해독 512행, 2,560이벤트, 시계 순환 1회. 오류 14가지, 미동기화 시작, 60 ms 경계 3개, 동일 위치 잡음 제거와 그룹 경계를 확인했다. 검출한 60 ms 구간마다 필터 통과 이벤트의 증가량과 극성별 격자 합을 비교했다.
+- 직전과 같은 원본 구성에서 모듈을 다시 빌드했다. 3개 import 25·306·20개, export 52개, 소유자·CRC 모두 일치했다. 검토된 미사용 RGB 보조 함수 8개만 진단됐다. 실제 DMA 성공 판정은 보류한다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/build_pablo.py` | `3ae8c8328981d18d7d830f8d631f8480317fe7152e7720334d1d89c267acb9be` |
+| `tools/driver/dvs-queue.h` | `4e7a7914a1efb7d0203201136a10324cf787ea745c1552e6f52b8f617570f75f` |
+| `tools/runtime/events.h` | `f76fd37de5d0816d71bdd4eb4a1fe5fb15b4ddb90a8ef93ecd0fd4cc19c49c5e` |
+| `tools/runtime/events.c` | `c84e76b08a81685b881867313889931618db5a576285f4e8aa31ecf0d9012ed3` |
+| `tests/queue.c` | `8a328473ebdfe36df2ba37e2a76667a3c43b0c5c966fe3df3417d88253007c5d` |
+| `tests/parser.c` | `fa4cdc6efc7774af1625c8734ce1ebf11939564ffabc30f336238c47a858bfde` |
+| `build/exercises/queue` | `ee955128c7a317646a906b9de3923c3e7c756ed46d75f61888b02c7efdce1bc8` |
+| `build/exercises/parser` | `273c62ad3148cb83e29e5559d5604856aabb5ea381897131c8ff518b2b4a6031` |
+| `build/exercises/arm-queue` | `657e249adfa78dc826f1c1f894e1710191640e56ca71a5973a7879fb714a4e56` |
+| `build/exercises/arm-parser` | `cbfa2afd80a18edb5b1411bf101b880d2223168837ac811a5c2afe629d3bc848` |
+| `build/driver-l_8953dn/inputs.json` | `d656404ee5e35c4d809c36be5917a746ca0f4cb73ce985714d6fa5d2d14d210a` |
+| `build/driver-l_8953dn/sources.json` | `3ee91ba2fcaf396a7022a967c3d1253dcc5dd931187d9097ab908451ea32ca4d` |
+| `build/driver-l_8953dn/e850-dvs-ports.ko` | `f4eca2ae06a8a4512e1a84cd8897461948d7cae07c75d1665042de00c403d291` |
+| `build/driver-l_8953dn/fimc-is.ko` | `f843495d6b6c4fdc992c4f487eb05001a851b59768b873e0185a06db46f5041d` |
+| `build/driver-l_8953dn/is-cis-s5krc1s.ko` | `c2085bb351df07f74e0c38421e831270b242a986e0204475587930de04833043` |
+| `build/driver-l_8953dn/modules.json` | `413872e883756fd92cf60c8a53d33b54946c0fa2581d0628e41fb6660e1e4e8c` |
+| `build/driver-l_8953dn/pablo.err` | `f614e7896ca11e0bf4ef74ecce0239a59678561561090416c10128b8fc10e35a` |

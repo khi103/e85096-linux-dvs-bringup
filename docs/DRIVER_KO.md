@@ -48,3 +48,27 @@ done
 ```
 
 C 검사기는 실제 드라이버에 들어가는 헤더와 합성 레지스터 표, 가상 전원·전송 함수를 사용한다. 짧은 전송, NACK, 잘못된 값, 순서 오류, 점유와 정리 중 실패를 확인한다. 보드의 아날로그 전압·타이밍과 커널의 실제 드라이버 호출 순서는 별도 실험이다.
+
+## 버퍼 소유권과 이벤트 해독
+
+- 수신부의 의도는 센서 그룹에서 리더 3개까지 처리 중인 상태로 두고 VC0에는 동작 중 1개와 다음 1개까지만 제공하는 것이다. DMA 시작 인터럽트 뒤 CTRL의 다음 명령이 비었고 ACT_CTRL의 동작 상태와 큐의 소유권이 맞는지 확인한다. [검사식](../tools/driver/dvs-queue.h)은 1 MiB 범위의 겹침과 잘린 주소를 거부한다. 기존 OV5647 대기 방식은 해당 프로필에 그대로 있다.
+- 라인 인터럽트에서 다음 프레임을 예약한다. 리더의 발행 기록과 아직 반환받지 못한 VC0 비트는 따로 관리한다. 실제 FEND 카운터와 VC0 완료가 두 가지 모두 충족돼야 리더를 돌려준다. 중도 정리 오류와 정상 수신을 분리한다.
+- [해독기](../tools/runtime/events.c)는 8192 × 128바이트를 한 묶음으로 본다. 각 행은 빅엔디언 32비트 단어와 0 패딩으로 이뤄진다. [참고한 형식](https://github.com/khi103/e85096-dvs-bringup/blob/e514a95b4df96ef0d8406793fbfa10442339886a/tools/linux510/dvsview.c#L28-L34)에 따라 단일·복수 그룹, 열, 기준 시각과 하위 시각, 스캔 종료 번호를 구분한다. 물리 좌표, 행 끝과 시계 순환을 검사한다. 첫 묶음에서 기준이 없는 앞부분은 별도 계수한다. 비트 수정이나 시각 보간은 하지 않는다.
+- 센서 시각 60 ms마다 480×360 극성 지도와 160×120의 ON·OFF 두 채널을 만든다. 1 ms 구간 2개를 보관한다. 자기 자신을 제외한 8개 이웃 중 현재 또는 직전 구간에 반응한 픽셀이 있으면 동작 분석에 넣는다. 미지원 이벤트는 원시 계수에 남긴다. 표시 단계는 별도 3×3 이웃 검사로 밝기를 정한다.
+- 모의 시험은 하드웨어의 IRQ 전달 시점, DMA 내용·지속률과 CIS 실제 전압·타이밍을 검증할 수 없다. 실제 첫 실행에서는 보호 상태, CSI 오류, 양쪽 큐 반환, 스캔, 시각, 마지막 행과 정리 결과를 함께 판정한다.
+
+```bash
+umask 077
+mkdir -p build/exercises
+for check in queue parser
+do
+  src=("tests/$check.c")
+  if [ "$check" = parser ]; then src+=(tools/runtime/events.c); fi
+  gcc -Wall -Wextra -Werror -std=c11 -O2 -g -fsanitize=address,undefined \
+    -fno-sanitize-recover=all "${src[@]}" -o "build/exercises/$check" || exit 1
+  ASAN_OPTIONS=detect_leaks=0 "build/exercises/$check" || exit 1
+  aarch64-linux-gnu-gcc -static -Wall -Wextra -Werror -O3 -std=c11 \
+    "${src[@]}" -o "build/exercises/arm-$check" || exit 1
+  qemu-aarch64-static "build/exercises/arm-$check" || exit 1
+done
+```
