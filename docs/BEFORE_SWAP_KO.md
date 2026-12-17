@@ -8,8 +8,10 @@
 2. DVS 창 안쪽 **Close**를 누른다. Xfce 바탕화면의 **Power Off**를 열고 **Power off the E850 board?** 창에서 **Power Off**를 클릭한다. Enter와 Esc는 취소다. Windows 뷰어의 X는 접속만 닫는다. 보드의 물리 버튼이나 셸의 종료·재부팅 명령으로 이 단계를 대체하지 않는다.
 3. 오류가 없고 보드가 정상 종료를 마쳤는지 확인한다. 이미 연결된 UART로 담당자가 [정상 종료 기록](STARTUP_KO.md)을 확인할 수 있다. 마지막 표시가 `reboot: Power down`이다. 원격 화면 단절, 동작등 소등 또는 COM 포트 소실 하나만으로 판단하지 않는다. 종료 경고가 뜨거나 완료가 불분명하면 **DC를 유지하고** 원인을 확인한다. 전원을 강제로 끊지 않는다.
 4. 종료 완료 뒤 DC, J1 USB, UART 어댑터 등 **모든 급전 경로를 분리**한다. 잔류 급전 가능성이 없어야 한다. OV5647과 원래 리본을 함께 보관한다. [아래의 모듈·접점 확인](#4-단안-dvs와-리본-확인)을 마치고 사용자 본인이 CN4에 DVS 리본을 일자로 끝까지 넣어 양쪽 잠금을 확인한다. 센서 쪽과 J4 배선은 유지한다.
-5. 기존 유선 PC가 로그인되어 있고 기존 Wi-Fi와 원격 연결 대기 프로그램이 준비돼 있어야 한다. 평상시 운용에 UART와 J1 USB를 다시 연결할 필요가 없다. 결선 확인 후 기존 DC를 연결하고 [SW2 POWER를 3초 넘게 한 번 눌러](https://www.96boards.org/documentation/consumer/e850-96b/hardware-docs/files/e850-96b-hardware-user-manual.pdf#page=11) 기동한다. 부팅 중 키 입력이나 별도 앱 실행은 필요 없다.
+5. 기존 유선 PC의 로그인, Wi-Fi와 원격 연결 대기 프로그램을 유지한다. UART와 J1 USB를 다시 연결할 필요가 없다. 결선 확인 후 기존 DC를 연결하고 보드에 **POWER**라고 표시된 기존 전원 버튼을 [3초 넘게 한 번 눌러](https://www.96boards.org/documentation/consumer/e850-96b/hardware-docs/files/e850-96b-hardware-user-manual.pdf#page=11) 기동한다. 부팅 중 키 입력이나 별도 앱 실행은 필요 없다.
 6. 원격 화면의 `CHECKING`은 검사 중이다. `LIVE`가 되고 수신 묶음 수가 계속 증가하며 손을 천천히 움직일 때 극성 지도가 바뀌는지 확인한다. 창이 사라지거나 기동이 실패하면 재부팅, 전원 재인가, 케이블 변경 없이 현재 상태와 시간을 보존한다.
+
+공식 매뉴얼의 [부품 표 6쪽](https://www.96boards.org/documentation/consumer/e850-96b/hardware-docs/files/e850-96b-hardware-user-manual.pdf#page=6)과 [버튼 설명 11쪽](https://www.96boards.org/documentation/consumer/e850-96b/hardware-docs/files/e850-96b-hardware-user-manual.pdf#page=11)에 적힌 전원 스위치 번호가 서로 다르다. 실물의 **POWER** 표시로 확인하고, 번호만으로 버튼을 고르지 않는다.
 
 ![교체 전 실습 보드의 Ready for shutdown 문구와 오른쪽 위 Close 버튼](evidence/dvs-ready-20261218.png)
 

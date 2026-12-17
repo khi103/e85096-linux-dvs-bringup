@@ -605,3 +605,25 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/export-FKNOW9O3/project/build/my-training/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/export-FKNOW9O3/project/build/my-training/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 | `docs/REPORT_EVIDENCE_KO.md` | `3dbad19c72a77abdd8602eeb431191ccc1b0686ea1993c2a6bba34bfe4907f75` |
+
+## 2026-12-18 01:03~01:07 KST · 기동 대기 한 시간 실측, 전원 버튼 표기 정정과 원격 일치 확인
+
+- `b20b3cb`의 `python3 -IB tools/rollout.py --standby-span`으로 01:06:40 KST에 SSH 관측을 완료했다. 00:06:34 READY 확인으로부터 3,606초가 경과했다. 00:25의 화면 관측 이후 보드 단조 시계 기준 2,477초가 지났다. 같은 부팅 b0a48e4d와 서비스 PID 1658, 시작 시각 908517429 µs 일치. 서비스 경과 3,658초, 재시작 0, 원격 뷰어 한 개, 셸 콘솔 점유 프로그램 0개였다.
+- DVS 모듈 세 개 유지, 저전력 센서·코어, LDO32 비활성·사용자 0, CIS 0과 CSI CRC 0이다. 서비스와 네트워크 검사 통과. 화면 2.365초 동안 시계 지문 3종과 같은 대기 문구를 확인했다. 이번 표본 최고 44°C, 최종 G3D 37°C, LITTLE0 39°C, LITTLE1 38°C. 관측 사이 모든 순간의 최고 온도를 측정한 값은 아니다. SSH만 사용했고 전원과 센서, 배선과 설치본은 그대로 두었다.
+- 전원 버튼의 번호를 [공식 표 6쪽](https://www.96boards.org/documentation/consumer/e850-96b/hardware-docs/files/e850-96b-hardware-user-manual.pdf#page=6)과 [11쪽 본문](https://www.96boards.org/documentation/consumer/e850-96b/hardware-docs/files/e850-96b-hardware-user-manual.pdf#page=11)이 다르게 썼다. 11쪽의 번호를 사용했던 [교체 안내](BEFORE_SWAP_KO.md)를 고쳤다. 사용자가 기존에 확인해 쓴 실물 POWER 표기를 우선하고, POWER 기동 시 누르는 시간은 11쪽의 3초 초과를 적용한다.
+- GitHub에서 사용자 DVS 저장소의 비공개 설정과 기본 main, 읽기·쓰기 권한을 확인했다. b20b3cb 기준 문서·코드 등 12개와 인용한 포크 원본 5개의 Git 객체 지문을 대조했다. 포크의 비교 대상은 ff875bb8에서 e514a95b까지 46커밋이다. 이 프로젝트 26개 커밋이 참조하는 파일 객체 241개 중 금지한 원본 경로·형식 및 대표적인 토큰과 개인키 패턴의 일치는 0건이다. 검사는 알려진 패턴만 다룬다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `2a175b98061a94c73e6ff150a08f11a4d8d1e0b9b37f51865e61dec413d678cc` |
+| `tools/field_check.py` | `49ecd576537ab0bf38ca564d253e892afed4238652c2e1a0944053f15677e9f3` |
+| `evidence-private/run-view-ready-vxc30yy_/view.out` | `b377a597978d39cb38aab37b24b46031bcd09880761b7a0d8ac02c94fc518100` |
+| `evidence-private/run-standby-span-ug3isxpt/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-standby-span-ug3isxpt/identity.out` | `d455f66ed043df263eb1e37de5edf4cd107e640ccc09a64690e5efd41341e1ac` |
+| `evidence-private/run-standby-span-ug3isxpt/diagnostic.py` | `7ffa9236a7a56c650b19cc512841d13ed8b41263b489df602f02169462c8f076` |
+| `evidence-private/run-standby-span-ug3isxpt/diagnostic.out` | `f76f7dba9ab45ab2dcbd8d711859eb892ddf09786c1c7916626a1cd5c0b41668` |
+| `evidence-private/run-standby-span-ug3isxpt/view.py` | `dd6da5e97f644636dabab757aed152d0c4a3bdc8ecf0d8e4f9e0bde866308235` |
+| `evidence-private/run-standby-span-ug3isxpt/view.out` | `c90cd01c0b1a020688159c396b93ecaf40596d6971df4cc28d40d02ccd38cbab` |
+| `evidence-private/run-standby-span-ug3isxpt/success.json` | `943dd811821ec33fae086d9b64799554737f830c638575aef806efda9c257276` |
+| `docs/BEFORE_SWAP_KO.md` | `95738959969f64f58c602e4545f52e65e3eddec979cb69544aaa90331eb57ccf` |
+| `docs/REPORT_EVIDENCE_KO.md` | `3684cb6eb4511320e17ed4515795e51ac188d7e63b54df00c70242ef4dbfe571` |
