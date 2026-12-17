@@ -201,158 +201,22 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
-## 2026-12-18 00:05 KST · 프로그램 교환과 새 상태 확인의 프로세스 분리
+## 2026-12-17 23:03~23:13 KST · 연속 보호와 표시 통합 모의 시험
 
-- bb3f3d8에서 보존 기록과 실제 로그가 순번 442부터 중첩했고 2508까지 검증했다. 네 파일을 변경한 묶음과 이전 묶음의 원자적 교환 성공 후 이전 Python 모듈이 새 REVIEWED 단계를 읽지 못했다. 실기 확인 결과 같은 b0a48e4d에서 전이 3, 포트와 FIMC만 적재, 전원 꺼짐, 센서 사용자 0이다. 기존 서비스 실패 상태도 보존됐다. 교환을 반복하지 않는다.
-- 교환은 새 상태 JSON 원문의 읽기 대조까지만 수행한다. 시작은 새 프로세스에서 현재 표와 보존한 전체 표, 직전 선택과 네 로그, 현재 모듈과 실제 무점유를 확인하는 경로로 분리했다. PC에서는 두 단계의 작업 범위와 26줄의 별도 시작 프로그램을 검사했다. 조회 결과에도 실제 선택 파일에 기록된 지문과 호스트 기대값을 구분한다.
-
-| 항목 | SHA-256 |
-| --- | --- |
-| `tools/registration.py` | `6557433fb0b911b7a25c648b94fb4a025ead2cfe61e4c96de37794645151b34f` |
-| `tools/rollout.py` | `ff93e9c074875a360e53233c7f175db5ba6c8478733c83a65f9ab8bfc85407e0` |
-| `tools/hardware_trial.py` | `2fdf188375990e7b2629019ef8059ee906b9375dfb7f331e6aef1f69c6ce7627` |
-| `tests/test_registration.py` | `27f7dbe9942eddf570658772476a446b15653f87e73d8301cbfeb70ada4ab453` |
-| `evidence-private/dvs-correction-xkg5l4m4/target.py` | `13e2bea2d605cb01e65ecada6885bd7acea65c37f53a3b9a394f7eea0f9656c4` |
-| `evidence-private/dvs-correction-xkg5l4m4/result.json` | `1bc017a7c39f3fa2ef2c2d5f346fc95adb4948a0e7d971a6b9d4612adf2d9177` |
-| `evidence-private/dvs-status-4va0vznm/target.py` | `b082041541731181da6de4360550d7e8be455cac02e505c4a106f1aaadcc1fc3` |
-| `evidence-private/dvs-status-4va0vznm/result.json` | `e09b06eafa4d60bcb41e16b1f84177a943857d7c0906fba0520597e580142dbc` |
-
-## 2026-12-18 00:03 KST · 등록 이력의 커널 링 재정렬
-
-- 0f9afc0의 동일 부팅 사전 대조에서 EPIPE로 중단했다. 별도 읽기 진단에서 장치 두 개는 정상이고 기존 파일들과 FAILED 상태가 그대로임을 확인했다. 첫 번째 기록 결합은 0~2484에 성공했으나 그 직후 원본을 두 번째로 단독 판독하면서 EPIPE를 받았다. 교환과 모듈 시작 전이다.
-- 등록 확인과 서비스의 이력 재구성 모두 D04의 검증된 join_records를 사용하도록 통일했다. 부팅 저장본의 지문, 마지막 구간 중첩과 같은 원문을 확인하고 그 이후에는 EPIPE·누락을 거부한다. 실제 UART 기반 PC 재생 중 초기 EPIPE를 추가하고 중첩 뒤 EPIPE를 포함한 손상 이력 5건을 거부했다. 68줄 정적 송신 검사 통과.
+- [수신·표시와 보호 경계](ANALYSIS_KO.md)와 D12를 적용했다. 실제 배치 전 PC에서 완전한 입력 경로를 확인했다. 처음에는 시험기에서 상대 경로를 파일 지문 함수에 넘겨 중단했다. 호출부를 절대 경로로 고치고 링크 검사는 유지했다.
+- 정상 상태 전이 14개, 잘못된 전이 10개와 커널 오류 17개, 온도 75999 허용·76000부터 중단, 비활성·비정상 센서, CRC 카운터 증가와 쓰기 가능 상태를 구분했다. 수신 종료 전이 추가 후 버퍼 회수·15개 오류 회귀 시험도 통과했다.
+- PC 모의 실행으로 합성 183묶음, 192구간, 동작 추론 56회, 표시 비교용 지문 8개, 연산 비교 18회. 실물 판정 모의 경로는 16번째 쌍에서 조건 충족, 이후 순번 1개 누락을 검출했다. Python 3.11 문법 검사 통과. Tk·X11 실제 화면, Mali, 보드 배치와 전원 전환은 여전히 미검증이다.
 
 | 항목 | SHA-256 |
 | --- | --- |
-| `tools/registration.py` | `3003adbc0c7839a92fc636e4e3426a1261b76c14d189e84cecf46b3823e494e2` |
-| `tools/rollout.py` | `f6b2a64a0b67ba1d9fd2ba26a4ce28138d83834e5f3fce7d26404e0b94cfe05d` |
-| `tools/runtime/protection.py` | `a3662a7953d93384d57aa26269eab973462e8ef2d23d1724ee924d7834cbe28f` |
-| `tests/test_registration.py` | `4dd5b629558fb5caaf53de301215a3c5493ec89d35fc9f10886b137e6199af17` |
-| `evidence-private/dvs-correction-pven1ui0/target.py` | `043952843b2b2e5f3566b5342b061cc6ddc4172850abedba94c6193cad57d957` |
-| `evidence-private/dvs-correction-pven1ui0/result.json` | `f1288da95685d6b4b6edf903e9512f4d63fb97cd7c5c6abe8ff5ce5ec8624ecf` |
-| `evidence-private/dvs-review-ldgizrkb/target.py` | `ddda895fd2c2ecf77681e9425b8781be56e1e9828ec0fe222ff893077f063039` |
-| `evidence-private/dvs-review-ldgizrkb/result.json` | `bfac90c3401bf77ae00d1dd2eda3ff245ff65db5e9026c85d2df52923aab77fa` |
-| `build/delivery-00h93lst/install.zip` | `9fa9bdbcc182a2ae8bfbeaa8eeee99077e38e6ca213e68a5459a43579158355b` |
-| `build/delivery-00h93lst/replay.zip` | `2ccaaabf785e930a972dc38d4f2381c95afa0c4044f3034b42f453c185b775f4` |
-
-## 2026-12-18 00:01 KST · 등록 이력의 실기 대조와 한정 수정 시험
-
-- dc46fbc의 읽기 검사에서 원본 커널 기록 0~2443, 보호 지표 4개와 UART 원본을 대조했다. 최초 검사기에서 보존한 2084~2386의 22981바이트가 모두 일치했다. 포트와 FIMC 두 모듈의 지문·live 상태, 코어·센서·포트 바인딩, 미결합 7-0010, LDO32 비활성, CSI 보호를 확인했다. 초기 구간 보호 27회 최고 51°C, 대조 직후 최고 42°C.
-- 기록 순번 2084가 전용 DTB, 2366이 코어 준비, 2386이 VC0 준비 전 -11, 2393이 센서 준비, 2410이 포트 완료다. 조회 28건의 순서와 내용 SHA-256 `0e7d36c1ee43b83b36a7913879d1ad13caa6fe7efdee8392a14ce11dff12c64e`가 UART와 일치했다. CIS 시도, 사용자에 의한 센서 사용과 전원 제어가 없었다.
-- 해당 버전의 준비 전 호출 위치·단계·반환값·개수만 분류한다. 실제 UART 원문을 PC에서 재생해 23+5를 확인했다. 경계 오류 17종과 이력 오염 4종을 차단했다. 호출 대역에서 남은 모듈 1개만 선택했다. 보호·전원 상태 전이와 PC 디렉터리 교환, systemd 설정과 전이 11종 검사를 통과했다.
-- 실기 반영 후보는 boot, panel, protection, selector 네 Python 파일과 그 지문만 변경했다. 원본 21개·로드 모듈·다른 입력을 그대로 확인한다. 같은 부팅에서 과거 증거를 먼저 보존해 원자적으로 교환한 뒤 승인을 한 번 소비한다. 67줄의 수정 명령과 23줄의 확인 명령을 PC에서 정적으로 검사했다.
-
-| 항목 | SHA-256 |
-| --- | --- |
-| `evidence-private/dvs-review-tyzxq_fz/target.py` | `2c73c3e2f1e19519338c0ef763bb9f977846a08d4615326e65a67c26dd0fa043` |
-| `evidence-private/dvs-review-tyzxq_fz/result.json` | `a5fd0764021cf17d7f056ad75c116b59ce8674edab48436c2b9c8635349b6c99` |
-| `tools/registration.py` | `50ad2d30036e73911be043d8130f718678bb883944053e787e8d1df00e9acd32` |
-| `tools/rollout.py` | `69a5220a925a4153a03516160d411f93cb41bb354cbc8dbbf46408013065bccc` |
-| `tools/hardware_trial.py` | `2198ae89f4996e41e8a7474cfa37654f136105356608f3488acd0437bb88fd6b` |
-| `tools/runtime/boot.py` | `cee79dec885e6178d0158fc91827680776c413ec2c04e26c4e62802edf683e4f` |
-| `tools/runtime/selector.py` | `e9cc8b1aef0f611edfc76bbd4545c2fc0a9944e92b664e851c8aebca786f9842` |
-| `tools/runtime/panel.py` | `0459c38ead182d7986c6c59937bed936d750e07229ff5c823464b481340266c6` |
-| `tools/runtime/protection.py` | `25e295f04f9b1e58c78f2a3366a6c2191999d566f098681a25af378cbbd9a32d` |
-| `tests/test_registration.py` | `bcebfbfb9dd4f29a292c4ddab943083d2983f3e847cc4539ec90b31eac5a64ce` |
-| `tests/test_selector.py` | `171451275040d9eea97438e347c9108ff7f1a9e0ad8e649a0446f84017de9c47` |
-| `build/delivery-1j1g4ohf/replay.zip` | `75ea8e9c20f84232cf49319759f37c82cbbf41372e98d4d27d88f263f8d827d7` |
-| `build/delivery-1j1g4ohf/install.zip` | `b93298269f017d25d34c4c96b262522219100eab7f5843ad2895baf31da248ac` |
-| `build/delivery-1j1g4ohf/receipts.json` | `62447f277bafbcfcd0b8dd51961f8f15595b07c6c3bb1256fb6bf3b64b3c32db` |
-
-## 2026-12-17 23:55 KST · 정상 연습 부팅과 영상 노드 준비 전 접근 진단
-
-- b740f99에서 FTDI를 수신 전용으로 열고, 전환 전 보호·서비스·설치·복구·무점유 및 승인 응답을 확인한 뒤 Linux 정상 재시작 1회를 요청했다. 전원 종료나 UART 키 입력은 없다. 251406바이트 UART에 저장된 U-Boot와 같은 커널 인수, 실제 TMU 3개와 완료가 있었다. 새 부팅 지문 앞 8자 b0a48e4d. SSH, 무선, Xfce, Windows 뷰어 1개, COM12로 관리가 돌아왔다.
-- 43.783초에 별도 DTB 확인, 46.305초 코어와 46.516초 센서 준비, 46.658초 포트 등록을 관찰했다. 46.448초의 커널 기록 2386에서 보호 제어기가 중단했다. LDO32 disabled, 사용자 0, OV5647 드라이버 없음. 포트·FIMC만 적재했고 CIS를 부르지 않았다. 추가 부팅이나 전송을 하지 않는다.
-- `is-resourcemgr.c` 1625~1639에서 코어 준비 전과 IS_SENSOR_PROBE 이전 접근을 -EAGAIN으로 돌려보낸다. `is-video-ssvc0.c` 147~150의 메시지에 VC0와 fail이 모두 있어 실제 수신 실패 조건과 겹쳤다. `is-device-sensor_v2.c` 2005~2006에서 완료 비트를 공개한다. UART상 v4l_id의 코어 23개와 SS1 계열 5개 모두 해당 준비 전이다. 서비스 종료 시 insmod가 진행 중이었다는 원본도 있어서 현재 상태와 전체 커널 이력·UART를 따로 대조하는 읽기 전용 검사를 만들었다.
-- PC에서 보존한 UART와 전송 형식 23줄 최대 739바이트를 대조했다. 실기 대조 전에는 센서 보호를 변경하지 않는다.
-
-| 항목 | SHA-256 |
-| --- | --- |
-| `tools/rollout.py` | `810fbb33edbbfd431cb3a39db20c8757228c2f25e89f0de89ae52131ea071751` |
-| `tools/registration.py` | `7e82a2abd40005498cebd1348837f7252d35bfad4847c9b2fbfa6b37afc1f62f` |
-| `tools/hardware_trial.py` | `484186b5c79e32b085883c6608b4169d18e25b51b73320121d51a4bb11548735` |
-| `evidence-private/run-rehearse-682_5q8v/before.py` | `595ed09d9d7301ab95df3ba6944b8b3685dae16f06ca050870ac9a15ebb20934` |
-| `evidence-private/run-rehearse-682_5q8v/reboot.ps1` | `370a0d75d97e77872270383551f9453421977d84ea72e6fdc3ca4adaa4813551` |
-| `evidence-private/run-rehearse-682_5q8v/out` | `9ccec6589afddcb4f003e257d2b9b0c0efd60127a05c3d8a9585d3dbc0bcb0b2` |
-| `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |
-| `evidence-private/run-rehearse-682_5q8v/success.json` | `cb8e42586998b6e1311aa6229083e2d24abd15f2512e1ff0bdf6ffb65df54ffa` |
-| `evidence-private/dvs-status-e19_p_5q/target.py` | `9959747a09400403e8e6053a01f664f38a3620b8c83088f054a96847f0263f9e` |
-| `evidence-private/dvs-status-e19_p_5q/result.json` | `8940cc9afc6f20da2b80c7c70ad27fb22db309e45c750cca51c14cd738678fc5` |
-| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-resourcemgr.c` | `dbef67d542ee109ac6be4294cb4e05d9d1367bdbe25957b8718625a458a9490d` |
-| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-video-ssvc0.c` | `afdcc656309a08215d9312aeb206e2cb2d37facfc9a36be5a36bdc9418be7992` |
-| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-device-sensor_v2.c` | `979a37782a7df43a43ac56f8ee97c3a04a3d3361402dd2715df53c26840ef2a5` |
-
-## 2026-12-17 23:49 KST · E850 실기 합성 화면·GPU·J5와 설치 회수 확인
-
-- 8d05996, 동일 OV5647 부팅에서 재생 761141바이트와 설치 묶음 3287046바이트를 각각 대조했다. PC IPC 변경 후 실제 소켓 테스트도 통과. [보드 표시 증거](ANALYSIS_KO.md)는 앱이 작성한 합성 캔버스 41694바이트다. PNG는 IHDR·IDAT·IEND 3개 구역과 CRC, 크기를 확인했다. 개인 원본이나 장치 덤프는 포함하지 않았다.
-- 23:46 보호 126회, 최대 간격 126.08 ms, 최고 48°C, 949704이벤트를 11.558초에 재생. 183묶음, 192구간, 56번의 합성 동작 추론. CPU와 실제 Mali-G52 결과 18쌍과 X11 표시 8번 모두 일치했다. GPU 최대 377 MHz, 사용률 표본은 전부 0%. GPU 커널 1468566 ns와 전송 포함 7487893 ns, CPU 3654984 ns. 전송 포함 측정으로 CPU를 기본 표시기로 선택했다. 최대 해독 7989 µs. 카메라 전원 및 CSI 동작 없음.
-- 23:47 J5는 읽기 전용으로 점유했다. 커널 사용자 메시지의 고유 표식 1개를 411바이트 수신에서 확인했고 종료 후 포트를 해제했다. 부트로더에 송신하지 않았다.
-- 23:47~23:49 보드에 별도 서비스 추가 → 기존 OV5647 설정으로 회수 → 최종 배치. 원본 17개와 보호 파일, 기존 서비스 상태와 PID, 무적재 사전 검사, systemd 문법과 설정 재읽기, 저장 환경과 파일 4개를 대조했다. 회수했던 추가물은 `.e850-dvs-9eb953ddeca5d3e5` 경로들에 보존했다. 일반 OS의 제어 프로그램이다. 전원 조작, 부팅 파일·GPT 변경과 모듈 교체는 없었다. `NPU_NOT_OBSERVED`는 원래 검사기의 USB 장치 탐색 결과다. Mali 연산에는 영향이 없다.
-- 설치·회수·최종 배치의 최고 온도는 모두 50°C. 보호 표본은 95, 34, 93회. 다음 차례는 무전송 등록을 위한 감독하의 정상 재시작이다. 현재 선택은 TRIAL, 최종 파일 표 SHA-256 `9eb953ddeca5d3e5f537a3db949f5f34ccefbdca826700fb27a35ec8c257a43c`.
-
-| 항목 | SHA-256 |
-| --- | --- |
-| `docs/evidence/dvs-replay-20261217.png` | `6013a83693c3c438dceaa78c0f834bc82a981037fbd88e6b819c9beb6a7d6ffb` |
-| `evidence-private/run-replay-_d3y0xim/socket.out` | `fa7070668d81485a80c94966fef951e264a5db453f431fd797711aeb3f2405c2` |
-| `evidence-private/run-replay-_d3y0xim/send.py` | `eb56ea7e9edd99f05f09c059e39bf370e3ae482108bbc310756b70be6c74260f` |
-| `evidence-private/run-replay-_d3y0xim/frame.py` | `b85c454a97ae20f2f48cbc73b3eea99d9061baaf7f181da2157d8808f3255f46` |
-| `evidence-private/run-replay-_d3y0xim/success.json` | `81c14d67f7b8aa82718b3a0d02c45fcf0a9590a3240e738cd2b435724009765b` |
-| `evidence-private/run-rx-u7ljxyyx/serial.uart` | `df417b8e6c95a696cfdfa514344d55ced32981057928c5d22f14299ba5aba96d` |
-| `evidence-private/dvs-replay-7t0mwza6/target.py` | `4cf5059eefe5d1c9dcb2f748a26cf0134181a9afb0ec69be230c138414ef2808` |
-| `evidence-private/dvs-replay-7t0mwza6/result.json` | `be52090aadfaffc3615b656dea78786b1f6658f8e85a47c927f7c5fdee772bd4` |
-| `evidence-private/dvs-rx-1oas15uo/target.py` | `83394ef36c701bece7149c47410a0cfed3a9f415c8cb1bdef7b2da0f2f328249` |
-| `evidence-private/dvs-rx-1oas15uo/result.json` | `f523f685693374f4eb15d28c6349100f4887f0b7611836da8596ab7b3661e0bc` |
-| `evidence-private/dvs-prepare-vjqe0m09/target.py` | `f17664f5dace39c2246c3217ec56caa59a2a285339a27f9bf29cc75fc4987e69` |
-| `evidence-private/dvs-prepare-vjqe0m09/result.json` | `a497ae634869cce477bd330021a53b7938d3c959bf2e53c8b5a10a2f1c7f6baa` |
-| `evidence-private/dvs-withdraw-nw7a1pxu/target.py` | `43c551e48b549f77568448e6cb3ddcc142be7269e99bd8fbdcf18216e77126cf` |
-| `evidence-private/dvs-withdraw-nw7a1pxu/result.json` | `db754ebbf37a8668062275e7f271466a9d55f26750ef76b67ed0a2fece6c0c2a` |
-| `evidence-private/dvs-prepare-s23a4tlb/target.py` | `9e16158db507b7185051bf89a238f50c34b111155286a6db51dabfb8ebb736ab` |
-| `evidence-private/dvs-prepare-s23a4tlb/result.json` | `7382c7af07ba65684be22ef446de686987f3d9e868dd13fdd04da6c15d0f8555` |
-| `build/delivery-8zl_751t/replay.zip` | `42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e` |
-| `build/delivery-8zl_751t/install.zip` | `6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5` |
-
-## 2026-12-17 23:45 KST · 보드 재생 1차와 X11 계정의 import 수정
-
-- f11fe68에서 호스트 Unix 소켓으로 OpenCL 모의 연산 6회와 오류 6종을 통과했다. 전송 크기 761099바이트. OV5647 유지, 임시 실행, 보호 감시 15회, 최고 48°C, 최대 간격 110.13 ms, GPU 최대 377000 kHz. 열·전류·센서 오류와 전원·CSI 전이는 없다. 실제 GPU 보정 6쌍을 통과한 뒤 화면 준비에서 중단했다. 실행 전용 폴더에서는 Python이 파일명을 열거하지 못했다.
-- 최초 예외를 확인하기 위해 1982바이트 전체를 관리자 콘솔로 읽고 SHA-256 `34053470c6ad3915f341aecb517da07fa22135eded43e5f25ee9ad96a5bfbb0c`과 대조했다. 최초 예외는 panel.py가 device_health 모듈을 찾지 못한 것이다. 뒤의 IPC 종료는 정리 결과다. 보호 검사와 진단 결과를 분리했다.
-- 실제 설치와 같은 0755 폴더로 수정하고 공개 코드 파일 3개, 비공개 파일 0600, 증거 디렉터리 0700을 확인했다. PC에서 열거 권한이 없을 때의 import 실패와 있을 때의 성공을 재현했다. IPC 메시지에 프로그램을 명시하고 앞으로 최초 오류도 함께 수집한다.
-
-| 항목 | SHA-256 |
-| --- | --- |
-| `tools/rollout.py` | `5c9b0e02d4562758fb365aacdbfcb004663c696ca45d3fa7f2a3e992e13b874f` |
-| `tools/staging.py` | `8b480225435f053c9393f5365090ae517304bcea060f249696789dc9ea5cf348` |
-| `tools/check_board.py` | `0e65afa19542f1bd1c812de78c1aea65c2470b141a6cc13d2d616e7e99ddc156` |
-| `tools/runtime/trial.py` | `6e7befee10ce3feea8d1f00ceb57260ebac8a11c7ad4b903796f530e5a727114` |
-| `tools/runtime/panel.py` | `98cc479872df2f1e754a58162bd654bd688755f6dafb945ae1a2b848f9b9c226` |
-| `tools/runtime/gpu.py` | `4f83ec6b5d03acbace362f81826db47af88e2a500e1cde45d3e6cf1b16b846fc` |
-| `tests/test_rollout.py` | `c69ca6e8426e2c1703680f0ac3f1ecc39dcc2de1b7b8fbce81cedba4c6e419a4` |
-| `evidence-private/run-replay-oyqsskza/socket.out` | `fa7070668d81485a80c94966fef951e264a5db453f431fd797711aeb3f2405c2` |
-| `evidence-private/run-replay-oyqsskza/send.py` | `07746cc5b5bbf533d80f8cfce06bd1f8fbb8a7042fc49f2ad913a4daf647b6b2` |
-| `evidence-private/run-replay-oyqsskza/send.out` | `8332f4e96d3ffed80762e2e9f59efe47786984566675536ae668889d458f4ed3` |
-| `evidence-private/dvs-replay-5ussuja_/target.py` | `6c79a933a1ae4fb58c555f07238af981f55bbfb22dd79715461ac1ae39315eca` |
-| `evidence-private/dvs-replay-5ussuja_/result.json` | `a88d998db15cd801041d4becad354cf77ad2f60d25ff8a08c60c4bbb79097768` |
-| `evidence-private/ov-diagnostic-sy21w3ga/target.py` | `a571adec49c2e7662a789d5758f4086fde8ce74086950cf1bc42b06a2207bf4d` |
-| `evidence-private/ov-diagnostic-sy21w3ga/result.json` | `021fd6ccb3d407593ba45589b72f919c7091316283cc6a152c7c98c337bd1d14` |
-| `build/delivery-8zl_751t/replay.zip` | `42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e` |
-| `build/delivery-8zl_751t/install.zip` | `6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5` |
-
-## 2026-12-17 23:38 KST · PC 전송 검증과 과거 UART 기록 대조
-
-- d79f9f5의 묶음 두 개를 대상으로 `tools/rollout.py --check`와 `tests/test_rollout.py`를 실행했다. 실제 보드에는 접속하지 않았다. SSH 인자 복원 2건, COM12 프로그램 7종(각 20~24줄, 최대 739바이트), Python 3.11 구문 통과. 고정 허용 명령을 분리했다.
-- 압축 파일 2종의 호스트 임시 추출과 권한·경로·내용 변조 거절, 잘못된 UART 8건과 합성 증거 오류 10건 중단 통과. 기존 OV5647의 249578바이트 원본과 230850바이트 보존본에서 저장 부팅 인수와 세 온도 센서 표본을 확인했다. 부팅 문구가 2회이고 명령줄이 없는 2291바이트 사례, 부팅 인수가 다른 121989바이트 사례는 거절했다. USB 복구·J5 실시간 수신과 실제 재기동 시험은 구분한다.
-- 과거 원본 SHA-256은 순서대로 `9745b4d0d2c707660aa1487f6190ada0f604756eaa6aaa2ca11225b79f0520b7`, `d8b7483300ce8b4e18909f57e28cba75bcaafd4bae3af3323cdc07a69e7bbde8`, `8f8e2c17ce9fb41d2c0acb87540188f7bbdb726f7b26581656e00593a28e6f6d`, `cf9224f33b9723b129b1ae6f220a6c341b189eca51950259e9e526193bdde207`이다. 원본은 이전 프로젝트의 사용자 보관소에 유지한다.
-
-| 항목 | SHA-256 |
-| --- | --- |
-| `tools/staging.py` | `852c234f58249b7ab830b6f1fee16506ed4f6f9e3fe67ab273395fe7557f86bf` |
-| `tools/rollout.py` | `0713e60c759a8cea2a6ddd08745156ab775aed286c7b72e263b8f1519ef4ce48` |
-| `tools/hardware_trial.py` | `484186b5c79e32b085883c6608b4169d18e25b51b73320121d51a4bb11548735` |
-| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
-| `tests/test_rollout.py` | `379a20c1bde6e0be2c0ad425bb0e2a306715a772abf146f4fda03d7316385b27` |
-| `build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
-| `build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
-| `build/delivery-jux_508q/replay.zip` | `6efc023694e62313b3e9899701c7acbac6f9347bdeaab6e90aaff723e0278a7c` |
-| `build/delivery-jux_508q/install.zip` | `8a8d044e7797e144ca1aec6d59743bdf7d3bdfe239dcf47c3df9b9d9b530e478` |
+| `tests/test_capture.py` | `ac092b2ba98a5aac532cd5e83fdde3ca8f9fd4cc53467bb17dd34bfcf7444944` |
+| `tests/test_protection.py` | `59a26916d05ee3e81c4a9cb7a5c20b43babe62821192eefac27e7d20971a78a2` |
+| `tests/test_pipeline.py` | `e1cf20e89b40e4f11499c54152c5cbc3ed58b3c0bf2249955e0e5201847a9ed6` |
+| `tools/runtime/capture.py` | `8fb5a5b60acf23bad610093848ad66ceb677feae19468743d8b62c32e2ad8646` |
+| `tools/runtime/panel.py` | `c7c6ce447111bb481f5dea698a0e784bb6325fd83fa4b5dd8a45f1957fcfb32a` |
+| `tools/runtime/pipeline.py` | `7bd8bf27aadad8ae9d04ae08ef2eb37f07cd5ad660e257258b62e7e45a1852b8` |
+| `tools/runtime/protection.py` | `c2a8fa2564d66f90953bb3bc16d111333f6fdceeafddf57441cd6a84b7905b17` |
+| `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
 ## 2026-12-17 23:30 KST · 실물 읽기 전용 점검과 자동 기동 준비
 
@@ -386,19 +250,190 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/ov-layout-t_v63_rr/stdout` | `37e36506e7c5cf949fd25b6d55ce991012a2ffa85329aa40e2fb89b5fc76c663` |
 | `build/learning-2/stress.out` | `e2ee354253e5f6760c43c67da8139bbc85f4106d5c4c1d5baf6bc01d991368a9` |
 
-## 2026-12-17 23:03~23:13 KST · 연속 보호와 표시 통합 모의 시험
+## 2026-12-17 23:38 KST · PC 전송 검증과 과거 UART 기록 대조
 
-- [수신·표시와 보호 경계](ANALYSIS_KO.md)와 D12를 적용했다. 실제 배치 전 PC에서 완전한 입력 경로를 확인했다. 처음에는 시험기에서 상대 경로를 파일 지문 함수에 넘겨 중단했다. 호출부를 절대 경로로 고치고 링크 검사는 유지했다.
-- 정상 상태 전이 14개, 잘못된 전이 10개와 커널 오류 17개, 온도 75999 허용·76000부터 중단, 비활성·비정상 센서, CRC 카운터 증가와 쓰기 가능 상태를 구분했다. 수신 종료 전이 추가 후 버퍼 회수·15개 오류 회귀 시험도 통과했다.
-- PC 모의 실행으로 합성 183묶음, 192구간, 동작 추론 56회, 표시 비교용 지문 8개, 연산 비교 18회. 실물 판정 모의 경로는 16번째 쌍에서 조건 충족, 이후 순번 1개 누락을 검출했다. Python 3.11 문법 검사 통과. Tk·X11 실제 화면, Mali, 보드 배치와 전원 전환은 여전히 미검증이다.
+- d79f9f5의 묶음 두 개를 대상으로 `tools/rollout.py --check`와 `tests/test_rollout.py`를 실행했다. 실제 보드에는 접속하지 않았다. SSH 인자 복원 2건, COM12 프로그램 7종(각 20~24줄, 최대 739바이트), Python 3.11 구문 통과. 고정 허용 명령을 분리했다.
+- 압축 파일 2종의 호스트 임시 추출과 권한·경로·내용 변조 거절, 잘못된 UART 8건과 합성 증거 오류 10건 중단 통과. 기존 OV5647의 249578바이트 원본과 230850바이트 보존본에서 저장 부팅 인수와 세 온도 센서 표본을 확인했다. 부팅 문구가 2회이고 명령줄이 없는 2291바이트 사례, 부팅 인수가 다른 121989바이트 사례는 거절했다. USB 복구·J5 실시간 수신과 실제 재기동 시험은 구분한다.
+- 과거 원본 SHA-256은 순서대로 `9745b4d0d2c707660aa1487f6190ada0f604756eaa6aaa2ca11225b79f0520b7`, `d8b7483300ce8b4e18909f57e28cba75bcaafd4bae3af3323cdc07a69e7bbde8`, `8f8e2c17ce9fb41d2c0acb87540188f7bbdb726f7b26581656e00593a28e6f6d`, `cf9224f33b9723b129b1ae6f220a6c341b189eca51950259e9e526193bdde207`이다. 원본은 이전 프로젝트의 사용자 보관소에 유지한다.
 
 | 항목 | SHA-256 |
 | --- | --- |
-| `tests/test_capture.py` | `ac092b2ba98a5aac532cd5e83fdde3ca8f9fd4cc53467bb17dd34bfcf7444944` |
-| `tests/test_protection.py` | `59a26916d05ee3e81c4a9cb7a5c20b43babe62821192eefac27e7d20971a78a2` |
-| `tests/test_pipeline.py` | `e1cf20e89b40e4f11499c54152c5cbc3ed58b3c0bf2249955e0e5201847a9ed6` |
-| `tools/runtime/capture.py` | `8fb5a5b60acf23bad610093848ad66ceb677feae19468743d8b62c32e2ad8646` |
-| `tools/runtime/panel.py` | `c7c6ce447111bb481f5dea698a0e784bb6325fd83fa4b5dd8a45f1957fcfb32a` |
-| `tools/runtime/pipeline.py` | `7bd8bf27aadad8ae9d04ae08ef2eb37f07cd5ad660e257258b62e7e45a1852b8` |
-| `tools/runtime/protection.py` | `c2a8fa2564d66f90953bb3bc16d111333f6fdceeafddf57441cd6a84b7905b17` |
-| `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+| `tools/staging.py` | `852c234f58249b7ab830b6f1fee16506ed4f6f9e3fe67ab273395fe7557f86bf` |
+| `tools/rollout.py` | `0713e60c759a8cea2a6ddd08745156ab775aed286c7b72e263b8f1519ef4ce48` |
+| `tools/hardware_trial.py` | `484186b5c79e32b085883c6608b4169d18e25b51b73320121d51a4bb11548735` |
+| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
+| `tests/test_rollout.py` | `379a20c1bde6e0be2c0ad425bb0e2a306715a772abf146f4fda03d7316385b27` |
+| `build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
+| `build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
+| `build/delivery-jux_508q/replay.zip` | `6efc023694e62313b3e9899701c7acbac6f9347bdeaab6e90aaff723e0278a7c` |
+| `build/delivery-jux_508q/install.zip` | `8a8d044e7797e144ca1aec6d59743bdf7d3bdfe239dcf47c3df9b9d9b530e478` |
+
+## 2026-12-17 23:45 KST · 보드 재생 1차와 X11 계정의 import 수정
+
+- f11fe68에서 호스트 Unix 소켓으로 OpenCL 모의 연산 6회와 오류 6종을 통과했다. 전송 크기 761099바이트. OV5647 유지, 임시 실행, 보호 감시 15회, 최고 48°C, 최대 간격 110.13 ms, GPU 최대 377000 kHz. 열·전류·센서 오류와 전원·CSI 전이는 없다. 실제 GPU 보정 6쌍을 통과한 뒤 화면 준비에서 중단했다. 실행 전용 폴더에서는 Python이 파일명을 열거하지 못했다.
+- 최초 예외를 확인하기 위해 1982바이트 전체를 관리자 콘솔로 읽고 SHA-256 `34053470c6ad3915f341aecb517da07fa22135eded43e5f25ee9ad96a5bfbb0c`과 대조했다. 최초 예외는 panel.py가 device_health 모듈을 찾지 못한 것이다. 뒤의 IPC 종료는 정리 결과다. 보호 검사와 진단 결과를 분리했다.
+- 실제 설치와 같은 0755 폴더로 수정하고 공개 코드 파일 3개, 비공개 파일 0600, 증거 디렉터리 0700을 확인했다. PC에서 열거 권한이 없을 때의 import 실패와 있을 때의 성공을 재현했다. IPC 메시지에 프로그램을 명시하고 앞으로 최초 오류도 함께 수집한다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `5c9b0e02d4562758fb365aacdbfcb004663c696ca45d3fa7f2a3e992e13b874f` |
+| `tools/staging.py` | `8b480225435f053c9393f5365090ae517304bcea060f249696789dc9ea5cf348` |
+| `tools/check_board.py` | `0e65afa19542f1bd1c812de78c1aea65c2470b141a6cc13d2d616e7e99ddc156` |
+| `tools/runtime/trial.py` | `6e7befee10ce3feea8d1f00ceb57260ebac8a11c7ad4b903796f530e5a727114` |
+| `tools/runtime/panel.py` | `98cc479872df2f1e754a58162bd654bd688755f6dafb945ae1a2b848f9b9c226` |
+| `tools/runtime/gpu.py` | `4f83ec6b5d03acbace362f81826db47af88e2a500e1cde45d3e6cf1b16b846fc` |
+| `tests/test_rollout.py` | `c69ca6e8426e2c1703680f0ac3f1ecc39dcc2de1b7b8fbce81cedba4c6e419a4` |
+| `evidence-private/run-replay-oyqsskza/socket.out` | `fa7070668d81485a80c94966fef951e264a5db453f431fd797711aeb3f2405c2` |
+| `evidence-private/run-replay-oyqsskza/send.py` | `07746cc5b5bbf533d80f8cfce06bd1f8fbb8a7042fc49f2ad913a4daf647b6b2` |
+| `evidence-private/run-replay-oyqsskza/send.out` | `8332f4e96d3ffed80762e2e9f59efe47786984566675536ae668889d458f4ed3` |
+| `evidence-private/dvs-replay-5ussuja_/target.py` | `6c79a933a1ae4fb58c555f07238af981f55bbfb22dd79715461ac1ae39315eca` |
+| `evidence-private/dvs-replay-5ussuja_/result.json` | `a88d998db15cd801041d4becad354cf77ad2f60d25ff8a08c60c4bbb79097768` |
+| `evidence-private/ov-diagnostic-sy21w3ga/target.py` | `a571adec49c2e7662a789d5758f4086fde8ce74086950cf1bc42b06a2207bf4d` |
+| `evidence-private/ov-diagnostic-sy21w3ga/result.json` | `021fd6ccb3d407593ba45589b72f919c7091316283cc6a152c7c98c337bd1d14` |
+| `build/delivery-8zl_751t/replay.zip` | `42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e` |
+| `build/delivery-8zl_751t/install.zip` | `6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5` |
+
+## 2026-12-17 23:49 KST · E850 실기 합성 화면·GPU·J5와 설치 회수 확인
+
+- 8d05996, 동일 OV5647 부팅에서 재생 761141바이트와 설치 묶음 3287046바이트를 각각 대조했다. PC IPC 변경 후 실제 소켓 테스트도 통과. [보드 표시 증거](ANALYSIS_KO.md)는 앱이 작성한 합성 캔버스 41694바이트다. PNG는 IHDR·IDAT·IEND 3개 구역과 CRC, 크기를 확인했다. 개인 원본이나 장치 덤프는 포함하지 않았다.
+- 23:46 보호 126회, 최대 간격 126.08 ms, 최고 48°C, 949704이벤트를 11.558초에 재생. 183묶음, 192구간, 56번의 합성 동작 추론. CPU와 실제 Mali-G52 결과 18쌍과 X11 표시 8번 모두 일치했다. GPU 최대 377 MHz, 사용률 표본은 전부 0%. GPU 커널 1468566 ns와 전송 포함 7487893 ns, CPU 3654984 ns. 전송 포함 측정으로 CPU를 기본 표시기로 선택했다. 최대 해독 7989 µs. 카메라 전원 및 CSI 동작 없음.
+- 23:47 J5는 읽기 전용으로 점유했다. 커널 사용자 메시지의 고유 표식 1개를 411바이트 수신에서 확인했고 종료 후 포트를 해제했다. 부트로더에 송신하지 않았다.
+- 23:47~23:49 보드에 별도 서비스 추가 → 기존 OV5647 설정으로 회수 → 최종 배치. 원본 17개와 보호 파일, 기존 서비스 상태와 PID, 무적재 사전 검사, systemd 문법과 설정 재읽기, 저장 환경과 파일 4개를 대조했다. 회수했던 추가물은 `.e850-dvs-9eb953ddeca5d3e5` 경로들에 보존했다. 일반 OS의 제어 프로그램이다. 전원 조작, 부팅 파일·GPT 변경과 모듈 교체는 없었다. `NPU_NOT_OBSERVED`는 원래 검사기의 USB 장치 탐색 결과다. Mali 연산에는 영향이 없다.
+- 설치·회수·최종 배치의 최고 온도는 모두 50°C. 보호 표본은 95, 34, 93회. 다음 차례는 무전송 등록을 위한 감독하의 정상 재시작이다. 현재 선택은 TRIAL, 최종 파일 표 SHA-256 `9eb953ddeca5d3e5f537a3db949f5f34ccefbdca826700fb27a35ec8c257a43c`.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `docs/evidence/dvs-replay-20261217.png` | `6013a83693c3c438dceaa78c0f834bc82a981037fbd88e6b819c9beb6a7d6ffb` |
+| `evidence-private/run-replay-_d3y0xim/socket.out` | `fa7070668d81485a80c94966fef951e264a5db453f431fd797711aeb3f2405c2` |
+| `evidence-private/run-replay-_d3y0xim/send.py` | `eb56ea7e9edd99f05f09c059e39bf370e3ae482108bbc310756b70be6c74260f` |
+| `evidence-private/run-replay-_d3y0xim/frame.py` | `b85c454a97ae20f2f48cbc73b3eea99d9061baaf7f181da2157d8808f3255f46` |
+| `evidence-private/run-replay-_d3y0xim/success.json` | `81c14d67f7b8aa82718b3a0d02c45fcf0a9590a3240e738cd2b435724009765b` |
+| `evidence-private/run-rx-u7ljxyyx/serial.uart` | `df417b8e6c95a696cfdfa514344d55ced32981057928c5d22f14299ba5aba96d` |
+| `evidence-private/dvs-replay-7t0mwza6/target.py` | `4cf5059eefe5d1c9dcb2f748a26cf0134181a9afb0ec69be230c138414ef2808` |
+| `evidence-private/dvs-replay-7t0mwza6/result.json` | `be52090aadfaffc3615b656dea78786b1f6658f8e85a47c927f7c5fdee772bd4` |
+| `evidence-private/dvs-rx-1oas15uo/target.py` | `83394ef36c701bece7149c47410a0cfed3a9f415c8cb1bdef7b2da0f2f328249` |
+| `evidence-private/dvs-rx-1oas15uo/result.json` | `f523f685693374f4eb15d28c6349100f4887f0b7611836da8596ab7b3661e0bc` |
+| `evidence-private/dvs-prepare-vjqe0m09/target.py` | `f17664f5dace39c2246c3217ec56caa59a2a285339a27f9bf29cc75fc4987e69` |
+| `evidence-private/dvs-prepare-vjqe0m09/result.json` | `a497ae634869cce477bd330021a53b7938d3c959bf2e53c8b5a10a2f1c7f6baa` |
+| `evidence-private/dvs-withdraw-nw7a1pxu/target.py` | `43c551e48b549f77568448e6cb3ddcc142be7269e99bd8fbdcf18216e77126cf` |
+| `evidence-private/dvs-withdraw-nw7a1pxu/result.json` | `db754ebbf37a8668062275e7f271466a9d55f26750ef76b67ed0a2fece6c0c2a` |
+| `evidence-private/dvs-prepare-s23a4tlb/target.py` | `9e16158db507b7185051bf89a238f50c34b111155286a6db51dabfb8ebb736ab` |
+| `evidence-private/dvs-prepare-s23a4tlb/result.json` | `7382c7af07ba65684be22ef446de686987f3d9e868dd13fdd04da6c15d0f8555` |
+| `build/delivery-8zl_751t/replay.zip` | `42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e` |
+| `build/delivery-8zl_751t/install.zip` | `6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5` |
+
+## 2026-12-17 23:55 KST · 정상 연습 부팅과 영상 노드 준비 전 접근 진단
+
+- b740f99에서 FTDI를 수신 전용으로 열고, 전환 전 보호·서비스·설치·복구·무점유 및 승인 응답을 확인한 뒤 Linux 정상 재시작 1회를 요청했다. 전원 종료나 UART 키 입력은 없다. 251406바이트 UART에 저장된 U-Boot와 같은 커널 인수, 실제 TMU 3개와 완료가 있었다. 새 부팅 지문 앞 8자 b0a48e4d. SSH, 무선, Xfce, Windows 뷰어 1개, COM12로 관리가 돌아왔다.
+- 43.783초에 별도 DTB 확인, 46.305초 코어와 46.516초 센서 준비, 46.658초 포트 등록을 관찰했다. 46.448초의 커널 기록 2386에서 보호 제어기가 중단했다. LDO32 disabled, 사용자 0, OV5647 드라이버 없음. 포트·FIMC만 적재했고 CIS를 부르지 않았다. 추가 부팅이나 전송을 하지 않는다.
+- `is-resourcemgr.c` 1625~1639에서 코어 준비 전과 IS_SENSOR_PROBE 이전 접근을 -EAGAIN으로 돌려보낸다. `is-video-ssvc0.c` 147~150의 메시지에 VC0와 fail이 모두 있어 실제 수신 실패 조건과 겹쳤다. `is-device-sensor_v2.c` 2005~2006에서 완료 비트를 공개한다. UART상 v4l_id의 코어 23개와 SS1 계열 5개 모두 해당 준비 전이다. 서비스 종료 시 insmod가 진행 중이었다는 원본도 있어서 현재 상태와 전체 커널 이력·UART를 따로 대조하는 읽기 전용 검사를 만들었다.
+- PC에서 보존한 UART와 전송 형식 23줄 최대 739바이트를 대조했다. 실기 대조 전에는 센서 보호를 변경하지 않는다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `810fbb33edbbfd431cb3a39db20c8757228c2f25e89f0de89ae52131ea071751` |
+| `tools/registration.py` | `7e82a2abd40005498cebd1348837f7252d35bfad4847c9b2fbfa6b37afc1f62f` |
+| `tools/hardware_trial.py` | `484186b5c79e32b085883c6608b4169d18e25b51b73320121d51a4bb11548735` |
+| `evidence-private/run-rehearse-682_5q8v/before.py` | `595ed09d9d7301ab95df3ba6944b8b3685dae16f06ca050870ac9a15ebb20934` |
+| `evidence-private/run-rehearse-682_5q8v/reboot.ps1` | `370a0d75d97e77872270383551f9453421977d84ea72e6fdc3ca4adaa4813551` |
+| `evidence-private/run-rehearse-682_5q8v/out` | `9ccec6589afddcb4f003e257d2b9b0c0efd60127a05c3d8a9585d3dbc0bcb0b2` |
+| `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |
+| `evidence-private/run-rehearse-682_5q8v/success.json` | `cb8e42586998b6e1311aa6229083e2d24abd15f2512e1ff0bdf6ffb65df54ffa` |
+| `evidence-private/dvs-status-e19_p_5q/target.py` | `9959747a09400403e8e6053a01f664f38a3620b8c83088f054a96847f0263f9e` |
+| `evidence-private/dvs-status-e19_p_5q/result.json` | `8940cc9afc6f20da2b80c7c70ad27fb22db309e45c750cca51c14cd738678fc5` |
+| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-resourcemgr.c` | `dbef67d542ee109ac6be4294cb4e05d9d1367bdbe25957b8718625a458a9490d` |
+| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-video-ssvc0.c` | `afdcc656309a08215d9312aeb206e2cb2d37facfc9a36be5a36bdc9418be7992` |
+| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-device-sensor_v2.c` | `979a37782a7df43a43ac56f8ee97c3a04a3d3361402dd2715df53c26840ef2a5` |
+
+## 2026-12-18 00:01 KST · 등록 이력의 실기 대조와 한정 수정 시험
+
+- dc46fbc의 읽기 검사에서 원본 커널 기록 0~2443, 보호 지표 4개와 UART 원본을 대조했다. 최초 검사기에서 보존한 2084~2386의 22981바이트가 모두 일치했다. 포트와 FIMC 두 모듈의 지문·live 상태, 코어·센서·포트 바인딩, 미결합 7-0010, LDO32 비활성, CSI 보호를 확인했다. 초기 구간 보호 27회 최고 51°C, 대조 직후 최고 42°C.
+- 기록 순번 2084가 전용 DTB, 2366이 코어 준비, 2386이 VC0 준비 전 -11, 2393이 센서 준비, 2410이 포트 완료다. 조회 28건의 순서와 내용 SHA-256 `0e7d36c1ee43b83b36a7913879d1ad13caa6fe7efdee8392a14ce11dff12c64e`가 UART와 일치했다. CIS 시도, 사용자에 의한 센서 사용과 전원 제어가 없었다.
+- 해당 버전의 준비 전 호출 위치·단계·반환값·개수만 분류한다. 실제 UART 원문을 PC에서 재생해 23+5를 확인했다. 경계 오류 17종과 이력 오염 4종을 차단했다. 호출 대역에서 남은 모듈 1개만 선택했다. 보호·전원 상태 전이와 PC 디렉터리 교환, systemd 설정과 전이 11종 검사를 통과했다.
+- 실기 반영 후보는 boot, panel, protection, selector 네 Python 파일과 그 지문만 변경했다. 원본 21개·로드 모듈·다른 입력을 그대로 확인한다. 같은 부팅에서 과거 증거를 먼저 보존해 원자적으로 교환한 뒤 승인을 한 번 소비한다. 67줄의 수정 명령과 23줄의 확인 명령을 PC에서 정적으로 검사했다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `evidence-private/dvs-review-tyzxq_fz/target.py` | `2c73c3e2f1e19519338c0ef763bb9f977846a08d4615326e65a67c26dd0fa043` |
+| `evidence-private/dvs-review-tyzxq_fz/result.json` | `a5fd0764021cf17d7f056ad75c116b59ce8674edab48436c2b9c8635349b6c99` |
+| `tools/registration.py` | `50ad2d30036e73911be043d8130f718678bb883944053e787e8d1df00e9acd32` |
+| `tools/rollout.py` | `69a5220a925a4153a03516160d411f93cb41bb354cbc8dbbf46408013065bccc` |
+| `tools/hardware_trial.py` | `2198ae89f4996e41e8a7474cfa37654f136105356608f3488acd0437bb88fd6b` |
+| `tools/runtime/boot.py` | `cee79dec885e6178d0158fc91827680776c413ec2c04e26c4e62802edf683e4f` |
+| `tools/runtime/selector.py` | `e9cc8b1aef0f611edfc76bbd4545c2fc0a9944e92b664e851c8aebca786f9842` |
+| `tools/runtime/panel.py` | `0459c38ead182d7986c6c59937bed936d750e07229ff5c823464b481340266c6` |
+| `tools/runtime/protection.py` | `25e295f04f9b1e58c78f2a3366a6c2191999d566f098681a25af378cbbd9a32d` |
+| `tests/test_registration.py` | `bcebfbfb9dd4f29a292c4ddab943083d2983f3e847cc4539ec90b31eac5a64ce` |
+| `tests/test_selector.py` | `171451275040d9eea97438e347c9108ff7f1a9e0ad8e649a0446f84017de9c47` |
+| `build/delivery-1j1g4ohf/replay.zip` | `75ea8e9c20f84232cf49319759f37c82cbbf41372e98d4d27d88f263f8d827d7` |
+| `build/delivery-1j1g4ohf/install.zip` | `b93298269f017d25d34c4c96b262522219100eab7f5843ad2895baf31da248ac` |
+| `build/delivery-1j1g4ohf/receipts.json` | `62447f277bafbcfcd0b8dd51961f8f15595b07c6c3bb1256fb6bf3b64b3c32db` |
+
+## 2026-12-18 00:03 KST · 등록 이력의 커널 링 재정렬
+
+- 0f9afc0의 동일 부팅 사전 대조에서 EPIPE로 중단했다. 별도 읽기 진단에서 장치 두 개는 정상이고 기존 파일들과 FAILED 상태가 그대로임을 확인했다. 첫 번째 기록 결합은 0~2484에 성공했으나 그 직후 원본을 두 번째로 단독 판독하면서 EPIPE를 받았다. 교환과 모듈 시작 전이다.
+- 등록 확인과 서비스의 이력 재구성 모두 D04의 검증된 join_records를 사용하도록 통일했다. 부팅 저장본의 지문, 마지막 구간 중첩과 같은 원문을 확인하고 그 이후에는 EPIPE·누락을 거부한다. 실제 UART 기반 PC 재생 중 초기 EPIPE를 추가하고 중첩 뒤 EPIPE를 포함한 손상 이력 5건을 거부했다. 68줄 정적 송신 검사 통과.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/registration.py` | `3003adbc0c7839a92fc636e4e3426a1261b76c14d189e84cecf46b3823e494e2` |
+| `tools/rollout.py` | `f6b2a64a0b67ba1d9fd2ba26a4ce28138d83834e5f3fce7d26404e0b94cfe05d` |
+| `tools/runtime/protection.py` | `a3662a7953d93384d57aa26269eab973462e8ef2d23d1724ee924d7834cbe28f` |
+| `tests/test_registration.py` | `4dd5b629558fb5caaf53de301215a3c5493ec89d35fc9f10886b137e6199af17` |
+| `evidence-private/dvs-correction-pven1ui0/target.py` | `043952843b2b2e5f3566b5342b061cc6ddc4172850abedba94c6193cad57d957` |
+| `evidence-private/dvs-correction-pven1ui0/result.json` | `f1288da95685d6b4b6edf903e9512f4d63fb97cd7c5c6abe8ff5ce5ec8624ecf` |
+| `evidence-private/dvs-review-ldgizrkb/target.py` | `ddda895fd2c2ecf77681e9425b8781be56e1e9828ec0fe222ff893077f063039` |
+| `evidence-private/dvs-review-ldgizrkb/result.json` | `bfac90c3401bf77ae00d1dd2eda3ff245ff65db5e9026c85d2df52923aab77fa` |
+| `build/delivery-00h93lst/install.zip` | `9fa9bdbcc182a2ae8bfbeaa8eeee99077e38e6ca213e68a5459a43579158355b` |
+| `build/delivery-00h93lst/replay.zip` | `2ccaaabf785e930a972dc38d4f2381c95afa0c4044f3034b42f453c185b775f4` |
+
+## 2026-12-18 00:05 KST · 프로그램 교환과 새 상태 확인의 프로세스 분리
+
+- bb3f3d8에서 보존 기록과 실제 로그가 순번 442부터 중첩했고 2508까지 검증했다. 네 파일을 변경한 묶음과 이전 묶음의 원자적 교환 성공 후 이전 Python 모듈이 새 REVIEWED 단계를 읽지 못했다. 실기 확인 결과 같은 b0a48e4d에서 전이 3, 포트와 FIMC만 적재, 전원 꺼짐, 센서 사용자 0이다. 기존 서비스 실패 상태도 보존됐다. 교환을 반복하지 않는다.
+- 교환은 새 상태 JSON 원문의 읽기 대조까지만 수행한다. 시작은 새 프로세스에서 현재 표와 보존한 전체 표, 직전 선택과 네 로그, 현재 모듈과 실제 무점유를 확인하는 경로로 분리했다. PC에서는 두 단계의 작업 범위와 26줄의 별도 시작 프로그램을 검사했다. 조회 결과에도 실제 선택 파일에 기록된 지문과 호스트 기대값을 구분한다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/registration.py` | `6557433fb0b911b7a25c648b94fb4a025ead2cfe61e4c96de37794645151b34f` |
+| `tools/rollout.py` | `ff93e9c074875a360e53233c7f175db5ba6c8478733c83a65f9ab8bfc85407e0` |
+| `tools/hardware_trial.py` | `2fdf188375990e7b2629019ef8059ee906b9375dfb7f331e6aef1f69c6ce7627` |
+| `tests/test_registration.py` | `27f7dbe9942eddf570658772476a446b15653f87e73d8301cbfeb70ada4ab453` |
+| `evidence-private/dvs-correction-xkg5l4m4/target.py` | `13e2bea2d605cb01e65ecada6885bd7acea65c37f53a3b9a394f7eea0f9656c4` |
+| `evidence-private/dvs-correction-xkg5l4m4/result.json` | `1bc017a7c39f3fa2ef2c2d5f346fc95adb4948a0e7d971a6b9d4612adf2d9177` |
+| `evidence-private/dvs-status-4va0vznm/target.py` | `b082041541731181da6de4360550d7e8be455cac02e505c4a106f1aaadcc1fc3` |
+| `evidence-private/dvs-status-4va0vznm/result.json` | `e09b06eafa4d60bcb41e16b1f84177a943857d7c0906fba0520597e580142dbc` |
+
+## 2026-12-18 00:05~00:06 KST · 실기 무전송 등록·두 번째 합성 재생 통과와 READY
+
+- 이 저장소 75b89aa의 별도 프로세스에서 같은 부팅 b0a48e4d, 교환 전후 묶음과 증거, 순번 0~2526과 442부터의 중첩을 대조했다. 첫 등록의 코어 준비 전 23건과 센서 준비 전 5건의 -EAGAIN을 보존했다. 포트와 코어는 재적재하지 않았다. 누락된 CIS 한 개를 등록해 순번 2527에 7-0010, port=1, no transfer를 확인했다.
+- REVIEWED 3 → TESTING 4 → TESTED 5 → READY 6. 원래 7-0036은 미결합, CIS 0, 센서 전원 LDO32 꺼짐, 사용자 0. 센서 전송·DMA·전원 상태 전이 모두 0회. 대기 신호와 원격 화면, 복구 콘솔, 기존 부팅 3개 파일 및 복귀본과 저장 환경 대조 통과. 최종 온도 G3D 37°C, LITTLE0 39°C, LITTLE1 38°C.
+- 두 번째 [실기 재생](ANALYSIS_KO.md)은 합성 이벤트 949704개, 183묶음, 192구간, 추론 56회, X11 비교 8회로 11.557초였다. CPU 198회, GPU 18회·바이트 비교 18회 일치. 보호 표본 135개, 최대 간격 135.59 ms, 최고 45°C. GPU 표본 최고 7%·377 MHz. 커널 보존 38312바이트 SHA-256 `503587f3e6075c86845ff1ba7297eab9db1c3ebba8106b40cb85fb4f78e793d6`, 상태 JSON `92cd26c2ec4d2dc174b2b220d06008c09638e8cc9f07e2fd8b848e91cb1851fa`, 재생 화면 `af3c44201c5abeccbf44680194159a4f12b1687ed69417a14a597409df45f995`.
+- 정상 재시작 한 번 이후 같은 부팅에서 수정과 대조를 끝냈다. 추가 재시작과 종료, 센서 접근은 하지 않았다. 전원을 끈 뒤부터의 수정본 전체 기동과 실물 장면은 사용자 교체 후에만 확인할 수 있다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/runtime/boot.py` | `cee79dec885e6178d0158fc91827680776c413ec2c04e26c4e62802edf683e4f` |
+| `tools/runtime/selector.py` | `e9cc8b1aef0f611edfc76bbd4545c2fc0a9944e92b664e851c8aebca786f9842` |
+| `tools/runtime/protection.py` | `a3662a7953d93384d57aa26269eab973462e8ef2d23d1724ee924d7834cbe28f` |
+| `tools/runtime/panel.py` | `0459c38ead182d7986c6c59937bed936d750e07229ff5c823464b481340266c6` |
+| `build/delivery-00h93lst/install.zip` | `9fa9bdbcc182a2ae8bfbeaa8eeee99077e38e6ca213e68a5459a43579158355b` |
+| `evidence-private/dvs-continued-yprfm2if/target.py` | `520fe8c9523c0cb9af33e96e98614548669b21b93ca116287176d9746e8dd4c9` |
+| `evidence-private/dvs-continued-yprfm2if/result.json` | `b6a4dc574103b8809523ef87cc511f30fc2640ac1e357a986e9240b2b6b1d46a` |
+| `evidence-private/dvs-status-s0r8gtj8/target.py` | `b499d77ee6bd95d14f7794a1c42f761e2ccbd2ad3ea346ba1ebb9c3dd563ed65` |
+| `evidence-private/dvs-status-s0r8gtj8/result.json` | `e4768db04176201026c8e2e1b094f5a9653eae427a654f22c1ce72497dc09545` |
+| `evidence-private/dvs-confirm-7ih8nk4l/target.py` | `f27b7bcd9c9c62b4e9310a1a4bb7ce794a7e5ecabafa0c08c34806c7d80ef2e9` |
+| `evidence-private/dvs-confirm-7ih8nk4l/result.json` | `14d5060d7d8c5ace267aefd4b3c0e6e736ec3e3addad2c0bd4e2faab00cfcd3d` |
+| `evidence-private/run-continue-review-xeahh8i_/success.json` | `68d3b5fb27da3762a8f60ac3cfeede0d8cc05efd6b165a2fea8936ed4b28ef90` |
+| `evidence-private/run-confirm-go1j9c_9/success.json` | `97232e1e24be6469542bde63b05ff8076ee8b9230e0ca83d8aa2597384e5cdac` |
+
+## 2026-12-18 00:14~00:16 KST · 대기 화면과 종료 절차 검사용 PC 프로그램
+
+- 대기 중 종료 버튼을 실제로 누를 수 없으므로 X11 앱 영역 조회, 임시 상태 전이, 실제 소켓 준비 후 취소를 분리했다. 두 상태 검사에서 같은 부팅, READY, 보호와 무점유, 원래 21항목, 종료 서비스 제한과 대기 신호를 확인한다. 임시 상태 전이에는 실제 경로를 읽기 전용으로 지정했다. 점검용 소켓은 CHECK 한 줄만 송신하며 토큰은 보드에서 폐기한다.
+- PC 전용 검사에서 Python 3.11 구문과 두 전송 경로 23줄·최장 739바이트를 확인했다. 모의 응답 7건, 임시 전이와 PNG 5건 통과. 잘못된 PNG를 거부하는 예외는 호스트의 ValueError이므로 검증기의 예외 판별을 바로잡았다. 아직 실제 확인창이나 종료를 실행하지 않았다.
+- 기존 이력 중 같은 SHA-256 행 뒤에 삽입되어 역순이던 23:03~00:05 항목은 시간순으로 복원하고 모든 원문 행이 같은지 대조했다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/desktop_evidence.py` | `61ea4c0c84cb0c24f7ed38fffd8172fef6d19932b37852b735207c7e90c33e35` |
+| `tools/rollout.py` | `cc3e1a132a621fda1b135e3532023798d7db7861e611ad759797c23c385682b9` |
+| `tests/test_desktop.py` | `d99e104502303b96dd67d9c294cff17a6f4d1e181a1581820eb16c1d72a57686` |

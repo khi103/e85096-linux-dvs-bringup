@@ -22,6 +22,7 @@ from baseline import REL,sha
 import bundle
 import check_board
 import decoder
+import desktop_evidence as desktop
 import device_health
 import hardware_trial as trial
 import observe_ov
@@ -38,8 +39,9 @@ PINS={
 }
 LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
+STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'continue-review')
+         'continue-review',*STANDBY)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -196,6 +198,30 @@ def transfer(mode,cfg,out,boot,check):
     return result
 
 
+def panel_code(boot):
+    paths=(HERE/'device_health.py',HERE/'runtime/gpu.py',HERE/'runtime/panel.py')
+    return user_code(desktop.PANEL,boot,CODES={p.name:sha(p.read_bytes()) for p in paths},ICON=desktop.ICON)
+
+
+def standby(action,board,release,cfg,out):
+    boot=board['boot']
+    confirm=receipt('confirm',boot,release)
+    need(action in STANDBY and confirm['phase']=='READY' and confirm['generation']==6 and
+         all(v=='active' for v in board['active'].values()) and
+         set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'unverified standby')
+    if action=='panel':
+        data=ssh(cfg,out,'panel',panel_code(boot))
+        result=dict(boot=boot,ok=True,phase='READY',image=desktop.save_panel(out,data))
+    else:
+        result=desktop.probe(boot,release,action,False)
+    acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+    print({k:v for k,v in result.items() if k!='boot'},flush=True)
+    need(result['ok'] and result['phase']=='READY' and
+         (action=='panel' or result['generation']==confirm['generation']),'standby diagnostic')
+    result['release']=release
+    return result
+
+
 def checkall():
     boot='1'*64
     previous={'token':'0'*16,'proof':'0'*64}
@@ -206,6 +232,11 @@ def checkall():
     trial.rehearse(None,boot,release,previous,True)
     for mode in (True,False):
         trial.postboot('2'*64,boot,release,decoder.CALIBRATION,mode,True)
+    for action in STANDBY:
+        if action=='panel':
+            compile(panel_code(boot),'ssh-panel','exec')
+        else:
+            desktop.probe(boot,release,action,True)
     compile(user_code(staging.STATUS),'ssh-status','exec')
     print('STATIC_ONLY no device or shell invocation on target')
 
@@ -213,13 +244,15 @@ def checkall():
 def run(action,out):
     if action=='replay':
         preflight(out)
-    ov=action not in ('status','confirm','review','correct','continue-review')
+    ov=action not in ('status','confirm','review','correct','continue-review',*STANDBY)
     cfg=options(action!='status')
     board=current(cfg,out,ov)
     boot=board['boot']
     release=PINS['install'][1]
     result=dict(boot=boot,ok=True,release=release)
-    if action in ('replay','prepare','withdraw'):
+    if action in STANDBY:
+        result=standby(action,board,release,cfg,out)
+    elif action in ('replay','prepare','withdraw'):
         result=transfer(action,cfg,out,boot,False)
     elif action=='rx':
         trial.receiver_test(out,boot,False)
