@@ -11,6 +11,7 @@ E850-96의 기존 Debian 시스템에 이벤트 센서를 연결해 실제 이�
 1. [인계 문서](docs/HANDOFF_KO.md)에서 하드웨어 상태와 다음 작업을 확인한다.
 2. [기여·안전 규칙](AGENTS.md)과 [스크립트 검증 기준](docs/SCRIPT_ENGINEERING_KO.md)을 읽는다.
 3. [구성 및 출처](docs/RELEASE_COMPOSITION_KO.md)에서 소스별 역할을 확인한다. [실습 순서](docs/START_HERE_KO.md)에는 실물 검증을 거친 단계만 확정한다. [실험 이력](docs/EXPERIMENT_LOG.md)은 별도로 기록한다.
+4. [단안 DVS 드라이버 구성과 시험](docs/DRIVER_KO.md)에서 기존 부팅 보존 방식, 전원·I²C 제어 범위와 호스트 빌드 절차를 확인한다.
 
 이 보드에서는 전원을 분리한 상태로 단안 DVS의 기구적 장착을 확인한 뒤 OV5647로 복원했다. 기존 Debian 8코어 부팅과 SSH·원격 Xfce를 확인했다. DVS 전기적 식별과 실제 이벤트 수신은 아직 확인하지 않았다.
 

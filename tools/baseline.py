@@ -164,7 +164,8 @@ def module_abi(path, name, symvers, count, depends, softdep):
     need(field("name") == name and field("vermagic") == REL + " SMP preempt mod_unload modversions aarch64"
          and not field("signer") and not field("firmware") and field("softdep") == softdep,
          "module metadata " + name)
-    need(set(field("depends").replace("-", "_").split(",")) == set(depends),
+    names = field("depends").replace("-", "_")
+    need((set(names.split(",")) if names else set()) == set(depends),
          "module dependencies " + name)
     imports = symbols(query("modprobe", "--dump-modversions"), {2})
     need(len(imports) == count and "module_layout" in imports and

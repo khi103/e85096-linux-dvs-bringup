@@ -77,3 +77,37 @@
 | `tools/isolated-platform.service` | `2c79c194653cbb580bd127ddb4bb9ec45365e2537ac099b964e8499d4648b8d2` |
 | `tools/ram-stage.sh.in` | `aea5d1978f56ae25d9b4bfc1059d1a25866f9cb97098393c3bb84ee6dff45553` |
 | `tests/test_guard.py` | `aaab39b8aefce4ea183dd3dc099ff1fe3eee97149ef4bb1304f5af778b31b1df` |
+
+## 2026-12-17 22:11~22:27 KST · 전용 포트와 Pablo, CIS
+
+WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 보드 접근이 없었다. 기존 부팅 DTB와 환경을 보존하려고 사설 DTB를 분리하고, 등록 시점을 전원·리셋과 분리했다. OV 기본 드라이버의 대체 로더와 무입력 부팅은 별도로 시험해야 한다.
+
+- 초기 DT 생성기 `f60a60fcd714f34e8468479b673aaf6b0283c970f1c6372643b584accf2da03e`는 단위 주소와 GPIO 숫자 참조 경고로 멈췄다. 중간판 `4ff8aa5014b6334f2ce8bd9fbf464a168624faccf611d71b7afcc0c3048625aa`은 문자열 형식 오류를 냈다. [D06](SCRIPT_ENGINEERING_KO.md) 참조. 초기 빌더 `e7e0e17544a4a34553967f52d2af4aab78879174e86cf5b820b81f440948e0b9`의 62자리 전사 오류도 대조로 잡았다. 원본 Module.symvers의 64자리를 다시 확인했다. 22:14 포트 단독 빌드 결과 `cbd1ad65ef7e0ef0663297c6626d0720ca996a279f1c97054c2b7169d9f5d290`.
+- 포크 e514a95b의 검토용 CIS SHA-256 `4a98f2dfa67305e54347fdf069f7e4f720e076434834fe2862ba4b013b8a406d`, 설정표 `70188f285db1dd93e261297774367ff6e032ef14127bc10d20ed2c2ec05f55d2`. 레지스터 표만 비공개 빌드 입력으로 사용했다. 센서 초기 상태와 PLL 근거는 [참고 보드의 11.17 및 11.46~49](https://github.com/khi103/e85096-dvs-bringup/blob/e514a95b4df96ef0d8406793fbfa10442339886a/docs/E85096-LINUX510-BOOT.md#L1413-L1430)에 있다.
+- 22:20 초기 전체 빌더 `3c51986fcb1dae4307e962addaaafca67f5624e956f6f17aec2155fc389d7567`, 변환기 `ef5d5c0780d63e24c6ad4e2f61c6de84680c9fd98b9d53004ce2e7e50845bbb0`. 표준 오류 `db98a2d2ab67aab08df84cf60c5b99d5fcfe56361b8a66e631613c316bc686b0`의 미사용 RGB 함수 3개와 LME·YPP 5개를 생성 코드에서 확인했다. 절대 경로만 제거한 전체 진단 `e426ca5e4edee5ba9d9aae47091cb9c9666829ca407494fefe8fb94ce09388c1`을 허용했다. 원본 출력은 유지한다.
+- 22:23 빌더 `0934d3d436563d464be0a5b4547722c8243cefc44921eac136632b4cc2b96417`, 변환기 `ca205c09b0beaaa3f3def545466d585a01b29e8f304eb0f6f2a6797d3c353fdf`가 모듈 검사에서 중단했다. 후보 `36b1b310d6ac30fb32da2bc0be0956bf590444a250933fafa649cf7dc273a494`는 전원 소유권 수정 후 import가 310개에서 306개가 됐다. 강제 전원 해제·전압 재설정 등의 5개 심볼 제거와 GPIO 방향 설정 1개 추가를 대조했다. 변경된 전체 심볼 이름·CRC 목록의 해시와 현재 GKI 헤더를 고정했다.
+- 22:25 새 빌드 성공. 입력 목록 `d656404ee5e35c4d809c36be5917a746ca0f4cb73ce985714d6fa5d2d14d210a`, 변환본 목록 `c96ab74e1bc5c136f8f3260d60304cbecae0190cb960bdb54000e39c6589687a`, Pablo 표준 출력 `f711850e428638fb751c3fa4451cb786b4ad6a8406009d9f41a6b9c0ae031ce9`, 진단 `87a234b9610f9d5020017bbef2059e89f05d27e119b6f16a009ba9bc0deda088`. 포트·FIMC·CIS import 25·306·20개, FIMC export 52개와 의존성 일치. DTB 재컴파일 진단 0건. VRESOL 오류를 다시 검사하며 CRC 보존 우회·버스 임의 쓰기·속도 변경은 허용하지 않는다.
+- C 모의 시험은 첫 전송 하네스 `fcfad14c48c65ffc6aef1600ceaa16acbf2dd993baf9751e61886ddc1954c54d`에 빠진 표준 불리언 헤더를 추가한 뒤 PC UBSan과 AArch64 QEMU에서 정상 40단계·통신 오류 106건·순서 3건, 전원 정상 1건·고장 10건·충돌 3건을 통과했다. 보드 적재는 미실시다.
+
+| 소스와 비공개 산출물 식별자 | SHA-256 |
+| --- | --- |
+| `tools/baseline.py` | `3a35502d8fbad6ff78eb55f140873045e2657dc728e776684ef1b5bf4b41b43f` |
+| `tools/ports_dtb.py` | `4d0b42cf29a366d8a5b5f3a7ddcd015de2beaa80267c42d022beb6a350edc9a7` |
+| `tools/build_driver.py` | `9387b0ff1a366558e33d24682775f345548bc243edc53cea1e0f290d3abd4c55` |
+| `tools/build_pablo.py` | `d6356352e18a0bd423aa6a2a367b3e2e3fa9bd7b33cb57895cfcd5c4d939d30d` |
+| `tools/driver/e850-dvs-ports.c` | `9e1d6a02b6b1f298fa4c201d01aa7e0e4bd9943f50644500edc82df9b351c129` |
+| `tools/driver/e850-dvs-profile.h` | `0305d51f73f0e45fd7c75d3c4d26ecff633dd860f0403d50e181e6832bede158` |
+| `tools/driver/dvs-power.h` | `66958c833e11ab5e8d31397948b5b5d1cec26150723ab3ebe01c48f284c9ca23` |
+| `tools/driver/dvs-transfer.h` | `e5a350748698baec8d9f765e00dcb1a67689cef4dd96dcabeaa4a21b151cb2c0` |
+| `tools/driver/is-cis-s5krc1s.c` | `a0bee1fb806ac68cc95e765b857e42962d0e62763e5c9058f049417e812e87d4` |
+| `tests/power.c` | `391363f743d1a2b13d161f3b7c89a88ab63395c335fb59d21081ce4669aa6ee6` |
+| `tests/transfer.c` | `e549c3accf92dd23aa9090de27f8d2ea9a8dc22e3991bea7f3cf2b10bcb5d396` |
+| `build/exercises/transfer` | `d365fa8cb069facbeaec5a63b8c44d51e4e8db8f00ecb1db4ebb361a38250953` |
+| `build/exercises/arm-transfer` | `efbc7701cd02031e81a1169ee5c63e982522abd8e461798621c55a8775a00809` |
+| `build/exercises/power` | `ce4885faac99250702546185e11d6aeb53f94e9c3f50cca37696e9a42a840799` |
+| `build/exercises/arm-power` | `da477e65debd99d48b0665e48c5b00b2f67a21b819fa74c961d7aa494eba376d` |
+| `build/driver-49rkcz2t/ports.dtb` | `3367578bdbf5843861af19d22320011261f5dc3e2b25265cde857d8c26110a99` |
+| `build/driver-49rkcz2t/e850-dvs-ports.ko` | `d7f7e8140ea045c62a85d31ccb32c5d0458b1f218eb55b53bdb57f381685078d` |
+| `build/driver-49rkcz2t/fimc-is.ko` | `a68e4ab2e0c560adbf35faf1c09e54b7ac2c320167f62a15ba65990b5b8fe625` |
+| `build/driver-49rkcz2t/is-cis-s5krc1s.ko` | `d2207d649c17af4eb02e3b792bc507b69d2babe20998b4f68583d52d840b2d1b` |
+| `build/driver-49rkcz2t/modules.json` | `76904ccf68eeaf66b2a94f4398324f4ec6914ca8fa5a833b3f6530ea4fb02310` |

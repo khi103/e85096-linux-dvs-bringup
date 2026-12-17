@@ -1,0 +1,50 @@
+# 단안 S5KRC1S 드라이버 후보
+
+## 부팅과 센서 선택
+
+현재 U-Boot가 읽는 Image·DTB·초기 RAM 파일을 유지한다. 별도 `ports.dtb`는 커널이 부팅된 후 DVS 모듈만 읽는 단안 설정이다. 라이브 장치 트리의 속성을 바꾸지 않는다. 원래 카메라 프로필을 타지 않도록 사용자 공간에서 OV 카메라 로더와 서비스의 자동 시작도 분리해야 한다. **그 분리와 실제 부팅을 검증하기 전에는 교체를 보류한다.**
+
+1. [ports_dtb.py](../tools/ports_dtb.py)가 센서 1개, 제어 버스 1개, 전면 센서 번호와 GPIO 참조를 컴파일한다. 두 번째 모드와 기존 센서의 이름·핸들을 가져오지 않는다. 컨트롤러·리셋 핀과 장치 주소는 [보드 자료](RELEASE_COMPOSITION_KO.md)와 고정한 DT에서 대조한다.
+2. [e850-dvs-ports.c](../tools/driver/e850-dvs-ports.c)가 포함된 DTB를 분리된 메모리에서 읽는다. 실제 GPC0[2], HSI2C와 핀 설정을 확인한다. 기본값은 검증만 한다. 등록을 선택한 경우에만 전용 플랫폼 이름과 주소 0x10의 I²C 클라이언트를 만든다. [Linux 5.10의 명시적 장치 등록](https://docs.kernel.org/5.10/i2c/instantiating-devices.html)을 사용한다. 주소 검색, 라이브 트리 교체, GPIO 출력, 센서 전원 인가와 레지스터 전송은 이 모듈에서 하지 않는다.
+3. [build_pablo.py](../tools/build_pablo.py)는 Pablo가 전용 플랫폼 이름과 정해진 구성을 함께 확인하도록 한정한다. 기존 `samsung,sensor-module` 호환 문자열은 이 드라이버를 선택할 수 없다. 라이브 DT의 OV5647 클라이언트 7-0036에 드라이버가 결합됐거나 원본 ISP·RAW 서비스가 실행되면 진행하지 않는다.
+4. 센서 접근 시 [전원 제어](../tools/driver/dvs-power.h)가 소유권, 3.3 V 설정과 리셋을 검사한다. 이미 활성인 LDO32는 건드리지 않는다. [Linux regulator API](https://docs.kernel.org/5.10/driver-api/regulator.html)의 enable과 disable을 대응시키고 오류 뒤 자동 재시작을 막는다. 전압 설정을 바꾸지 않는다.
+5. [전송 상태 검사](../tools/driver/dvs-transfer.h)는 [I²C 전송 결과](https://docs.kernel.org/5.10/driver-api/i2c.html)를 읽기 두 메시지, 쓰기 한 메시지로 검사한다. 0x10에서 대기 모드·출력 형식 기본값과 참고 기록의 초기 레지스터 9개를 먼저 확인한다. 알려진 고유 칩 ID는 없다. 0x36은 DVS의 보조 주소일 수도 있다. ACK로 종류를 추정하지 않는다.
+6. [전용 CIS](../tools/driver/is-cis-s5krc1s.c)는 지정한 표의 적용 뒤 PLL과 출력 설정을 되읽는다. 프로필은 두 레인, RAW8, 8192바이트 행이다. 0x391A의 값 0x7F를 보존하고 [참고 실측 11.46](https://github.com/khi103/e85096-dvs-bringup/blob/e514a95b4df96ef0d8406793fbfa10442339886a/docs/E85096-LINUX510-BOOT.md#L3015-L3018)을 바탕으로 CSI 수신 높이와 버퍼를 **128행**으로 잡았다. VRESOL 불일치·CRC·오버플로 검사와 하드웨어 오류 상태 회수를 유지한다. 이 가정은 실제 DMA로 검증해야 한다. 데이터의 실제 공간 해상도는 960×720이다.
+
+## 작업 PC용 재빌드
+
+아래 절차는 이미 검증한 r3 외부 모듈 트리가 있는 개발 PC용이다. 공용 배포판의 원본 재구축 단계는 별도로 관리한다. 저장소에는 보드 부팅 바이너리, 센서 설정표, 원본 강의와 사용자 덤프를 넣지 않는다. 고정한 입력과 한 바이트라도 다르면 다음 단계로 넘어가지 않는다.
+
+| 인자 | 입력 |
+| --- | --- |
+| `KERNEL` | 실행 중인 r3의 Image, 설정, 전체 Module.symvers와 GKI 헤더가 있는 빌드 디렉터리 |
+| `ACTIVE` | 활성 OV5647 초기 RAM 파일 `1517cafd…`를 포함한 21항목 대조용 스냅샷 |
+| `ROLLBACK` | 이전 초기 RAM 파일 `b6609ba6…` |
+| `PAIRED` | 고정한 DVS용 준비 빌드와 Pablo 소스가 있는 폴더. 입력으로만 사용한다. |
+| `LLVM` | clang r450784e의 bin 디렉터리 |
+| `SETFILE` | 사용 권한이 있는 S5KRC1S 설정표. [참고한 변경](https://github.com/khi103/e85096-dvs-bringup/blob/e514a95b4df96ef0d8406793fbfa10442339886a/modules/s5krc1s-pablo/README.md)의 PLL 00/8B/B0 구성이다. |
+
+```bash
+python3 -IB tools/build_driver.py --kernel "$KERNEL" --active "$ACTIVE" \
+  --rollback "$ROLLBACK" --source "$PAIRED" --llvm "$LLVM" --setfile "$SETFILE"
+```
+
+`--setfile`을 생략하면 전용 장치 설명 모듈까지만 빌드한다. 출력은 매번 새로운 비공개 `build/driver-*` 아래에 만든다. `modules.json`의 해시는 해당 빌드 산출물의 값이다. 커널 빌드는 경로·저장소 리비전에 따라 달라질 수 있다. 모든 import 이름과 CRC, 제공자, 공개 심볼 52개와 모듈 의존성을 다시 확인한다. 파일을 옮기거나 커널에 적재하지 않는다.
+
+## 전원과 통신 모의 시험
+
+```bash
+umask 077
+mkdir -p build
+for check in transfer power
+do
+  gcc -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined \
+    -fno-sanitize-recover=all "tests/$check.c" -o "build/$check" || exit 1
+  "build/$check" || exit 1
+  aarch64-linux-gnu-gcc -static -std=c11 -O2 -Wall -Wextra -Werror \
+    "tests/$check.c" -o "build/arm-$check" || exit 1
+  qemu-aarch64-static "build/arm-$check" || exit 1
+done
+```
+
+C 검사기는 실제 드라이버에 들어가는 헤더와 합성 레지스터 표, 가상 전원·전송 함수를 사용한다. 짧은 전송, NACK, 잘못된 값, 순서 오류, 점유와 정리 중 실패를 확인한다. 보드의 아날로그 전압·타이밍과 커널의 실제 드라이버 호출 순서는 별도 실험이다.
