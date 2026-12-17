@@ -1,5 +1,12 @@
 # DVS 인계와 작업 순서
 
+## 2026-12-17 21:18 KST · OV5647 복원 후 원격 접속 확인
+
+- [교체 전 점검표](BEFORE_SWAP_KO.md)가 첫 단계다. 현재 OV5647이 연결돼 있고 사용자가 기존 DC·J1·FTDI 구성으로 부팅했다. DVS를 전원 분리 상태에서 잠시 장착해 사진과 방향을 확인한 뒤 OV5647로 되돌렸다. DVS 전원 인가·이벤트 수신은 확인하지 않았다.
+- 부팅 지문 앞 8자리 `0f6f0a74`. SSH 실접속, 서비스 10개, Windows 뷰어 1개와 COM12, USB configured, WSL FTDI 열거, 카메라 절전, 34~39°C를 확인했다. UART와 COM12는 아직 열지 않았다. 송수신 성공이나 다음 부팅 제어권 확보를 뜻하지 않는다. 측정 후 상태가 바뀔 수 있다.
+- 사용자는 다음 날 모듈 교체 전에 가능한 준비를 마치길 원한다. OV5647을 유지한 채 모든 카메라 접근이 차단되는지, 특히 UART 무입력 시 동작을 먼저 확인한다. 정상 종료·전원 전환과 센서 교체는 사용자만 한다. 현장 복구가 필요한 상태를 남기지 않는다.
+- GitHub의 [사용자 포크 e514a95b](https://github.com/khi103/e85096-dvs-bringup/tree/e514a95b4df96ef0d8406793fbfa10442339886a)는 로컬 참고용 main보다 46커밋 앞서 있다. 단안 실습을 대상으로 한다. 기존 보관 모듈은 그대로 적용하지 않는다.
+
 ## 2026-12-17 KST 시작점
 
 - 현재 저장소는 `khi103/e85096-linux-dvs-bringup`, WSL 경로는 `~/soc-project/e85096-linux-dvs-bringup`이다. 이 프로젝트는 기존 포크와 별도 이력이다.
@@ -8,7 +15,7 @@
 - 기존 보드의 [부팅 파일](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/boot-files.tsv), [모듈 77개](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/modules.tsv), [시스템 서비스](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/services.tsv), [부팅 환경](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/platform/uboot-reference.txt)을 대조한다. 활성 OV5647의 Image·DTB·초기 RAM 파일 해시 앞부분은 각각 `7d85aad0`, `30f86673`, `1517cafd`다. 이전 `b6609ba6` 복귀본을 보존한다.
 - 개인 백업 `~/.local/share/e850-evidence/E850-96-Original.ext4`는 p24의 3 GiB 파일시스템이다. 계정과 키를 포함한다. 저장소에 추가하거나 신규 배포 입력으로 쓰지 않는다. U-Boot와 별도 저장 환경은 그 밖에 있다.
 
-## 다음 작업
+## 초기 계획과 이후 검증 범위
 
 1. PC에서 실제 모듈 표기와 어댑터, 케이블의 핀 수와 접점 방향에 관한 자료를 확인한다. 기존 후보는 Samsung S5KRC1S를 가정한다. 실제로 같은 부품인지 미확인이다. 식별이 안 되면 모듈 앞뒤와 커넥터 표기 사진을 요청한다.
 2. 기존 [호환 빌드](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/boot-stabilization/e850-build-dvs-compatible.py)와 [별도 DVS 구성](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/boot-stabilization/e850-prepare-dvs-profile.py)의 입력·해시·ABI를 읽는다. 기존 자료는 호스트용이다. 최신 ITMON·TMU·EMS·ACME·ISP 변경과 DVS 모듈, DT, 프로필의 호환성을 먼저 확인한다. 기존 경로의 비활성 `dvs.dtb` 및 XZ 두 개를 곧바로 적용하지 않는다.
