@@ -35,6 +35,8 @@ python3 -IB tools/build_driver.py --kernel "$KERNEL" --active "$ACTIVE" \
   --rollback "$ROLLBACK" --source "$PAIRED" --llvm "$LLVM" --setfile "$SETFILE"
 ```
 
+`--setfile`을 생략하면 전용 장치 설명 모듈까지만 빌드한다. 출력은 매번 새로운 비공개 `build/driver-*` 아래에 만든다. `modules.json`의 해시는 해당 빌드 산출물의 값이다. 커널 빌드는 경로·저장소 리비전에 따라 달라질 수 있다. 모든 import 이름과 CRC, 제공자, 공개 심볼 52개와 모듈 의존성을 다시 확인한다. 파일을 옮기거나 커널에 적재하지 않는다.
+
 ## 실제 수신기의 사전 시험
 
 [수신기](../tools/runtime/capture.py)는 상위 제어기의 보호 검사와 함께 사용하는 내부 함수다. 단독 장치 실행 명령은 없다. 기존 카메라와 같은 잠금 파일로 배타 접근한다. 센서 초기값을 확인한 뒤 형식 설정 작업의 완료를 기다린다. SS1 리더와 VC0에 8쌍을 준비한다. 메타데이터는 매번 기록한다. 제어 값은 센서 크기, RAW8, 프레임 카운터와 소유권을 기준으로 대조한다.
@@ -44,6 +46,8 @@ python3 -IB tools/build_driver.py --kernel "$KERNEL" --active "$ACTIVE" \
 - 정상 종료는 새 요청을 중단하고 대기 쌍을 회수한다. 장애가 나면 즉시 스트림을 정리한다. 센서, 리더, VC0, 열었던 장치, 매핑 순으로 정리하고 절전과 전원 상태를 확인한다. UART의 정보 출력량과 CAM 주파수 요청은 기존 미리보기 정책의 범위에서만 일시 조정한다. 커널 링과 보호 감시는 유지한다.
 
 ```bash
+umask 077
+mkdir -p build/exercises
 python3 -IB tests/test_capture.py
 gcc -std=c11 -Wall -Wextra -Werror -O2 -g -fsanitize=address,undefined \
   -fno-sanitize-recover=all tests/planes.c tools/runtime/planes.c -o build/exercises/planes
@@ -52,8 +56,6 @@ aarch64-linux-gnu-gcc -std=c11 -Wall -Wextra -Werror -O3 -static \
   tests/planes.c tools/runtime/planes.c -o build/exercises/arm-planes
 qemu-aarch64-static build/exercises/arm-planes
 ```
-
-`--setfile`을 생략하면 전용 장치 설명 모듈까지만 빌드한다. 출력은 매번 새로운 비공개 `build/driver-*` 아래에 만든다. `modules.json`의 해시는 해당 빌드 산출물의 값이다. 커널 빌드는 경로·저장소 리비전에 따라 달라질 수 있다. 모든 import 이름과 CRC, 제공자, 공개 심볼 52개와 모듈 의존성을 다시 확인한다. 파일을 옮기거나 커널에 적재하지 않는다.
 
 ## 전원과 통신 모의 시험
 

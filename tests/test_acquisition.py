@@ -56,7 +56,8 @@ class Source(p.Guard):
 
     def observe(self,msg):
         number=self.records.last+1
-        self.records.accept(f'6,{number},{number*100},-;{msg}\n'.encode())
+        priority,text=msg if isinstance(msg,tuple) else (6,msg)
+        self.records.accept(f'{priority},{number},{number*100},-;{text}\n'.encode())
 
     def check(self):
         self.samples+=1
@@ -179,8 +180,8 @@ def prepare(folder,content,release,armed):
     return sel
 
 
-def exercise(folder,package,release,lib,fault):
-    sel=prepare(folder,package,release,fault!='no_confirmation')
+def exercise(folder,package,release,lib,fault,*,startup=None):
+    sel=prepare(folder,package,release,startup is None and fault!='no_confirmation')
     policy=json.loads((sel.ROOT/'policy.json').read_bytes())
     guard=Source(B1,policy,sel.RUN,'REGISTER')
     guard.load_order=[]
@@ -194,14 +195,20 @@ def exercise(folder,package,release,lib,fault):
              'E850_DVS_PORT_READY device_id=1 sensor=42'],
             ['E850_DVS_CIS_BOUND port=1 addr=10 no transfer']]
     roots={key:folder/key for key in ('MODULE','PLATFORM','SENSOR','CORE','I2C')}
-    for key in ('CORE','SENSOR','PLATFORM/e850-dvs-port'):
-        endpoint=folder/key/'driver'
-        endpoint.mkdir(parents=True)
-        (endpoint/'module').symlink_to(roots['MODULE']/'fimc_is')
+    if startup:
+        startup.prepare(sel,roots,events)
     def fake_load(active,name,module,path,parameters):
         assert active is guard and (name,module,parameters)==boot.COMMANDS[len(guard.load_order)]
         assert path==sel.ROOT/name and device.actual(path)==policy['modules'][name]
         (roots['MODULE']/module).mkdir(parents=True)
+        if module=='e850_dvs_ports':
+            (roots['I2C']/'7-0010').mkdir(parents=True)
+            (roots['PLATFORM']/'e850-dvs-port').mkdir(parents=True)
+        if module=='fimc_is':
+            for key in ('CORE','SENSOR','PLATFORM/e850-dvs-port'):
+                endpoint=folder/key/'driver'
+                endpoint.mkdir(parents=True)
+                (endpoint/'module').symlink_to(roots['MODULE']/'fimc_is')
         for message in events[len(guard.load_order)]:
             guard.observe(message)
         guard.load_order.append(module)
@@ -248,13 +255,15 @@ def exercise(folder,package,release,lib,fault):
     with ExitStack() as stack:
         use=stack.enter_context
         board.source=use(gzip.open(sel.ROOT/'samples.gz','rb'))
+        phase=(startup.actions(sel,read,node) if startup else
+               dict(gate=lambda review:None,sleep_until_network=lambda stop:None,read=read,Path=node))
         use(patch.multiple(boot,selector=sel,ROOT=sel.ROOT,HERE=sel.ROOT,STATE=sel.STATE,RUN=sel.RUN,
                os=SimpleNamespace(geteuid=lambda:0,umask=lambda mask:None,path=os.path),
                sys=SimpleNamespace(flags=sys.flags,argv=['boot.py','--run']),
                signal=SimpleNamespace(SIGINT=2,SIGTERM=15,signal=lambda *a:None),
-               boot_id=lambda:B1,gate=lambda review:None,sleep_until_network=lambda stop:None,
-               load=fake_load,actual=actual,standby=standby,read=read,Path=node))
-        use(patch.multiple(device,hardware=lambda *a:TEMP.copy(),storage=lambda:None))
+               boot_id=lambda:B1,load=fake_load,actual=actual,standby=standby,**phase))
+        use(patch.multiple(device,hardware=lambda *a:TEMP.copy(),storage=lambda:None,
+                           thermal=lambda:TEMP.copy()))
         use(patch.multiple(p,**roots,Guard=lambda *a:guard,idle=idle,rail=rail,read=read,
               irq=lambda:None,unowned=lambda **kw:None,cis=lambda:board.mode,
               modules=modules,csi=lambda:None))

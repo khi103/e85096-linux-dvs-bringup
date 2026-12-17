@@ -570,3 +570,38 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tests/test_field.py` | `1f03735d614c7b39d6da8b9042603bfe89dde55a98bb46d13cf4e1d1a8f605c5` |
 | `build/diagnosis-tJl2MAtn/out.txt` | `b85ae6b25b6b6a901795334367e343326e47152ebbf9f016a57950237e040d41` |
 | `evidence-private/run-view-ready-vxc30yy_/view.out` | `b377a597978d39cb38aab37b24b46031bcd09880761b7a0d8ac02c94fc518100` |
+
+## 2026-12-18 00:52~01:02 KST · Windows 자동 복귀 기록, 초기 등록 327행을 포함한 새 부팅 모의 시험과 독립 재빌드
+
+- [저장소의 Windows 자동 실행기](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/desktop/Open-E850.ps1#L277-L324)와 설치본 SHA-256 `5bbf2897a9e4420625ffacde8d850c9e5fd141ed175be22af3cdf8849ac26d10` 일치. 뷰어 SHA-256 `58396d99556026da6b906c9ed51ad6cb5c840cc3fb65e53653c52ca5a80bfad9`. 전날 연습 부팅의 세션 단절 23:50:23, 새 세션 23:51:25, 안정 기록 23:52:26 KST를 확인했다. 00:56에 시간과 프로그램 검증용 원문을 PC에 비공개로 보존했다. 서비스 6개 원본을 대조하고 DVS 앱의 필수 서비스·시작 코드에 J1·J5 접속 조건이 없음을 확인했다. 이때 실제 보드에는 두 케이블 모두 연결돼 있었다.
+- [기동 전환 통합](STARTUP_KO.md)에서 대기 창 Close 처리 함수 두 번에 닫기 신호 한 번, 닫힌 뒤 대기 신호와 임시 사본의 READY 6 → ARMED 7을 확인했다. 전원을 조작하는 함수는 호출 기록 대역으로 바꿨다. 새 부팅에서 검토용 우회 단계 없이 공통 서비스 검사 13건, 무선 링크 0·0·1, 모듈 셋의 최초 등록과 수신·정지를 연결했다. 초기 등록 당시 실제 UART 문구 327행을 원래 순서로 넣었다. 초기 조회 23+5행만 그 단계에서 허용했다. 시각과 순번·레벨은 모의 값이고 실제 센서 입력은 없다.
+- 모의 LIVE는 16쌍, STOPPED는 183쌍이었다. 두 임시 결과의 해시를 출력에 보존했다. 별도로 기존 카메라 서비스, Wi-Fi 비활성, 기존 모듈, 다른 드라이버 결합, 무선 대기 초과, PMIC와 TMU 모의 오류 7건에서 시작 전 중단했다. 새 환경에서 누락되기 쉬운 출력 폴더를 문서에 추가하고 차단 시험은 시스템의 임시 폴더만 사용하게 했다.
+- [비공개 입력 없는 PC 재현](START_HERE_KO.md)에서 해당 시점의 Git 인덱스 91개 파일만 추출했다. Git 원본·기존 빌드·사진·설치 묶음에 기대지 않고 Python 3.12.3, GCC 두 종류 13.3.0으로 라이브러리 3개를 빌드했다. 합성 학습 1,442개, 기본 평가 정답 382·보류 2, 재생 183묶음과 추론 56회. 라이브러리 3개, 모델, 합성 입력과 평가 JSON 6파일 모두 기존 결과와 일치했다. 설정표와 외부 커널 트리가 필요한 드라이버 재빌드는 이 범위에 포함하지 않았다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tests/test_power_cycle.py` | `316c3a48817ad9f30d48098faae969f3ea0c110e439a2f3ebded7ab30565bde5` |
+| `tests/test_acquisition.py` | `8f68538dc17dadad2d2fcb79c41a5651a14307db79eec0c46cd8b44247fad799` |
+| `tests/test_registration.py` | `27f7dbe9942eddf570658772476a446b15653f87e73d8301cbfeb70ada4ab453` |
+| `tests/test_selector.py` | `171451275040d9eea97438e347c9108ff7f1a9e0ad8e649a0446f84017de9c47` |
+| `tools/runtime/boot.py` | `cee79dec885e6178d0158fc91827680776c413ec2c04e26c4e62802edf683e4f` |
+| `tools/runtime/panel.py` | `0459c38ead182d7986c6c59937bed936d750e07229ff5c823464b481340266c6` |
+| `tools/runtime/protection.py` | `a3662a7953d93384d57aa26269eab973462e8ef2d23d1724ee924d7834cbe28f` |
+| `tools/runtime/selector.py` | `e9cc8b1aef0f611edfc76bbd4545c2fc0a9944e92b664e851c8aebca786f9842` |
+| `tools/train_motion.py` | `29fed370ce4ab3eddf6654605cd79b71e405d71ddfdab0a5811160157379a1ad` |
+| `tools/scene.py` | `7b74c031b21bea9f5771b307296201f31bee69e244c92f7758107e04c1f0e89f` |
+| `evidence-private/reconnect-e4gg8iy9/connection.log` | `603b5456ae7359c777044fad8436c3de1a092d4b3173b69a079aad4e556ae1ec` |
+| `evidence-private/reconnect-e4gg8iy9/observed.json` | `528ef8ba5895258f0572731f0ef46b296a446ac7449a60f824b4417a6d3d386b` |
+| `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |
+| `build/delivery-00h93lst/install.zip` | `9fa9bdbcc182a2ae8bfbeaa8eeee99077e38e6ca213e68a5459a43579158355b` |
+| `build/cold-mvH6adfb/trace.txt` | `fe4c37312682e3f2f11385b895b3e6c90c9daa9066505c3d52eed1d12d77aba6` |
+| `build/cold-stop-GnmAsjqY/trace.txt` | `e661504deb60805a0248c75c5adbfb58ef33c3bebf870378867da26e94336459` |
+| `build/export-FKNOW9O3/tracked.sha256` | `2daed99c1f00c8b67167d3e9355d4b430ba5d10d478073d0bc840131746bdd22` |
+| `build/export-FKNOW9O3/trace.txt` | `99f93361d673664fb9159e7a911bcd119e441a70b958f9d52717bf088c014f7d` |
+| `build/export-FKNOW9O3/project/build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
+| `build/export-FKNOW9O3/project/build/exercises/arm.so` | `bd12184ade527a46da5870bef6304ac4895bafa44c75ea0a3bf085cdc4fdc5a4` |
+| `build/export-FKNOW9O3/project/build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
+| `build/export-FKNOW9O3/project/build/my-training/motion.json` | `204455106cb59d3a916557ac521c1e9e215cee827031f0205f84190c361e1199` |
+| `build/export-FKNOW9O3/project/build/my-training/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
+| `build/export-FKNOW9O3/project/build/my-training/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+| `docs/REPORT_EVIDENCE_KO.md` | `3dbad19c72a77abdd8602eeb431191ccc1b0686ea1993c2a6bba34bfe4907f75` |

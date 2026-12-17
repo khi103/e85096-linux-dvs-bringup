@@ -39,6 +39,14 @@ U-Boot 기본 환경과 저장 영역, GPT, Image, OV5647 DTB, 초기 RAM 파일
 
 복구는 기존 부팅의 TRIAL 상태에서만 새 파일과 디렉터리의 해시와 소유권을 확인한 뒤 별도 이름으로 보존하는 절차를 먼저 시험한다. 다른 부팅이나 실물이 바뀐 뒤에는 기존 OV5647 드라이버로 자동 복귀하지 않는다. 중단 시 마지막 로그와 센서, 실제 급전 상태부터 확인한다.
 
+## DC 단독 운용과 Windows 자동 연결
+
+설치한 서비스는 공통 플랫폼, 원격 접속, Xfce, 디버그 정보 보호, Wi-Fi와 종료 소켓을 기다린다. J1의 USB 접속 여부와 J5 UART 수신기는 서비스 시작 조건에 없다. 커널의 USB 드라이버 등록이나 진단용 장치 열거만으로 USB 케이블이 연결됐다고 판단하지 않는다.
+
+PC는 기존 로그인과 네트워크, [자동 연결 프로그램](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/desktop/Open-E850.ps1#L277-L324)을 유지한다. 프로그램은 종료된 연결의 상태와 새 SSH 연결 가능 여부를 확인하고 뷰어를 연다. 보드의 DVS 창에서 **Close**를 누르는 것과 Windows의 뷰어 자체를 닫는 것은 다르다. 종료 준비 중에는 뷰어를 직접 닫지 않는다.
+
+12월 17일 연습 부팅 때 Windows 연결 기록에서 23:50:23 KST에 기존 세션 종료, 23:51:25에 새 바탕화면 연결, 23:52:26에 안정 상태를 확인했다. 이 부팅에는 J1·J5가 연결돼 있었다. [이전 DC 단독 POWER 실측](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/docs/REPORT_EVIDENCE_KO.md#L32-L35)은 OV5647에서 수행했다. DVS 단독 POWER 실기 결과는 [실물 확인표](FIELD_KO.md)에 따라 따로 기록한다. 새 Windows 로그인, 인증 만료와 통신 장애에서의 자동 복구는 검증 범위에 없다.
+
 ## PC 조립과 시험
 
 빌드 입력은 [드라이버](DRIVER_KO.md)와 [분석·표시](ANALYSIS_KO.md)의 검증 결과를 사용한다. 커널 빌드, 기존 활성 후보, 이전 RAM 파일, ARM64 공유 라이브러리, 합성 자료, 드라이버 폴더를 각각 지정한다.
@@ -89,3 +97,12 @@ python3 -IB tests/test_rollout.py
 ## 실제 센서가 없는 상태의 PC 통합 시험
 
 설치 묶음과 [분석 시험용 라이브러리 두 개](ANALYSIS_KO.md)를 준비한 실습 PC에서 `python3 -IB tests/test_acquisition.py`로 실행한다. [시험 코드](../tests/test_acquisition.py)는 임시 선택 파일, 센서·큐 응답과 보호 신호, OpenCL 대역 및 화면 대역을 사용한다. 실제 설치본과 해시가 같은 서비스 코드에서 부팅 선택부터 등록 순서, 수신기와 분석, 정지·실패 기록을 연결한다. 사용자 부팅·종료 요청이나 장치 접근은 없다. `SIMULATION_ONLY` 뒤의 등록, `LIVE`, `STOPPED` 출력은 모의 시험이다.
+
+[새 부팅 모의 시험](../tests/test_power_cycle.py)은 대기 창의 Close 처리에서 시작한다. 다음 명령 중 첫 줄은 공개된 소스만으로 서비스 충돌, 기존 모듈·바인딩, 무선망 시간 초과와 보호 오류를 확인한다. 두 번째 줄은 실습 PC의 설치 묶음·분석 라이브러리와 첫 연습 부팅의 비공개 UART 원문도 필요하다.
+
+```bash
+python3 -IB tests/test_power_cycle.py --interlocks
+python3 -IB tests/test_power_cycle.py
+```
+
+임시 사본에 대기 신호를 쓰고 승인된 종료 이후에 실행할 함수를 시험용 콜백으로 대체한다. 시스템 전원 명령은 실행되지 않는다. 새 부팅 지문으로 시작해 서비스 검사와 무선 연결 대기, 드라이버 3개 초기 등록, 수신과 정지를 잇는다. 실제 관측한 327개 메시지의 순서는 보존한다. 로그 우선순위와 시각·순번은 시험용으로 생성하며, CIS와 CSI 응답 및 이벤트는 모의 입력이다.
