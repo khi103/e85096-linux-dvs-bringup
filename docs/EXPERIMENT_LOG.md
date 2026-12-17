@@ -201,6 +201,24 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
+## 2026-12-17 23:38 KST · PC 전송 검증과 과거 UART 기록 대조
+
+- d79f9f5의 묶음 두 개를 대상으로 `tools/rollout.py --check`와 `tests/test_rollout.py`를 실행했다. 실제 보드에는 접속하지 않았다. SSH 인자 복원 2건, COM12 프로그램 7종(각 20~24줄, 최대 739바이트), Python 3.11 구문 통과. 고정 허용 명령을 분리했다.
+- 압축 파일 2종의 호스트 임시 추출과 권한·경로·내용 변조 거절, 잘못된 UART 8건과 합성 증거 오류 10건 중단 통과. 기존 OV5647의 249578바이트 원본과 230850바이트 보존본에서 저장 부팅 인수와 세 온도 센서 표본을 확인했다. 부팅 문구가 2회이고 명령줄이 없는 2291바이트 사례, 부팅 인수가 다른 121989바이트 사례는 거절했다. USB 복구·J5 실시간 수신과 실제 재기동 시험은 구분한다.
+- 과거 원본 SHA-256은 순서대로 `9745b4d0d2c707660aa1487f6190ada0f604756eaa6aaa2ca11225b79f0520b7`, `d8b7483300ce8b4e18909f57e28cba75bcaafd4bae3af3323cdc07a69e7bbde8`, `8f8e2c17ce9fb41d2c0acb87540188f7bbdb726f7b26581656e00593a28e6f6d`, `cf9224f33b9723b129b1ae6f220a6c341b189eca51950259e9e526193bdde207`이다. 원본은 이전 프로젝트의 사용자 보관소에 유지한다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/staging.py` | `852c234f58249b7ab830b6f1fee16506ed4f6f9e3fe67ab273395fe7557f86bf` |
+| `tools/rollout.py` | `0713e60c759a8cea2a6ddd08745156ab775aed286c7b72e263b8f1519ef4ce48` |
+| `tools/hardware_trial.py` | `484186b5c79e32b085883c6608b4169d18e25b51b73320121d51a4bb11548735` |
+| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
+| `tests/test_rollout.py` | `379a20c1bde6e0be2c0ad425bb0e2a306715a772abf146f4fda03d7316385b27` |
+| `build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
+| `build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
+| `build/delivery-jux_508q/replay.zip` | `6efc023694e62313b3e9899701c7acbac6f9347bdeaab6e90aaff723e0278a7c` |
+| `build/delivery-jux_508q/install.zip` | `8a8d044e7797e144ca1aec6d59743bdf7d3bdfe239dcf47c3df9b9d9b530e478` |
+
 ## 2026-12-17 23:30 KST · 실물 읽기 전용 점검과 자동 기동 준비
 
 - 2c7e9e8 이후 동일한 OV5647 부팅에서 COM12로 23:18 보호 검사와 23:24 서비스 배치 검사를 실행했다. 입력은 `ov-check-90nmghfo/stdout`이다. 실제 온도 39~46°C, 7회 표본 8.468~14.805 ms, 8코어, CPU 주파수 정책 2개, GPU 유휴, LDO32 비활성, PMIC·센서 오류와 카메라 소유자 없음. 로그 순번 0~3024, 0~3058과 보호 지표 4개를 확인했다. DT 주소와 플랫폼 장치명은 다르다.

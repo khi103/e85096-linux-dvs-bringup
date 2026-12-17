@@ -1,0 +1,266 @@
+"""E850-96 single-board commissioning. No shell, payload or endpoint arguments."""
+import base64
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shlex
+import subprocess
+import sys
+import time
+import zipfile
+import io
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parent
+sys.path[:0]=[str(HERE),str(HERE/'runtime')]
+import acm
+import baseline
+from baseline import REL,sha
+import bundle
+import check_board
+import decoder
+import device_health
+import hardware_trial as trial
+import observe_ov
+import pipeline
+from profile_dtb import need
+import staging
+
+PINS={
+    'replay':('6efc023694e62313b3e9899701c7acbac6f9347bdeaab6e90aaff723e0278a7c',
+              'dfe4273f519f005736173f23b1add59261d6781614da8d9a18b6406f812d2a40'),
+    'install':('8a8d044e7797e144ca1aec6d59743bdf7d3bdfe239dcf47c3df9b9d9b530e478',
+               '77629d6b8a089a7a0ffdf66608008438e5012155d97cfdef6c3614a93242f62f'),
+}
+LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
+      'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
+ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm')
+SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
+
+
+def package(kind):
+    digest,release=PINS[kind]
+    for path in sorted((ROOT/'build').glob('delivery-*/'+kind+'.zip')):
+        if (not path.is_file() or path.resolve()!=path or path.stat().st_size>5000000 or
+                path.stat().st_uid!=os.getuid() or path.stat().st_mode&0o077):
+            continue
+        data=path.read_bytes()
+        if sha(data)!=digest:
+            continue
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            need(sha(z.read('manifest.json'))==release,'package receipt')
+            info=json.loads(z.read('manifest.json'))
+            need(info['kind']==kind and not z.testzip(),'selected package')
+            for name in (*bundle.COMMON,*(['trial.py'] if kind=='replay' else bundle.PERSIST)):
+                need(z.read(name)==(bundle.RUNTIME/name).read_bytes(),'rebuild required '+name)
+            need(z.read('device_health.py')==(HERE/'device_health.py').read_bytes(),
+                 'update device health')
+        return data,digest,release
+    raise ValueError('no pinned '+kind+' package')
+
+
+def preflight(out):
+    for name,digest in LIBS.items():
+        baseline.check_file(ROOT/'build/exercises'/name,digest)
+    p=subprocess.run(['python3','-IB','tests/test_gpu.py'],cwd=ROOT,capture_output=True,timeout=25)
+    acm.save(out,'socket.out',p.stdout)
+    acm.save(out,'socket.err',p.stderr)
+    need(p.returncode==0 and not p.stderr and
+         b'OPENCL_ABI_MOCK_PASS transport=socketpair' in p.stdout and
+         decoder.CALIBRATION.encode() in p.stdout and b'OPENCL_ABI_FAULTS_PASS cases=6' in p.stdout,
+         'socket preflight')
+    print(p.stdout.decode().strip(),flush=True)
+
+
+def options(required=True):
+    ps=observe_ov.local_script()
+    cfg,com,viewer,terminals=subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive',
+                                     '-Command',ps],text=True,timeout=18).splitlines()
+    need(cfg.endswith(r'\E850Remote\ssh_config') and com=='ACM=1' and
+         (viewer=='VIEWERS=1' or (not required and viewer=='VIEWERS=0')) and
+         terminals=='TERMINALS=0' and Path('/dev/ttyUSB0').is_char_device(),'PC console/viewer state')
+    print('PC',com,viewer,terminals,flush=True)
+    return ['ssh.exe','-F',cfg,'-T','-o','ConnectTimeout=8','-o','BatchMode=yes',
+            '-o','StrictHostKeyChecking=yes','-o','ClearAllForwardings=yes','e850']
+
+
+def user_code(body,boot='',**kwargs):
+    return (staging.values(KERNEL=REL,CMDLINE=device_health.OV_ARGS,BOOT=boot,
+                           PROTECT=device_health.PROTECTION,**kwargs)+staging.USER+body).encode('ascii')
+
+
+def remote(code):
+    compile(code,'ssh-target','exec')
+    cmd=("import base64;exec(compile(base64.b64decode('"+base64.b64encode(code).decode()+
+         "'),'ssh-target','exec'))")
+    line='python3 -IB -c '+shlex.quote(cmd)
+    need(len(line)<14000,'Windows SSH command length')
+    return line
+
+
+def ssh(cfg,out,stem,code,body=None):
+    cmd='python3 -IB -' if body is None else remote(code)
+    compile(code,stem,'exec')
+    acm.save(out,stem+'.py',code)
+    p=subprocess.run([*cfg,cmd],input=code if body is None else body,capture_output=True,timeout=70)
+    acm.save(out,stem+'.out',p.stdout)
+    acm.save(out,stem+'.err',p.stderr)
+    need(not p.returncode and not p.stderr,'SSH '+stem+' receipt')
+    return p.stdout
+
+
+def current(cfg,out,ov):
+    code=(('RELEASE='+repr(REL)+'\n'+observe_ov.TARGET).encode() if ov else user_code(staging.STATUS))
+    row=json.loads(ssh(cfg,out,'identity',code))
+    need(re.fullmatch('[0-9a-f]{64}',row['boot']),'boot digest')
+    if ov:
+        check_board.snapshot(out/'identity.out')
+    else:
+        print('BOOT',row['boot'][:8],row['uptime'],row['modules'],row['active'],flush=True)
+    return row
+
+
+def receipt(action,boot=None,release=None):
+    candidates=sorted((ROOT/'evidence-private').glob('run-'+action+'-*/success.json'),
+                      key=lambda p:p.stat().st_mtime_ns,reverse=True)
+    for path in candidates:
+        need(path.resolve()==path and path.stat().st_uid==os.getuid() and not path.stat().st_mode&0o077,
+             'local evidence')
+        data=json.loads(path.read_bytes())
+        if ((boot is None or data['boot']==boot) and (release is None or data['release']==release)
+                and data['action']==action and data['ok']):
+            return data
+    raise ValueError('no matching '+action+' receipt')
+
+
+def server(mode,token,raw,digest,release,previous):
+    args=staging.values(MODE=mode,TOKEN=token,SIZE=len(raw),SHA=digest,RELEASE=release,
+                        PREVIOUS=previous['token'],PROOF=previous['proof'],SHARED=SHARED)
+    return trial.telemetry()+args+staging.UNPACK+staging.DEPLOY
+
+
+def evidence(row):
+    protection=row['protection']
+    kernel=protection['kernel']
+    need(protection['profile']=='OV' and protection['max_gap_ms']<800 and protection['samples']>0
+         and max(protection['peak'].values())<76000 and not kernel['dma'] and not kernel['cis']
+         and not kernel['power'] and not kernel['binding'],'guard result')
+    if row['mode']=='replay':
+        screen=row['screen']
+        need(all(row['samples'][k]==v for k,v in pipeline.REPLAY_TOTALS.items())
+             and row['windows']==screen['shown']==192 and row['inferences']==56
+             and len(set(screen['proofs']))==8 and screen['benchmark']['sha256']==decoder.CALIBRATION
+             and screen['renderer']['compared']==18 and screen['renderer']['gpu']>=18
+             and screen['benchmark']['kernel_ns']>0 and row['gpu']['type']==4,
+             'CPU, GPU, X11 or packet evidence')
+
+
+def transfer(mode,cfg,out,boot,check):
+    kind='replay' if mode=='replay' else 'install'
+    data,digest,release=package(kind)
+    token=secrets.token_hex(8)
+    previous=dict(token='0'*16,proof='a'*64)
+    if mode=='prepare' and not check:
+        previous=receipt('replay',boot,PINS['replay'][1])
+        receipt('rx',boot)
+    send=user_code(staging.SEND,boot,TOKEN=token,SIZE=len(data),SHA=digest)
+    body=server(mode,token,data,digest,release,previous)
+    if check:
+        remote(send)
+        remote(user_code(staging.FETCH,boot,TOKEN=token,SHA=digest))
+        acm.console(body,boot,'dvs-'+mode,check=True,timeout=120)
+        return
+    print('SEND',kind,len(data),digest,flush=True)
+    acm.save(out,'transfer.json',(json.dumps(dict(mode=mode,sha256=digest,release=release,
+                                                 token=token,boot=boot))+'\n').encode())
+    need(ssh(cfg,out,'send',send,base64.b64encode(data)).strip()==digest.encode(),'tmpfs transfer')
+    result=acm.console(body,boot,'dvs-'+mode,check=False,timeout=120)
+    acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+    print({k:v for k,v in result.items() if k not in ('tail','last','boot','screen','token')},flush=True)
+    need(result['ok'] and result['rc']==0 and result['mode']==mode and result['token']==token
+         and result['release']==release,'review '+mode+' result')
+    evidence(result)
+    if mode=='replay':
+        screen=result['screen']
+        print('DISPLAY',screen['benchmark'],screen['renderer'],screen['image'],flush=True)
+        capture=user_code(staging.FETCH,boot,TOKEN=token,SHA=screen['image'])
+        image=base64.b64decode(ssh(cfg,out,'frame',capture),validate=True)
+        need(sha(image)==screen['image'] and image.startswith(b'\x89PNG\r\n\x1a\n') and
+             len(image)<=1200000,'X11 image')
+        acm.save(out,'simulated.png',image)
+    return result
+
+
+def checkall():
+    boot='1'*64
+    previous={'token':'0'*16,'proof':'0'*64}
+    release=PINS['install'][1]
+    for mode in ('replay','prepare','withdraw'):
+        transfer(mode,None,None,boot,True)
+    trial.receiver_test(None,boot,True)
+    trial.rehearse(None,boot,release,previous,True)
+    for mode in (True,False):
+        trial.postboot('2'*64,boot,release,decoder.CALIBRATION,mode,True)
+    compile(user_code(staging.STATUS),'ssh-status','exec')
+    print('STATIC_ONLY no device or shell invocation on target')
+
+
+def run(action,out):
+    if action=='replay':
+        preflight(out)
+    ov=action not in ('status','confirm')
+    cfg=options(action!='status')
+    board=current(cfg,out,ov)
+    boot=board['boot']
+    release=PINS['install'][1]
+    result=dict(boot=boot,ok=True,release=release)
+    if action in ('replay','prepare','withdraw'):
+        result=transfer(action,cfg,out,boot,False)
+    elif action=='rx':
+        trial.receiver_test(out,boot,False)
+    elif action=='rehearse':
+        receipt('rx',boot)
+        previous=receipt('prepare',boot,release)
+        trial.rehearse(out,boot,release,previous,False)
+    else:
+        confirm=action=='confirm'
+        original=receipt('rehearse',release=release)['boot'] if confirm else ''
+        if confirm:
+            need(boot!=original and all(v=='active' for v in board['active'].values()) and
+                 set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
+                 'unexpected postboot profile')
+        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False)
+        result['release']=release
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)
+        need(result['ok'] and (not confirm or result['phase']=='READY'),'review postboot results')
+    result.update(action=action,at_ns=time.time_ns())
+    acm.save(out,'success.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+    print('DVS_STEP_PASS',action,boot[:8],out.name,flush=True)
+
+
+def main():
+    need(sys.flags.isolated and sys.flags.dont_write_bytecode and Path.cwd()==ROOT and
+         len(sys.argv)==2 and sys.argv[1] in ('--'+s for s in ACTIONS),'use --'+'|--'.join(ACTIONS))
+    action=sys.argv[1][2:]
+    if action=='check':
+        checkall()
+        return
+    def git(*a):
+        return subprocess.check_output(['git','--no-optional-locks',*a],timeout=8,text=True).strip()
+    need(git('remote','get-url','origin')=='https://github.com/khi103/e85096-linux-dvs-bringup.git'
+         and git('branch','--show-current')=='main' and git('rev-parse','HEAD')==git('rev-parse','origin/main')
+         and not git('status','--porcelain','--','tools','tests'),'unpublished controller')
+    out=acm.evidence('run-'+action)
+    print('PRIVATE',out.name,'HEAD',git('rev-parse','HEAD'),flush=True)
+    acm.save(out,'revision',git('rev-parse','HEAD').encode())
+    with (out.parent/'operation.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        run(action,out)
+
+
+if __name__=='__main__':
+    main()
