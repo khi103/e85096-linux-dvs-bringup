@@ -201,6 +201,35 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
+## 2026-12-17 23:49 KST · E850 실기 합성 화면·GPU·J5와 설치 회수 확인
+
+- 8d05996, 동일 OV5647 부팅에서 재생 761141바이트와 설치 묶음 3287046바이트를 각각 대조했다. PC IPC 변경 후 실제 소켓 테스트도 통과. [보드 표시 증거](ANALYSIS_KO.md)는 앱이 작성한 합성 캔버스 41694바이트다. PNG는 IHDR·IDAT·IEND 3개 구역과 CRC, 크기를 확인했다. 개인 원본이나 장치 덤프는 포함하지 않았다.
+- 23:46 보호 126회, 최대 간격 126.08 ms, 최고 48°C, 949704이벤트를 11.558초에 재생. 183묶음, 192구간, 56번의 합성 동작 추론. CPU와 실제 Mali-G52 결과 18쌍과 X11 표시 8번 모두 일치했다. GPU 최대 377 MHz, 사용률 표본은 전부 0%. GPU 커널 1468566 ns와 전송 포함 7487893 ns, CPU 3654984 ns. 전송 포함 측정으로 CPU를 기본 표시기로 선택했다. 최대 해독 7989 µs. 카메라 전원 및 CSI 동작 없음.
+- 23:47 J5는 읽기 전용으로 점유했다. 커널 사용자 메시지의 고유 표식 1개를 411바이트 수신에서 확인했고 종료 후 포트를 해제했다. 부트로더에 송신하지 않았다.
+- 23:47~23:49 보드에 별도 서비스 추가 → 기존 OV5647 설정으로 회수 → 최종 배치. 원본 17개와 보호 파일, 기존 서비스 상태와 PID, 무적재 사전 검사, systemd 문법과 설정 재읽기, 저장 환경과 파일 4개를 대조했다. 회수했던 추가물은 `.e850-dvs-9eb953ddeca5d3e5` 경로들에 보존했다. 일반 OS의 제어 프로그램이다. 전원 조작, 부팅 파일·GPT 변경과 모듈 교체는 없었다. `NPU_NOT_OBSERVED`는 원래 검사기의 USB 장치 탐색 결과다. Mali 연산에는 영향이 없다.
+- 설치·회수·최종 배치의 최고 온도는 모두 50°C. 보호 표본은 95, 34, 93회. 다음 차례는 무전송 등록을 위한 감독하의 정상 재시작이다. 현재 선택은 TRIAL, 최종 파일 표 SHA-256 `9eb953ddeca5d3e5f537a3db949f5f34ccefbdca826700fb27a35ec8c257a43c`.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `docs/evidence/dvs-replay-20261217.png` | `6013a83693c3c438dceaa78c0f834bc82a981037fbd88e6b819c9beb6a7d6ffb` |
+| `evidence-private/run-replay-_d3y0xim/socket.out` | `fa7070668d81485a80c94966fef951e264a5db453f431fd797711aeb3f2405c2` |
+| `evidence-private/run-replay-_d3y0xim/send.py` | `eb56ea7e9edd99f05f09c059e39bf370e3ae482108bbc310756b70be6c74260f` |
+| `evidence-private/run-replay-_d3y0xim/frame.py` | `b85c454a97ae20f2f48cbc73b3eea99d9061baaf7f181da2157d8808f3255f46` |
+| `evidence-private/run-replay-_d3y0xim/success.json` | `81c14d67f7b8aa82718b3a0d02c45fcf0a9590a3240e738cd2b435724009765b` |
+| `evidence-private/run-rx-u7ljxyyx/serial.uart` | `df417b8e6c95a696cfdfa514344d55ced32981057928c5d22f14299ba5aba96d` |
+| `evidence-private/dvs-replay-7t0mwza6/target.py` | `4cf5059eefe5d1c9dcb2f748a26cf0134181a9afb0ec69be230c138414ef2808` |
+| `evidence-private/dvs-replay-7t0mwza6/result.json` | `be52090aadfaffc3615b656dea78786b1f6658f8e85a47c927f7c5fdee772bd4` |
+| `evidence-private/dvs-rx-1oas15uo/target.py` | `83394ef36c701bece7149c47410a0cfed3a9f415c8cb1bdef7b2da0f2f328249` |
+| `evidence-private/dvs-rx-1oas15uo/result.json` | `f523f685693374f4eb15d28c6349100f4887f0b7611836da8596ab7b3661e0bc` |
+| `evidence-private/dvs-prepare-vjqe0m09/target.py` | `f17664f5dace39c2246c3217ec56caa59a2a285339a27f9bf29cc75fc4987e69` |
+| `evidence-private/dvs-prepare-vjqe0m09/result.json` | `a497ae634869cce477bd330021a53b7938d3c959bf2e53c8b5a10a2f1c7f6baa` |
+| `evidence-private/dvs-withdraw-nw7a1pxu/target.py` | `43c551e48b549f77568448e6cb3ddcc142be7269e99bd8fbdcf18216e77126cf` |
+| `evidence-private/dvs-withdraw-nw7a1pxu/result.json` | `db754ebbf37a8668062275e7f271466a9d55f26750ef76b67ed0a2fece6c0c2a` |
+| `evidence-private/dvs-prepare-s23a4tlb/target.py` | `9e16158db507b7185051bf89a238f50c34b111155286a6db51dabfb8ebb736ab` |
+| `evidence-private/dvs-prepare-s23a4tlb/result.json` | `7382c7af07ba65684be22ef446de686987f3d9e868dd13fdd04da6c15d0f8555` |
+| `build/delivery-8zl_751t/replay.zip` | `42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e` |
+| `build/delivery-8zl_751t/install.zip` | `6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5` |
+
 ## 2026-12-17 23:45 KST · 보드 재생 1차와 X11 계정의 import 수정
 
 - f11fe68에서 호스트 Unix 소켓으로 OpenCL 모의 연산 6회와 오류 6종을 통과했다. 전송 크기 761099바이트. OV5647 유지, 임시 실행, 보호 감시 15회, 최고 48°C, 최대 간격 110.13 ms, GPU 최대 377000 kHz. 열·전류·센서 오류와 전원·CSI 전이는 없다. 실제 GPU 보정 6쌍을 통과한 뒤 화면 준비에서 중단했다. 실행 전용 폴더에서는 Python이 파일명을 열거하지 못했다.
