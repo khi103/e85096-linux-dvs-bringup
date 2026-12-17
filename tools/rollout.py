@@ -44,7 +44,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'continue-review','observe-off','sensor-report',*STANDBY,*field.VIEWS)
+         'continue-review','observe-off','sensor-report','diagnose','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -223,17 +223,36 @@ def field_code(boot,previous,stage):
 
 def observe(action,board,release,cfg,out):
     boot=board['boot']
-    stage=field.VIEWS[action]
+    span=action=='standby-span'
+    stage=0 if span else field.VIEWS[action]
     previous=receipt('confirm',release=release)
     need(previous['phase']=='READY' and (boot==previous['boot'])==(stage==0) and
          all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
          set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
          'check the new boot, services and sensor selection')
+    if span:
+        reference=ROOT/'evidence-private/run-view-ready-vxc30yy_/view.out'
+        earlier=json.loads(baseline.check_file(reference,
+            'b377a597978d39cb38aab37b24b46031bcd09880761b7a0d8ac02c94fc518100'))
+        field.accepted(earlier,0,boot,boot)
+        info=diagnose(board,cfg,out)
+        need(info['unit']['ActiveState']=='active' and info['unit']['SubState']=='running' and
+             info['unit']['Result']=='success' and info['cis']=='0 0 0000 0' and
+             info['rail']['state']=='disabled','standby service or sensor')
     code=field_code(boot,previous['boot'],stage)
     data=json.loads(ssh(cfg,out,'view',code))
-    summary=field.accepted(data,stage,boot,previous['boot'])
+    summary=(field.continuity(earlier,data,info,boot) if span else
+             field.accepted(data,stage,boot,previous['boot']))
     print('SSH_OBSERVED',summary,flush=True)
     return dict(boot=boot,ok=True,release=release,summary=summary)
+
+
+def diagnose(board,cfg,out):
+    code=user_code(field.readers()+field.DIAGNOSTIC,board['boot'])
+    data=json.loads(ssh(cfg,out,'diagnostic',code))
+    summary=field.diagnostic(data,board)
+    print('DIAGNOSTIC_ONLY',summary,flush=True)
+    return data
 
 
 def read_report(board,release,out):
@@ -290,6 +309,7 @@ def checkall():
         else:
             desktop.probe(boot,release,action,True)
     compile(user_code(staging.STATUS),'ssh-status','exec')
+    compile(user_code(field.readers()+field.DIAGNOSTIC,boot),'ssh-diagnostic','exec')
     for stage in field.VIEWS.values():
         compile(field_code(boot,boot if stage==0 else '2'*64,stage),'ssh-display','exec')
     sensor_report.probe('2'*64,boot,release,True)
@@ -300,8 +320,12 @@ def run(action,out):
     if action=='replay':
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
-    cfg=options(action!='status',network=action in field.VIEWS)
+    cfg=options(action not in ('status','diagnose'),
+                network=action in (*field.VIEWS,'diagnose','standby-span'))
     board=current(cfg,out,ov)
+    if action=='diagnose':
+        diagnose(board,cfg,out)
+        return  # Never publish a success receipt or change the state on a diagnostic read.
     boot=board['boot']
     release=PINS['install'][1]
     result=dict(boot=boot,ok=True,release=release)
@@ -314,7 +338,7 @@ def run(action,out):
         print('ORDERLY_SHUTDOWN_OBSERVED',result['shutdown'],flush=True)
     elif action=='sensor-report':
         result=read_report(board,release,out)
-    elif action in field.VIEWS:
+    elif action in field.VIEWS or action=='standby-span':
         result=observe(action,board,release,cfg,out)
     elif action in STANDBY:
         result=standby(action,board,release,cfg,out)

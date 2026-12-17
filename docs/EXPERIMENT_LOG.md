@@ -554,3 +554,19 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/aarch64-stream-aqQjp0lw/trial.txt` | `ed3c767b4c4ee3c4c65e6ff46dbf5f46d86a9bbab2d3d513b7c6d76220df7e07` |
 | `private/fork-e514a95b/tools/linux510/dvsview.c` | `92a829bed733d5d345caf3050252a5a23aecd243ee8b3b24441c13e1bea7eaf3` |
 | `docs/REPORT_EVIDENCE_KO.md` | `6377f994122f199480f2a050a4b3b2bc7e8c11b4bf767c01b92b360fb7f0ea3c` |
+
+## 2026-12-18 00:49~00:52 KST · 뷰어 없는 DC 운용 진단과 대기 시간 비교의 PC 시험
+
+- [현장 원격 검사](FIELD_KO.md#화면이-뜨지-않을-때)에는 전용 뷰어 프로세스가 없는 경우와 J1·J5 미연결을 분리해 처리하는 경로가 필요했다. SSH 일반 계정에서 정해진 서비스의 상태와 종료 코드, 부팅, 전원 레일 및 기존 CSI·CIS 상태만 한 번 확인하도록 했다. `--diagnose`에는 화면 접근과 기동·재시작 동작이 없고 성공 수신증을 발급하지 않는다. 처음 기록한 센서·CRC 오류는 마지막 보호 검사에서 실패해도 출력 원문에 남는다.
+- `--standby-span`은 00:25 실제 대기 표본의 해시를 고정하고 같은 부팅·프로세스의 시작 시각·장치·절전·상태 표시를 비교한다. 모의 3,700초 차이에서 서비스 경과와 두 관측 간격이 각각 3,703초·3,696초로 계산됐다. 장시간 실기 결과는 별도 시점에 측정한다.
+- `python3 -IB tests/test_diagnosis.py`에서 합성 장치와 표시 자료, SSH와 systemctl 대역을 사용했다. 연결 없는 PC, 실패한 서비스와 등록 전 단계, CIS 오류와 CRC 오류 보존을 확인했고 잘못된 상태·시각 등 21건을 거부했다. SSH 원격 프로그램의 읽기 함수와 인자도 확인했다. 보드에는 접속하지 않았다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `2a175b98061a94c73e6ff150a08f11a4d8d1e0b9b37f51865e61dec413d678cc` |
+| `tools/field_check.py` | `49ecd576537ab0bf38ca564d253e892afed4238652c2e1a0944053f15677e9f3` |
+| `tools/staging.py` | `8b480225435f053c9393f5365090ae517304bcea060f249696789dc9ea5cf348` |
+| `tests/test_diagnosis.py` | `73e7d782eec722b4b7426297b6854f26b03c7cf517b424771ee1cedb8c3a9663` |
+| `tests/test_field.py` | `1f03735d614c7b39d6da8b9042603bfe89dde55a98bb46d13cf4e1d1a8f605c5` |
+| `build/diagnosis-tJl2MAtn/out.txt` | `b85ae6b25b6b6a901795334367e343326e47152ebbf9f016a57950237e040d41` |
+| `evidence-private/run-view-ready-vxc30yy_/view.out` | `b377a597978d39cb38aab37b24b46031bcd09880761b7a0d8ac02c94fc518100` |
