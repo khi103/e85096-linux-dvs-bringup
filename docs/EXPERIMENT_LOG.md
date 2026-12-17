@@ -492,3 +492,29 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-view-ready-vxc30yy_/view.out` | `b377a597978d39cb38aab37b24b46031bcd09880761b7a0d8ac02c94fc518100` |
 | `evidence-private/run-view-ready-vxc30yy_/success.json` | `ce6cecf6306beb3b237b21bf2bb535612826d533866bcdea74ee41e041211d53` |
 | `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |
+
+## 2026-12-18 00:30~00:36 KST · PC 모의 부팅부터 수신·정지까지 연결하고 상세 결과 검증
+
+- [PC 통합 시험](STARTUP_KO.md)의 입력은 00:06 설치 지문, 합성 재생 묶음, 호스트 디코더와 OpenCL 대역이다. 셸·장치·카메라·전원 전환과 실제 보호 계측을 모의 응답으로 대체했다. 최초 대역에 os.path가 빠졌고, 무허가 차단 시 생성되지 않는 감시 객체의 목록을 참조한 부분을 수정했다. 실제 운용 코드는 바꾸지 않았다.
+- ARMED 7에서 모의 새 부팅 후 STARTING 8 → LIVE 9 → STOPPED 10. 세 모듈 순서와 설치 파일 해시, 양쪽 8개 대기열, 16번째 쌍의 판정과 183쌍 회수를 확인했다. 합성 23424행, 949704이벤트, 192구간과 56회 추론. 정지 요청 전 184구간 표시, 대체 0, 정지와 회수 중 나머지 8구간도 분석했다. GPU 대역 비교 18회. 실제 CPU·Mali 측정값은 00:06 기록에 있다.
+- 무허가, 센서 지문, CRC, 128번째 행, 첫 VC0 순번 오류 5종을 주입했다. 무허가 때는 모듈 적재 0, 나머지는 FAILED와 정리 기록을 확인했다. 통계 수신에는 [별도 판정](FIELD_KO.md)을 적용했다. 모의 LIVE와 STOPPED를 각각 압축 전송·복원해 대조했고 잘못된 이력, 온도, 시각, 종료와 해시 등 70건을 거부했다. COM12 생성 형식은 22줄·최장 739바이트다. 같은 부팅에 대한 진입을 송신 전에 차단했다.
+- 이 결과는 PC 대역 시험이다. 숫자와 출력은 콘솔에서 확인했고 사본과 생성 보고서는 시험용 임시 폴더로 제한했다. 현재 보드에서 추가 적재·수신·종료를 하지 않았다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `9e1abfb10aeeaa7f7ac68ba3120d642e707cc71445ec9c3fb4d93de5bb76dff3` |
+| `tools/sensor_report.py` | `3a80e49b2dad709799464bfa3771d89afde0ac2db79d5f66e7a8ab7d85905e09` |
+| `tests/test_acquisition.py` | `9c1a6bf7d777fbb88c8d8773047c507bd39ae9641cb269bc613ea81df7ae8def` |
+| `tests/test_capture.py` | `ac092b2ba98a5aac532cd5e83fdde3ca8f9fd4cc53467bb17dd34bfcf7444944` |
+| `tests/test_pipeline.py` | `e1cf20e89b40e4f11499c54152c5cbc3ed58b3c0bf2249955e0e5201847a9ed6` |
+| `tests/test_protection.py` | `59a26916d05ee3e81c4a9cb7a5c20b43babe62821192eefac27e7d20971a78a2` |
+| `tests/test_selector.py` | `171451275040d9eea97438e347c9108ff7f1a9e0ad8e649a0446f84017de9c47` |
+| `tools/runtime/boot.py` | `cee79dec885e6178d0158fc91827680776c413ec2c04e26c4e62802edf683e4f` |
+| `tools/runtime/capture.py` | `8fb5a5b60acf23bad610093848ad66ceb677feae19468743d8b62c32e2ad8646` |
+| `tools/runtime/pipeline.py` | `7bd8bf27aadad8ae9d04ae08ef2eb37f07cd5ad660e257258b62e7e45a1852b8` |
+| `tools/runtime/protection.py` | `a3662a7953d93384d57aa26269eab973462e8ef2d23d1724ee924d7834cbe28f` |
+| `tools/runtime/selector.py` | `e9cc8b1aef0f611edfc76bbd4545c2fc0a9944e92b664e851c8aebca786f9842` |
+| `build/delivery-00h93lst/install.zip` | `9fa9bdbcc182a2ae8bfbeaa8eeee99077e38e6ca213e68a5459a43579158355b` |
+| `build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
+| `build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
+| `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |

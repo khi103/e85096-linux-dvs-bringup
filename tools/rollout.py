@@ -29,6 +29,7 @@ import hardware_trial as trial
 import observe_ov
 import pipeline
 import registration
+import sensor_report
 import shutdown_observer
 from profile_dtb import need
 import staging
@@ -43,7 +44,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'continue-review','observe-off',*STANDBY,*field.VIEWS)
+         'continue-review','observe-off','sensor-report',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -235,6 +236,25 @@ def observe(action,board,release,cfg,out):
     return dict(boot=boot,ok=True,release=release,summary=summary)
 
 
+def read_report(board,release,out):
+    boot=board['boot']
+    prior=receipt('confirm',release=release)
+    need(boot!=prior['boot'] and prior['phase']=='READY' and
+         all(v=='active' for v in board['active'].values()) and
+         set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
+         'no new sensor acquisition')
+    package_bytes,_,_=package('install')
+    with zipfile.ZipFile(io.BytesIO(package_bytes)) as z:
+        dtb=sha(z.read('ports.dtb'))
+    row=sensor_report.probe(boot,prior['boot'],release,False)
+    if not row['ok']:
+        print('SENSOR_REPORT_STOP',row.get('phase'),row.get('error'),flush=True)
+    raw,summary=sensor_report.verify(row,boot,prior['boot'],release,dtb)
+    acm.save(out,'status.json',raw)
+    print('SENSOR_REPORT',summary,flush=True)
+    return dict(boot=boot,ok=True,release=release,summary=summary,sha256=sha(raw))
+
+
 def standby(action,board,release,cfg,out):
     boot=board['boot']
     confirm=receipt('confirm',boot,release)
@@ -272,13 +292,14 @@ def checkall():
     compile(user_code(staging.STATUS),'ssh-status','exec')
     for stage in field.VIEWS.values():
         compile(field_code(boot,boot if stage==0 else '2'*64,stage),'ssh-display','exec')
+    sensor_report.probe('2'*64,boot,release,True)
     print('STATIC_ONLY no device or shell invocation on target')
 
 
 def run(action,out):
     if action=='replay':
         preflight(out)
-    ov=action not in ('status','confirm','review','correct','continue-review','observe-off',*STANDBY,*field.VIEWS)
+    ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action!='status',network=action in field.VIEWS)
     board=current(cfg,out,ov)
     boot=board['boot']
@@ -291,6 +312,8 @@ def run(action,out):
              set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'expected standby')
         result['shutdown']=shutdown_observer.listen(out,board['uptime'])
         print('ORDERLY_SHUTDOWN_OBSERVED',result['shutdown'],flush=True)
+    elif action=='sensor-report':
+        result=read_report(board,release,out)
     elif action in field.VIEWS:
         result=observe(action,board,release,cfg,out)
     elif action in STANDBY:
