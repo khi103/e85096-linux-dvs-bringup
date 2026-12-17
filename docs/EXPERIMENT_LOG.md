@@ -201,6 +201,22 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
+## 2026-12-18 00:05 KST · 프로그램 교환과 새 상태 확인의 프로세스 분리
+
+- bb3f3d8에서 보존 기록과 실제 로그가 순번 442부터 중첩했고 2508까지 검증했다. 네 파일을 변경한 묶음과 이전 묶음의 원자적 교환 성공 후 이전 Python 모듈이 새 REVIEWED 단계를 읽지 못했다. 실기 확인 결과 같은 b0a48e4d에서 전이 3, 포트와 FIMC만 적재, 전원 꺼짐, 센서 사용자 0이다. 기존 서비스 실패 상태도 보존됐다. 교환을 반복하지 않는다.
+- 교환은 새 상태 JSON 원문의 읽기 대조까지만 수행한다. 시작은 새 프로세스에서 현재 표와 보존한 전체 표, 직전 선택과 네 로그, 현재 모듈과 실제 무점유를 확인하는 경로로 분리했다. PC에서는 두 단계의 작업 범위와 26줄의 별도 시작 프로그램을 검사했다. 조회 결과에도 실제 선택 파일에 기록된 지문과 호스트 기대값을 구분한다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/registration.py` | `6557433fb0b911b7a25c648b94fb4a025ead2cfe61e4c96de37794645151b34f` |
+| `tools/rollout.py` | `ff93e9c074875a360e53233c7f175db5ba6c8478733c83a65f9ab8bfc85407e0` |
+| `tools/hardware_trial.py` | `2fdf188375990e7b2629019ef8059ee906b9375dfb7f331e6aef1f69c6ce7627` |
+| `tests/test_registration.py` | `27f7dbe9942eddf570658772476a446b15653f87e73d8301cbfeb70ada4ab453` |
+| `evidence-private/dvs-correction-xkg5l4m4/target.py` | `13e2bea2d605cb01e65ecada6885bd7acea65c37f53a3b9a394f7eea0f9656c4` |
+| `evidence-private/dvs-correction-xkg5l4m4/result.json` | `1bc017a7c39f3fa2ef2c2d5f346fc95adb4948a0e7d971a6b9d4612adf2d9177` |
+| `evidence-private/dvs-status-4va0vznm/target.py` | `b082041541731181da6de4360550d7e8be455cac02e505c4a106f1aaadcc1fc3` |
+| `evidence-private/dvs-status-4va0vznm/result.json` | `e09b06eafa4d60bcb41e16b1f84177a943857d7c0906fba0520597e580142dbc` |
+
 ## 2026-12-18 00:03 KST · 등록 이력의 커널 링 재정렬
 
 - 0f9afc0의 동일 부팅 사전 대조에서 EPIPE로 중단했다. 별도 읽기 진단에서 장치 두 개는 정상이고 기존 파일들과 FAILED 상태가 그대로임을 확인했다. 첫 번째 기록 결합은 0~2484에 성공했으나 그 직후 원본을 두 번째로 단독 판독하면서 EPIPE를 받았다. 교환과 모듈 시작 전이다.

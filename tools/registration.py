@@ -35,7 +35,7 @@ def correlate(data):
 
 
 REVIEW=r'''
-def stopped(result):
+def stopped(result,updated=False):
     result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
     state(EXPECTED_BOOT)
     idle(rail_path())
@@ -44,12 +44,13 @@ def stopped(result):
     app=trusted_application()
     sel=app.selector
     current=app.installed(RELEASE)
-    need(current==dict(phase='FAILED',generation=2,boot=EXPECTED_BOOT,release=RELEASE),
+    need(current==dict(phase='REVIEWED' if updated else 'FAILED',generation=3 if updated else 2,
+                       boot=EXPECTED_BOOT,release=RELEASE),
          'expected early registration stop')
     app.original(app.ROOT)
     storage()
     state(EXPECTED_BOOT)
-    folder=app.RUN
+    folder=app.RUN.with_name('.e850-dvs-registered-'+PREVIOUS[:16]) if updated else app.RUN
     sel.safe(folder,0o700)
     fail=json.loads((folder/'failure.json').read_bytes())
     need(fail==dict(at='TESTING',boot=EXPECTED_BOOT,reason='kernel stop at 2386'),'failure boundary')
@@ -226,13 +227,62 @@ def correct(result):
         sel.directory_sync(run.parent)
         next_state=dict(current,phase='REVIEWED',release=NEW,generation=3)
         sel.atomic(base/'selection.json',next_state)
-        need(app.installed(NEW)==next_state,'new profile readback')
+        # The interpreter still contains the old enum. Inspect the raw
+        # transaction here and use a new process before service activation.
+        need(json.loads((base/'selection.json').read_bytes())==next_state,'new profile readback')
         check()
         app.original(root)
         result.update(retained=['e850_dvs_ports','fimc_is'],prior=RELEASE,release=NEW,
                       uart=MATCH,check=actual(base/'registration.json'),start=details['start'])
     check()
     unowned()
+    result['end']=state(EXPECTED_BOOT)
+
+
+run_checked(correct,EXPECTED_BOOT)
+'''
+
+
+CONTINUE=r'''
+def activate(result):
+    need(EXPECTED_BOOT==REVIEW_BOOT and RELEASE!=PREVIOUS,'review identity')
+    details={}
+    try:
+        app=stopped(details,True)
+    finally:
+        result['admission']={k:details[k] for k in ('bindings','history','overlap','last') if k in details}
+    sel=app.selector
+    current=app.installed(RELEASE)
+    need('REVIEWED' in sel.PHASES and not os.path.lexists(sel.RUN) and
+         details['files']==OLD_LOGS and details['uart']==MATCH,'preflight identity')
+    info=sel.STATE/'registration.json'
+    sel.trusted(info)
+    need(json.loads(info.read_bytes())==dict(boot=EXPECTED_BOOT,release=RELEASE,
+         initial=details['initial']['history'][1],stop=2386,hash=OLD_LOGS['events.kmsg'],uart=MATCH),
+         'registration identity')
+    with sel.locked(),app.capture.exclusive():
+        keep=sel.ROOT.with_name('.e850-dvs-registered-'+PREVIOUS[:16])
+        old=keep/'manifest.json'
+        need(actual(old)==PREVIOUS,'retained manifest')
+        for k,want in json.loads(old.read_bytes())['files'].items():
+            need(actual(keep/k)==want,'retained file '+k)
+        previous=sel.STATE/('registered-'+PREVIOUS[:16])
+        need(sel.load(previous)==dict(phase='FAILED',generation=2,release=PREVIOUS,
+                                      boot=EXPECTED_BOOT),'old state')
+        for name,want in OLD_LOGS.items():
+            need(actual(previous/name)==want,'retained evidence')
+        need(command('systemctl','show','e850-dvs','-p','ActiveState','--value')=='failed' and
+             command('systemctl','show','e850-dvs','-p','MainPID','--value')=='0' and
+             command('systemctl','show','e850-dvs','-p','Restart','--value')=='no',
+             'service state')
+        app.check_shutdown(sel.ROOT)
+        state(EXPECTED_BOOT)
+        unowned()
+        idle(rail_path())
+        csi()
+        need(sel.load()==current and not (MODULE/'is_cis_s5krc1s').exists()
+             and not os.path.lexists(I2C/'7-0010/driver'),'state or binding changed')
+        result.update(prior=PREVIOUS,release=RELEASE,uart=MATCH,check=actual(info),start=details['start'])
     # One explicit continuation, no action on the bootloader or already loaded drivers.
     subprocess.run(['/usr/bin/systemctl','start','e850-dvs.service'],check=True,timeout=15)
     result['service']=command('systemctl','show','e850-dvs','-p','ActiveState,SubState,MainPID')
@@ -240,7 +290,7 @@ def correct(result):
     rail(rail_path(),False)
 
 
-run_checked(correct,EXPECTED_BOOT)
+run_checked(activate,EXPECTED_BOOT)
 '''
 
 
@@ -258,3 +308,12 @@ def correct(boot,original,previous,data,release,check):
         FIXES=fixes,OLD_LOGS=previous['files'])
     program+=trial.TRUST+REVIEW[:REVIEW.index('run_checked(stopped,EXPECTED_BOOT)')]+CORRECT
     return acm.console(program,boot,'dvs-correction',check=check,timeout=65)
+
+
+def activate(boot,original,review,release,check):
+    need(review['boot']==boot and review['ok'] and review['release']==INITIAL and
+         review['early']==28 and review['bindings'],'missing partial registration review')
+    program=trial.telemetry()+values(ORIGINAL=original,RELEASE=release,MATCH=review['uart'],
+             STOP=STOP,REVIEW_BOOT=review['boot'],PREVIOUS=INITIAL,OLD_LOGS=review['files'])
+    program+=trial.TRUST+REVIEW[:REVIEW.index('run_checked(stopped,EXPECTED_BOOT)')]+CONTINUE
+    return acm.console(program,boot,'dvs-continued',check=check,timeout=65)

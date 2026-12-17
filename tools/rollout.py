@@ -38,7 +38,8 @@ PINS={
 }
 LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
-ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct')
+ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
+         'continue-review')
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -212,7 +213,7 @@ def checkall():
 def run(action,out):
     if action=='replay':
         preflight(out)
-    ov=action not in ('status','confirm','review','correct')
+    ov=action not in ('status','confirm','review','correct','continue-review')
     cfg=options(action!='status')
     board=current(cfg,out,ov)
     boot=board['boot']
@@ -233,11 +234,14 @@ def run(action,out):
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print({k:v for k,v in result.items() if k not in ('boot','files')})
         need(result['ok'],'registration review incomplete')
-    elif action=='correct':
+    elif action in ('correct','continue-review'):
         original=receipt('rehearse',release=registration.INITIAL)['boot']
         review=receipt('review',boot,registration.INITIAL)
         data,_,updated=package('install')
-        result=registration.correct(boot,original,review,data,updated,False)
+        if action=='correct':
+            result=registration.correct(boot,original,review,data,updated,False)
+        else:
+            result=registration.activate(boot,original,review,updated,False)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print({k:v for k,v in result.items() if k!='boot'})
         need(result['ok'] and result['release']==release,'review correction result')
@@ -249,7 +253,7 @@ def run(action,out):
             try:
                 original=receipt('rehearse',release=release)['boot']
             except ValueError:
-                change=receipt('correct',boot,release)
+                change=receipt('continue-review',boot,release)
                 need(change['prior']==registration.INITIAL,'repair origin')
                 original=receipt('rehearse',release=change['prior'])['boot']
                 corrected=True
@@ -257,7 +261,8 @@ def run(action,out):
                  set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
                  'unexpected postboot profile')
         result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected)
-        result['release']=release
+        if confirm:
+            result['release']=release
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)
         need(result['ok'] and (not confirm or result['phase']=='READY'),'review postboot results')

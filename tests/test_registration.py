@@ -158,7 +158,12 @@ def exercise_exchange():
 def main():
     negative()
     exercise_exchange()
-    print('EARLY_BOUNDARIES_PASS rejects=17 directory_exchange=verified')
+    assert 'app.installed(NEW)' not in registration.CORRECT
+    assert "'start','e850-dvs.service'" not in registration.CORRECT
+    assert 'stopped(details,True)' in registration.CONTINUE
+    assert 'swap(' not in registration.CONTINUE and 'os.rename(' not in registration.CONTINUE
+    assert registration.CONTINUE.count("'start','e850-dvs.service'")==1
+    print('EARLY_BOUNDARIES_PASS rejects=17 directory_exchange=verified stages=separate')
     if sys.argv[1:]==['--private']:
         log,=tuple(p.read_bytes() for p in (ROOT/'evidence-private').glob('run-rehearse-*/serial.uart')
                    if hashlib.sha256(p.read_bytes()).hexdigest()==registration.UART)

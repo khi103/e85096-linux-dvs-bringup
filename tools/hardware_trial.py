@@ -192,6 +192,7 @@ def postboot(result):
     if (folder/'selection.json').is_file():
         record=json.loads((folder/'selection.json').read_bytes())
         result['phase']=record['phase']
+        result['recorded_release']=record['release']
         result['generation']=record['generation']
     result['service']=command('systemctl','show','e850-dvs','-p','ActiveState,SubState,Result')
     if (run/'failure.json').is_file():
