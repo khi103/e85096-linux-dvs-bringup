@@ -201,6 +201,29 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
+## 2026-12-17 23:55 KST · 정상 연습 부팅과 영상 노드 준비 전 접근 진단
+
+- b740f99에서 FTDI를 수신 전용으로 열고, 전환 전 보호·서비스·설치·복구·무점유 및 승인 응답을 확인한 뒤 Linux 정상 재시작 1회를 요청했다. 전원 종료나 UART 키 입력은 없다. 251406바이트 UART에 저장된 U-Boot와 같은 커널 인수, 실제 TMU 3개와 완료가 있었다. 새 부팅 지문 앞 8자 b0a48e4d. SSH, 무선, Xfce, Windows 뷰어 1개, COM12로 관리가 돌아왔다.
+- 43.783초에 별도 DTB 확인, 46.305초 코어와 46.516초 센서 준비, 46.658초 포트 등록을 관찰했다. 46.448초의 커널 기록 2386에서 보호 제어기가 중단했다. LDO32 disabled, 사용자 0, OV5647 드라이버 없음. 포트·FIMC만 적재했고 CIS를 부르지 않았다. 추가 부팅이나 전송을 하지 않는다.
+- `is-resourcemgr.c` 1625~1639에서 코어 준비 전과 IS_SENSOR_PROBE 이전 접근을 -EAGAIN으로 돌려보낸다. `is-video-ssvc0.c` 147~150의 메시지에 VC0와 fail이 모두 있어 실제 수신 실패 조건과 겹쳤다. `is-device-sensor_v2.c` 2005~2006에서 완료 비트를 공개한다. UART상 v4l_id의 코어 23개와 SS1 계열 5개 모두 해당 준비 전이다. 서비스 종료 시 insmod가 진행 중이었다는 원본도 있어서 현재 상태와 전체 커널 이력·UART를 따로 대조하는 읽기 전용 검사를 만들었다.
+- PC에서 보존한 UART와 전송 형식 23줄 최대 739바이트를 대조했다. 실기 대조 전에는 센서 보호를 변경하지 않는다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `810fbb33edbbfd431cb3a39db20c8757228c2f25e89f0de89ae52131ea071751` |
+| `tools/registration.py` | `7e82a2abd40005498cebd1348837f7252d35bfad4847c9b2fbfa6b37afc1f62f` |
+| `tools/hardware_trial.py` | `484186b5c79e32b085883c6608b4169d18e25b51b73320121d51a4bb11548735` |
+| `evidence-private/run-rehearse-682_5q8v/before.py` | `595ed09d9d7301ab95df3ba6944b8b3685dae16f06ca050870ac9a15ebb20934` |
+| `evidence-private/run-rehearse-682_5q8v/reboot.ps1` | `370a0d75d97e77872270383551f9453421977d84ea72e6fdc3ca4adaa4813551` |
+| `evidence-private/run-rehearse-682_5q8v/out` | `9ccec6589afddcb4f003e257d2b9b0c0efd60127a05c3d8a9585d3dbc0bcb0b2` |
+| `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |
+| `evidence-private/run-rehearse-682_5q8v/success.json` | `cb8e42586998b6e1311aa6229083e2d24abd15f2512e1ff0bdf6ffb65df54ffa` |
+| `evidence-private/dvs-status-e19_p_5q/target.py` | `9959747a09400403e8e6053a01f664f38a3620b8c83088f054a96847f0263f9e` |
+| `evidence-private/dvs-status-e19_p_5q/result.json` | `8940cc9afc6f20da2b80c7c70ad27fb22db309e45c750cca51c14cd738678fc5` |
+| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-resourcemgr.c` | `dbef67d542ee109ac6be4294cb4e05d9d1367bdbe25957b8718625a458a9490d` |
+| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-video-ssvc0.c` | `afdcc656309a08215d9312aeb206e2cb2d37facfc9a36be5a36bdc9418be7992` |
+| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/is-device-sensor_v2.c` | `979a37782a7df43a43ac56f8ee97c3a04a3d3361402dd2715df53c26840ef2a5` |
+
 ## 2026-12-17 23:49 KST · E850 실기 합성 화면·GPU·J5와 설치 회수 확인
 
 - 8d05996, 동일 OV5647 부팅에서 재생 761141바이트와 설치 묶음 3287046바이트를 각각 대조했다. PC IPC 변경 후 실제 소켓 테스트도 통과. [보드 표시 증거](ANALYSIS_KO.md)는 앱이 작성한 합성 캔버스 41694바이트다. PNG는 IHDR·IDAT·IEND 3개 구역과 CRC, 크기를 확인했다. 개인 원본이나 장치 덤프는 포함하지 않았다.

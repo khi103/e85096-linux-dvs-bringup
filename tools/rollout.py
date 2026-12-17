@@ -26,6 +26,7 @@ import device_health
 import hardware_trial as trial
 import observe_ov
 import pipeline
+import registration
 from profile_dtb import need
 import staging
 
@@ -37,7 +38,7 @@ PINS={
 }
 LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
-ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm')
+ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review')
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -211,7 +212,7 @@ def checkall():
 def run(action,out):
     if action=='replay':
         preflight(out)
-    ov=action not in ('status','confirm')
+    ov=action not in ('status','confirm','review')
     cfg=options(action!='status')
     board=current(cfg,out,ov)
     boot=board['boot']
@@ -225,6 +226,13 @@ def run(action,out):
         receipt('rx',boot)
         previous=receipt('prepare',boot,release)
         trial.rehearse(out,boot,release,previous,False)
+    elif action=='review':
+        original=receipt('rehearse',release=registration.INITIAL)['boot']
+        result=registration.review(boot,original,False)
+        result['release']=registration.INITIAL
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print({k:v for k,v in result.items() if k not in ('boot','files')})
+        need(result['ok'],'registration review incomplete')
     else:
         confirm=action=='confirm'
         original=receipt('rehearse',release=release)['boot'] if confirm else ''
