@@ -138,3 +138,24 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/driver-l_8953dn/is-cis-s5krc1s.ko` | `c2085bb351df07f74e0c38421e831270b242a986e0204475587930de04833043` |
 | `build/driver-l_8953dn/modules.json` | `413872e883756fd92cf60c8a53d33b54946c0fa2581d0628e41fb6660e1e4e8c` |
 | `build/driver-l_8953dn/pablo.err` | `f614e7896ca11e0bf4ef74ecce0239a59678561561090416c10128b8fc10e35a` |
+
+## 2026-12-17 22:43~22:49 KST · OV 대기 상태 실측과 DVS 수신기 모의 시험
+
+- 기존 부팅 `0f6f0a74…`에서 COM12로 읽기 전용 점검을 수행했다. 첫 온도 39~45°C, 마지막 40~42°C, 커널 순번 0~2850 연속, 초기 보호 표식 4개, 전류·온도 IRQ 증가 0. 양쪽 플랫폼 장치는 suspended, LDO32는 3300000 µV 설정·disabled·사용자 0. 7-0036은 OV, 7-0010은 커널에 등록되지 않았다. 버스 전송과 센서 접근은 없었다.
+- [D09](SCRIPT_ENGINEERING_KO.md)의 실제 VC0 이름, 카메라 전원, DMA 힙과 Xfce 자원을 확인했다. 첫 점검의 DT 코어 경로는 플랫폼명과 혼동해 부재가 나왔다. 고정한 DT에 맞게 점검기를 수정했다. 수정 경로는 호스트 검증만 했다. 실행 당시 전송한 소스와 결과물은 비공개로 보존했다.
+- [수신기 모의 검사](DRIVER_KO.md)는 19쌍 후 종료 요청, 잔여 7쌍 포함 26쌍 회수, 프레임 번호 순환과 오류 15개가 예상한 원인으로 끝났다. 1 MiB 경계 뒤 257개 위치와 인자 오류 4개는 PC ASan·UBSan 및 ARM64 QEMU에서 검출했다. 실제 DMA와 캐시 동기화는 아직 시험하지 않았다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/check_board.py` | `399dd8640fa1abcc02e12c3ead3a424a75a4ed72e76d4d81044b00281667883b` |
+| `tools/runtime/capture.py` | `22d83fa77ae05a7cf2e3dc09023dbfba7aedd1966319c7177cf1d4625d14c10f` |
+| `tools/runtime/planes.c` | `0b661e8db70b733342aedf7bbec79752f20658ad2f10304024c04e3aa52f7ccc` |
+| `tests/test_capture.py` | `5c68f587c06f8e0c145393a723025050d4e15176ef9b4573b869409dfe1db42d` |
+| `tests/planes.c` | `b91400442598e008fc6a04a5c6fde516f42c6ecbc02f3cec9f0adbd31cbfd2c9` |
+| `build/exercises/planes` | `8485126e8577b49f1224d7ce873f0523775ef973edd50d0a3afe15579b94af14` |
+| `build/exercises/arm-planes` | `254f3bbd56a7c7c57310e393c19162b5375ee6f60cf34c230faf4cdaf5efc2e8` |
+| `evidence-private/ov-wiring-si337fkd/target.py` | `836678663f9986e249576561944870876e9300ea3b8b8bb3842416cc7316e29a` |
+| `evidence-private/ov-wiring-si337fkd/request.json` | `ba94506a943600a749dde30619849b83be1d6312fc476ef6b8c18e6222363e4a` |
+| `evidence-private/ov-wiring-si337fkd/stdout` | `68da48088691e2fa759f1c9b41d88086a3ecb23d868cf9ba6fc8d14404baba9b` |
+| `evidence-private/ov-wiring-si337fkd/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/ov-wiring-si337fkd/result.json` | `eaf8edc2910b8c372d977aff1ac41684986ef1d9af31ef5d8b9152c202c95e3a` |

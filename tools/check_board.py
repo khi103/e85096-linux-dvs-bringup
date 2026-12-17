@@ -103,6 +103,61 @@ run_checked(inspect, EXPECTED_BOOT)
 '''
 
 
+WIRING = r'''
+def inspect(result):
+    result['before'] = hardware(EXPECTED_BOOT, OV_ARGS)
+    counts = irq_counts(read('/proc/interrupts'))
+    need([len(counts[k]) for k in counts] == [5,1,5,2] and
+         not any(sum(v) for v in counts.values()), 'PMIC IRQ')
+    result['kmsg'] = kmsg(re.compile(FAULT, re.I), re.compile(BENIGN), {})
+    need(result['kmsg'][3] == 4, 'TMU/PMIC markers')
+    def attr(p, name):
+        return read(p/name)[:72] if (p/name).is_file() else None
+    result['nodes'] = []
+    for path in ('platform/devices/14410000.is_sensor1','platform/devices/14430000.exynos_is',
+                 'i2c/devices/7-0036','i2c/devices/7-0010'):
+        p = Path('/sys/bus',path)
+        mod = p/'driver/module'
+        result['nodes'].append([p.exists(),mod.resolve().name if mod.exists() else None,
+                                attr(p/'power','runtime_status'), (p/'of_node/i2c_dummy_enable').exists()])
+    need([n[2] for n in result['nodes'][:2]] == ['suspended']*2 and
+         not os.path.lexists('/run/e850-camera/latest'), 'OV busy')
+    result['videos'] = [[p.name, attr(p,'name'), p.stat().st_uid, p.stat().st_gid,
+                         oct(p.stat().st_mode & 0o777)] for p in
+                        (Path('/sys/class/video4linux')/n for n in ('video102','video214')) if p.is_dir()]
+    result['devices'] = [[p.name,p.stat().st_uid,p.stat().st_gid,oct(p.stat().st_mode & 0o777)]
+                         for p in [Path('/dev/video102'),Path('/dev/video214'),
+                                   *Path('/dev/dma_heap').glob('system*')] if p.is_char_device()]
+    result['supplies'] = [[p.name, attr(p,'name'), attr(p,'state'), attr(p,'microvolts'),
+                           attr(p,'num_users')] for p in Path('/sys/class/regulator').glob('regulator.*')
+                          if re.search('ldo.?32|cam|sensor', read(p/'name'), re.I)]
+    result['regulator_count'] = len(list(Path('/sys/class/regulator').glob('regulator.*')))
+    result['existing'] = [Path(p).exists() for p in ('/run/e850-desktop-e850/Xauthority',
+                          '/run/e850-poweroff.sock','/usr/bin/insmod','/usr/sbin/insmod',
+                          '/etc/e850-dvs','/opt/e850-dvs','/var/lib/e850-dvs','/run/e850-dvs')]
+    result['services'] = []
+    for name in ('e850-desktop@e850','e850-xfce@e850','e850-isp@e850','e850-isp-icon@e850',
+                 'e850-hdmi-init','e850-poweroff.socket','e850-wifi','e850-platform'):
+        fields = ['PrivateTmp','User','Group','JoinsNamespaceOf','UnitFileState','SubState','MainPID']
+        props = dict(s.split('=',1) for s in command('systemctl','show',name,'-p',','.join(fields)).splitlines())
+        result['services'].append([name]+[props.get(k,'')[:54] for k in fields])
+    result['os'] = [read('/etc/debian_version'),command('systemctl','--version').splitlines()[0],
+                    command('python3','--version'), len(command('loginctl','list-sessions',
+                    '--no-legend','--no-pager').splitlines())]
+    result['gpu_time'] = [attr(Path('/sys/devices/platform/11500000.mali'),n)
+                          for n in ('clock','utilization','power/runtime_status','time_in_state')]
+    result['dt'] = []
+    dt = Path('/sys/firmware/devicetree/base')
+    for node in ('is_sensor1@14410000','exynos_is@14440000','hsi2c@138C0000'):
+        root = dt/node
+        result['dt'].append([root.is_dir(),(root/'i2c_dummy_enable').exists(),attr(root,'status')])
+    result['after'] = hardware(EXPECTED_BOOT, OV_ARGS)
+
+
+run_checked(inspect, EXPECTED_BOOT)
+'''
+
+
 def platform():
     key = "platform/startup-plan.json"
     plan = json.loads(reference(REF, key, PINS[key]))
@@ -120,11 +175,17 @@ def snapshot(path):
 
 def main(argv):
     need(argv == ['--check'] or len(argv) in (2, 3) and argv[0] == '--inspect'
-         and argv[2:] in ([], ['--logs'], ['--integration']),
-         'use --check or --inspect <OV snapshot> [--logs|--integration]')
+         and argv[2:] in ([], ['--logs'], ['--integration'], ['--wiring']),
+         'use --check or --inspect <OV snapshot> [--logs|--integration|--wiring]')
     check = argv == ['--check']
     boot = 'f' * 64 if check else snapshot(Path(argv[1]))
     diag = '--logs' in argv
+    if check or '--wiring' in argv:
+        wiring = console(platform()+WIRING, boot, 'ov-wiring', check=check, timeout=30)
+        if not check:
+            print({k: v for k, v in wiring.items() if k not in ('boot','services')})
+            need(wiring['ok'], 'wiring inspection incomplete')
+            return
     if check or '--integration' in argv:
         integration = console(platform()+INTEGRATION, boot, 'ov-services', check=check, timeout=30)
         if not check:
