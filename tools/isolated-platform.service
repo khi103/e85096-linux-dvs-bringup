@@ -1,0 +1,16 @@
+[Unit]
+Description=E850 common platform with camera drivers excluded for this boot
+After=local-fs.target systemd-udevd.service
+ConditionKernelCommandLine=maxcpus=8
+ConditionKernelCommandLine=e850.core_test=1
+ConditionKernelCommandLine=e850.dvs=isolated-v1
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB /run/e850-dvs/startup.py --activate
+RemainAfterExit=yes
+StandardOutput=append:/run/e850-platform-startup.log
+StandardError=inherit
+UMask=0077
+Restart=no
+TimeoutStartSec=infinity

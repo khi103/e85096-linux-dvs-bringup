@@ -35,6 +35,7 @@ PINS = {
     "platform/startup-plan.json": "e6ac98335ac9f6ebca48073a86a36631868ed45b5cf7e3764edaa5492d225a9a",
     "platform/startup.py": "c23044083492de52ce850f90d7af37a1d9bea4218c995cb3690ce5f9bab5bc8f",
     "tools/platform/e850-debug-kinfo.py": "7717b8a93a16684f2c37273c4ec662bca5a509f236cffe074bb55de6e00720d8",
+    "tools/platform/e850-thermal-policy.py": "7b1cc45b8b7ea04f1d7ecc69cbfb7620fb435f2bc5b1319bbad34e1c14277efb",
     "tools/desktop/e850-power.py": "b5b79c59f41a9411e9e06f5b68f593b4211a8182f30cc876fefab31b03f9a79f",
     "tools/debian-rootfs/e850-fix-storage-initramfs.py":
         "14c35f348390aa486be907226ea20756f0be6603ec7d66ae56dfd8389f95a6b0",

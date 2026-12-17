@@ -25,6 +25,16 @@ python3 -IB tools/observe_ov.py --ov
 - FTDI 수신과 독점 사용, J1 복구 콘솔, 독립 SSH 관리 경로를 각각 검증한다. 정상 종료 확인 전에 전원 케이블을 빼지 않는다.
 - 현재 [저장된 부팅 환경](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/platform/uboot-reference.txt)은 5초 후 OV5647로 진행한다. 이 시간에 키를 누르는 것만으로 교체를 허용하지 않는다.
 
+이 PC에서 COM12의 기존 Linux 관리자 프롬프트가 유휴 상태일 때만 아래 검사를 사용한다. 별도 콘솔 창을 닫고 같은 부팅에서 생성한 SSH 결과 파일 경로를 `OV_SNAPSHOT`에 지정한다. 다른 부팅이나 대상이면 중단한다. 처음 두 단계의 실행 기록은 이력에 남겼다. 이미 확인된 부팅에서 같은 검사를 반복할 필요는 없다.
+
+```bash
+python3 -IB tools/check_board.py --check
+python3 -IB tools/check_board.py --inspect "$OV_SNAPSHOT"
+python3 -IB tools/check_board.py --inspect "$OV_SNAPSHOT" --integration
+```
+
+첫 명령은 PC에서 송신 형식만 확인한다. 둘째는 보드의 TMU, 전류 보호, 커널 로그, 저장 환경과 복귀본을 읽고 셋째는 서비스·GPU·라이브러리와 I²C 장치 등록만 조회한다. I²C 전송이나 주소 스캔은 없다. `--logs`는 원인 분석 전용이다.
+
 ## 3. OV5647을 유지한 채 교체 상황 재현
 
 - [ ] UART 입력이 전혀 없어도 OV5647과 DVS의 센서 드라이버, ISP·RAW 프로그램과 카메라 아이콘이 뜨지 않는다. 자동 모듈 적재와 initramfs의 예비 경로도 확인한다.

@@ -1,0 +1,31 @@
+# This fragment runs before moving dev/sys/proc. Any failure leaves the
+# original root out of service and the pre-existing ACM recovery path intact.
+match_file() {
+    [ -f "$1" ] && [ ! -L "$1" ] &&
+    [ "$("$BB" readlink -f "$1")" = "$1" ] &&
+    [ "$("$BB" sha256sum "$1" | "$BB" cut -d ' ' -f1)" = "$2" ]
+}
+bind_once() {
+    match_file "$2" "$3" && "$BB" mount -o bind "$1" "$2" &&
+    "$BB" cmp "$1" "$2"
+}
+prepare_isolated() {
+    umask 077
+    [ -d "$NR/run" ] && [ ! -L "$NR/run" ] || return 1
+    "$BB" mount -t tmpfs -o mode=755,nodev,nosuid tmpfs "$NR/run" || return 1
+    dst="$NR/run/e850-dvs"
+    "$BB" mkdir "$dst" || return 1
+    "$BB" cp /dvs/* "$dst/" || return 1
+    snapshot="$NR/opt/e850-isp-32dcebb7-25a25ef3/platform/snapshot.ko"
+    match_file "$snapshot" @SNAPSHOT@ || return 1
+    "$BB" cp "$snapshot" "$dst/snapshot.ko" || return 1
+    match_file "$dst/manifest" @MANIFEST@ || return 1
+    (cd "$dst" && "$BB" sha256sum -c manifest) || return 1
+    "$BB" chmod 644 "$dst/platform.service" "$dst/power.py" || return 1
+    bind_once "$dst/platform.service" "$NR/etc/systemd/system/e850-platform.service" @SERVICE@ || return 1
+    bind_once "$dst/kinfo.py" "$NR/usr/local/libexec/e850-debug-kinfo.py" @KINFO@ || return 1
+    bind_once "$dst/power.py" "$NR/opt/e850-power/e850-power.py" @POWER@ || return 1
+    umask 022
+}
+prepare_isolated || recover "DVS isolation failed before handover"
+log "DVS_ISOLATED_HANDOVER no camera driver"
