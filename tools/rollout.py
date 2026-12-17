@@ -24,6 +24,7 @@ import check_board
 import decoder
 import desktop_evidence as desktop
 import device_health
+import field_check as field
 import hardware_trial as trial
 import observe_ov
 import pipeline
@@ -41,7 +42,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'continue-review',*STANDBY)
+         'continue-review',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -79,13 +80,14 @@ def preflight(out):
     print(p.stdout.decode().strip(),flush=True)
 
 
-def options(required=True):
+def options(required=True,*,network=False):
     ps=observe_ov.local_script()
     cfg,com,viewer,terminals=subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive',
                                      '-Command',ps],text=True,timeout=18).splitlines()
-    need(cfg.endswith(r'\E850Remote\ssh_config') and com=='ACM=1' and
+    need(cfg.endswith(r'\E850Remote\ssh_config') and (com=='ACM=1' or network and com=='ACM=0') and
          (viewer=='VIEWERS=1' or (not required and viewer=='VIEWERS=0')) and
-         terminals=='TERMINALS=0' and Path('/dev/ttyUSB0').is_char_device(),'PC console/viewer state')
+         terminals=='TERMINALS=0' and (network or Path('/dev/ttyUSB0').is_char_device()),
+         'PC console/viewer state')
     print('PC',com,viewer,terminals,flush=True)
     return ['ssh.exe','-F',cfg,'-T','-o','ConnectTimeout=8','-o','BatchMode=yes',
             '-o','StrictHostKeyChecking=yes','-o','ClearAllForwardings=yes','e850']
@@ -198,9 +200,38 @@ def transfer(mode,cfg,out,boot,check):
     return result
 
 
-def panel_code(boot):
+def viewer_files():
     paths=(HERE/'device_health.py',HERE/'runtime/gpu.py',HERE/'runtime/panel.py')
-    return user_code(desktop.PANEL,boot,CODES={p.name:sha(p.read_bytes()) for p in paths},ICON=desktop.ICON)
+    return {p.name:sha(p.read_bytes()) for p in paths}
+
+
+def panel_code(boot):
+    return user_code(desktop.PANEL,boot,CODES=viewer_files(),ICON=desktop.ICON)
+
+
+def field_code(boot,previous,stage):
+    import capture
+    data,_,_=package('install')
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        notes=json.loads(z.read('policy.json'))['notes']
+    names={'video'+str(k):v for k,v in capture.NAMES.items()}
+    return user_code(field.program(stage),boot,PREVIOUS=previous,STAGE=stage,NOTES=notes,
+                     NAMES=names,CODES=viewer_files(),ICON=desktop.ICON)
+
+
+def observe(action,board,release,cfg,out):
+    boot=board['boot']
+    stage=field.VIEWS[action]
+    previous=receipt('confirm',release=release)
+    need(previous['phase']=='READY' and (boot==previous['boot'])==(stage==0) and
+         all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
+         set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
+         'check the new boot, services and sensor selection')
+    code=field_code(boot,previous['boot'],stage)
+    data=json.loads(ssh(cfg,out,'view',code))
+    summary=field.accepted(data,stage,boot,previous['boot'])
+    print('SSH_OBSERVED',summary,flush=True)
+    return dict(boot=boot,ok=True,release=release,summary=summary)
 
 
 def standby(action,board,release,cfg,out):
@@ -238,19 +269,23 @@ def checkall():
         else:
             desktop.probe(boot,release,action,True)
     compile(user_code(staging.STATUS),'ssh-status','exec')
+    for stage in field.VIEWS.values():
+        compile(field_code(boot,boot if stage==0 else '2'*64,stage),'ssh-display','exec')
     print('STATIC_ONLY no device or shell invocation on target')
 
 
 def run(action,out):
     if action=='replay':
         preflight(out)
-    ov=action not in ('status','confirm','review','correct','continue-review',*STANDBY)
-    cfg=options(action!='status')
+    ov=action not in ('status','confirm','review','correct','continue-review',*STANDBY,*field.VIEWS)
+    cfg=options(action!='status',network=action in field.VIEWS)
     board=current(cfg,out,ov)
     boot=board['boot']
     release=PINS['install'][1]
     result=dict(boot=boot,ok=True,release=release)
-    if action in STANDBY:
+    if action in field.VIEWS:
+        result=observe(action,board,release,cfg,out)
+    elif action in STANDBY:
         result=standby(action,board,release,cfg,out)
     elif action in ('replay','prepare','withdraw'):
         result=transfer(action,cfg,out,boot,False)

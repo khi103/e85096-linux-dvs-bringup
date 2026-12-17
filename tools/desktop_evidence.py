@@ -13,8 +13,7 @@ ICON='278fcdba27a949d9ea6f3ba2e8da6feba973b99f0032502eaea1bce78cb678d8'
 
 # Only the exact named application window on the existing e850 display is eligible.
 # No X11 root-window image, other window title or authentication file is exported.
-PANEL=r'''
-import ctypes as C
+ELIGIBLE=r'''
 def eligible():
     need(identity()==BOOT and
          read('/sys/module/is_cis_s5krc1s/parameters/dvs_status')=='0 0 0000 0',
@@ -23,6 +22,10 @@ def eligible():
         need(read(Path('/sys/bus/platform/devices')/name/'power/runtime_status')=='suspended',
              'camera not idle')
 eligible()
+'''
+
+DISPLAY=r'''
+import ctypes as C
 root=Path('/opt/e850-dvs')
 for name,expected in CODES.items():
     f=root/name
@@ -78,17 +81,22 @@ class Surface:
     def winfo_pointerxy(self):return None
     def winfo_rootx(self):return 0
     def winfo_rooty(self):return 0
-try:
+def app_canvas():
     screen=api('XDefaultRootWindow',U,V)(display)
     first=children(screen)
     windows=first+[w for v in first for w in children(v)]
     apps=[w for w in windows if title(w) and matches(w)]
-    need(len(apps)==1,'standby application window')
+    need(len(apps)==1,'DVS application window')
     child=children(apps[0])
     cells=child+[k for w in child for k in children(w)]
     targets=[w for w in cells if matches(w) and not children(w)]
     need(len(targets)==1,'application canvas')
-    canvas=targets[0]
+    return targets[0]
+'''
+
+PANEL=ELIGIBLE+DISPLAY+r'''
+try:
+    canvas=app_canvas()
     rgb=panel.pixels(Surface(),0,0,panel.WIDTH,panel.HEIGHT,own=True)
 finally:
     api('XCloseDisplay',I,V)(display)

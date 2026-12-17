@@ -460,3 +460,18 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `private/fork-e514a95b/tools/board/dvslive.sh` | `6d1fc9ad16d6c14fe2733689f23fb164b1fa1290fcfc3b744e4f071403396b90` |
 | `private/fork-e514a95b/docs/E85096-LINUX510-BOOT.md` | `c3733fcfb25146782bbde37988442a5cace87044ac021381eb996b8bced04983` |
 | `build/driver-l_8953dn/drivers/media/platform/exynos/camera/sensor/module_framework/cis/is-cis-s5krc1s-setA.h` | `70188f285db1dd93e261297774367ff6e032ef14127bc10d20ed2c2ec05f55d2` |
+
+## 2026-12-18 00:21~00:24 KST · 센서별 원격 확인 도구와 실물 확인표
+
+- 실물 사용 시 J1과 UART를 연결하지 않아도 상태를 확인하도록 세 단계를 분리했다. 사용자 계정의 SSH와 기존 뷰어만 사용한다. 상주 서비스에 변경은 없다. 소유·모듈 지문, CIS 단계, 전원 레일, DVFS, 3개 온도와 보호 IRQ, 읽기 전용 CSI 상태를 확인한다. 실시간 장면을 읽지 않고 모드·시계·묶음 수 세 위치만 비교한다. 카메라 장치 메타데이터는 열지 않고 stat과 sysfs로 확인한다.
+- PC 검증은 준비·수신·종료 세 단계와 공개한 앱 그림 두 장으로 진행했다. 시계와 숫자에 작은 글자의 가장자리 픽셀이 많아 단일 색상 개수만으로는 대기 문구가 보이는지 판정할 수 없었다. 색상 채널별 최소 밝기를 적용하고 합성 모드 거부를 확인했다. 테스트에서 공통 선언을 제외한 단독 실행이 Path 미정의로 실패해 실제 공통 선언과 함께 검사하도록 수정했다.
+- 세 프로그램 Python 3.11 구문 확인, PC 모의 상태 3개·표시 2개와 온도·CRC·과거 부팅·표시 정지 등 오류 46개 통과. 기존 제어기의 직렬 포트 요구는 유지하고 새 SSH 전용 동작에만 PC의 ACM 부재를 허용했다. 실물 입력·동작 검증은 아직 없다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/desktop_evidence.py` | `7e3db6b6fa401555c5f86288d7709b322be5ece2812175be3f107a5cbd13e19d` |
+| `tools/field_check.py` | `5576578ef38e279689d0e359a925be2ff1d57c9bb33622e1f40759efab3cd050` |
+| `tools/rollout.py` | `ab3bb290a17e8f8d39745b0449dedc0071e89bad4d00774e2de0b2edc5a3c6c4` |
+| `tests/test_field.py` | `1f03735d614c7b39d6da8b9042603bfe89dde55a98bb46d13cf4e1d1a8f605c5` |
+| `docs/evidence/dvs-ready-20261218.png` | `470a2df0288957cf7db8de7cc8be780d4cc20cfe39c817287d615f9c47d19ecd` |
+| `docs/evidence/dvs-replay-20261217.png` | `6013a83693c3c438dceaa78c0f834bc82a981037fbd88e6b819c9beb6a7d6ffb` |
