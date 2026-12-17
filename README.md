@@ -2,6 +2,8 @@
 
 E850-96의 기존 Debian 시스템에 이벤트 센서를 연결해 실제 이벤트를 수집하고 원격 Xfce 화면에 표시하는 독립 프로젝트다. 기존 이미지 센서용 시스템의 동작과 복구 경로는 유지한다.
 
+[교체 순서](docs/BEFORE_SWAP_KO.md) · [검증 보고서](docs/REPORT_EVIDENCE_KO.md) · [첫 실물 시험](docs/FIELD_KO.md) · [실험 이력](docs/EXPERIMENT_LOG.md)
+
 ## 실습 보드에서 다음에 할 일
 
 **2026-12-18 00:06 KST에 OV5647을 연결한 보드에서 `READY`를 확인했다.** 보드는 켜져 있고 센서 전원은 꺼져 있다. FPC는 아직 만지지 않는다. [아침 교체 순서와 중단 기준](docs/BEFORE_SWAP_KO.md)을 먼저 읽는다.

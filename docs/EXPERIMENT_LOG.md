@@ -1,5 +1,7 @@
 # DVS 실험 이력
 
+실험 당시의 판단과 중단 이유를 발생 순서대로 보존한다. 최근 상태는 [인계 첫 항목](HANDOFF_KO.md), 교체 절차는 [사용자 안내](BEFORE_SWAP_KO.md), 시험 환경별 결과는 [검증 보고서](REPORT_EVIDENCE_KO.md)에서 확인한다.
+
 ## 2026-12-17 KST · 독립 저장소 초기화
 
 - 이전 프로젝트의 [74bba0b](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/docs/HANDOFF_KO.md)는 사용자가 POWER로 기본 Debian과 PC 원격 화면을 확인한 출발점이다. 새 저장소에는 별도 작업 이력을 사용한다.
@@ -518,3 +520,17 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
 | `build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+
+## 2026-12-18 00:39~00:44 KST · GitHub 검증 보고서와 과거 빌드·기록 대조
+
+- [검증 보고서](REPORT_EVIDENCE_KO.md)에 실제 기동과 보호 확인, 실기 합성 재생, PC 대역과 실물 미검증 항목을 구분해 모았다. [검사기](../tests/test_evidence.py)는 Git에 기록한 경로와 비공개 원본의 경계를 확인한다. 보드와 직렬 포트에는 접근하지 않는다.
+- 이 항목 직전의 경로·SHA-256 표 261행에서 중복을 뺀 226쌍 중 저장소 현재 파일 70쌍, 과거 Git 원본 36쌍, PC에 보존한 비공개 원본 118쌍을 확인했다. 나머지 2쌍은 추적기가 들어가기 전의 라이브러리가 같은 출력 경로에서 갱신된 경우다. 487e4b8의 events.c·events.h·planes.c를 별도 경로에 꺼내 당시 명령으로 GCC 및 AArch64 GCC 13.3.0을 사용해 다시 빌드했다. 원래 두 개와 바이트 지문이 일치했다. 현재 사용 중인 라이브러리는 바꾸지 않았다.
+- 보고서 추가 시점의 Markdown 13개 문서 내부 링크 142건, 설치 26파일·재생 16파일의 목록과 내용, 12월 17일 비공개 사진 4장의 크기와 SHA-256을 대조했다. 임시 입력으로 경로 이탈·형식·해시·링크·추적 범위·사진 불일치 13건을 각각 거부했다. 표 집계는 이후 항목으로 늘어난다. 외부 서버의 URL 및 본문의 모든 서술을 기계 검증한 결과로 사용하지 않는다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tests/test_evidence.py` | `e2abccd2467502cd26428b10fb2ed99422ee27fd3b6abe8a28970081ea38dc97` |
+| `docs/REPORT_EVIDENCE_KO.md` | `3e48a1424717c77059781d5d6b68b6275d122c0ef719bc339b4da2f0be0d90ea` |
+| `build/trace-487e4b8-mTiZ247s/build/exercises/host.so` | `e7bf31303d6f4ba1a04fb1b260fd7d6194b3d37f29d00ac976069cdc535510f0` |
+| `build/trace-487e4b8-mTiZ247s/build/exercises/arm.so` | `ff2ff2f45598ede93525d0b158c7c80fe84a8843ed2bdd6f691eadf36a4b29a9` |
+| `build/delivery-00h93lst/receipts.json` | `4304f827ed41cd3793d3ef42f541e404a392eecb6af39c92d9e4f46740c49e00` |
