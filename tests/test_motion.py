@@ -1,0 +1,87 @@
+"""Independent perturbation, refusal and sequence tests. Synthetic data only."""
+from array import array
+from collections import Counter
+from dataclasses import replace
+import json
+from pathlib import Path
+from random import Random
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'tools/runtime')]
+import decoder
+import motion
+import scene
+
+
+def stressed(spatial,model,seed):
+    rng=Random(seed)
+    report={}
+    # Wider ranges than training, a stationary distractor and biased noisy floor.
+    # The input is cropped at a moving edge and events are thinned independently.
+    for label in motion.LABELS:
+        result=Counter()
+        for _ in range(20):
+            a=replace(scene.actor(rng),height=rng.uniform(28,79),rate=rng.uniform(.55,1.5),
+                      delay=rng.uniform(-.19,.24),amount=rng.uniform(.77,1.16),noise=200,density=4)
+            history=[]
+            crop=rng.uniform(.0,.2)
+            bg=array('I',[0])*(19200*2)
+            for j in range(1600):
+                bg[rng.randrange(len(bg))]+=rng.randrange(2,9)
+            for i in range(12):
+                phase=(i+rng.uniform(-.3,.3))/11
+                points=scene.cloud(label,phase,a,rng)
+                points=[p for p in points if rng.random()>.18 and
+                        p[1]<(a.bottom-crop*a.height)*6]
+                arr=array('I')
+                arr.frombytes(scene.grid(points))
+                for _ in range(1300):
+                    arr[rng.randrange(len(bg))]+=rng.randrange(1,6)
+                for j,k in enumerate(bg):
+                    if k:
+                        arr[j]+=k
+                status,v=spatial.read(arr.tobytes())
+                if status!=1:
+                    break
+                history.append(v)
+            y='no_track' if len(history)<12 else motion.predict(model,motion.features(history))[0]
+            result[y]+=1
+        report[label]=dict(result)
+    print('PERTURBED',json.dumps(report,sort_keys=True))
+    good=sum(row.get(label,0) for label,row in report.items())
+    withheld=sum(row.get('uncertain',0)+row.get('no_track',0) for row in report.values())
+    print('STRESS_SUMMARY',seed,good,withheld,160-good-withheld,flush=True)
+
+
+def main():
+    lib=decoder.native(ROOT/'build/exercises/host.so')
+    m=motion.Motion(lib)
+    assert motion.predict(m.model,[20]*motion.DIM)==('uncertain',0.)
+    for n in range(1,17):
+        s=decoder.Slice(n*60000,b'',bytes(153600),0,0,0)
+        assert m.step(s)['label']=='quiet' and m.count==0
+    for n in range(17,37):
+        cloudy=decoder.Slice(n*60000,b'',b'\xff'*153600,1000,1000,1700)
+        assert m.step(cloudy)['label']=='multiple' and m.count==0
+    try:
+        m.step(cloudy)
+    except RuntimeError as e:
+        assert 'gap' in str(e)
+    else:
+        raise AssertionError('duplicate window')
+    d=decoder.Decoder(lib)
+    m=motion.Motion(lib)
+    seen=set()
+    for data in scene.stream(('sit_down','walk'),seed=855):
+        for window in d.feed(data):
+            s=m.step(window)
+            seen.add(s['label'])
+    assert seen.issuperset(('quiet','sit_down','walk','tracking','uncertain')) and d.verified()
+    print('MOTION_PASS quiet=16 diffuse=20 duplicate=1 unseen_replays=2')
+    for seed in (10410,348905):
+        stressed(m.spatial,m.model,seed)
+
+
+if __name__=='__main__':
+    main()

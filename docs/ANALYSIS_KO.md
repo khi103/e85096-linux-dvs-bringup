@@ -22,7 +22,8 @@ set -e
 umask 077
 for machine in host arm; do
     if [ "$machine" = host ]; then compiler=gcc; else compiler=aarch64-linux-gnu-gcc; fi
-    "$compiler" -fPIC -shared -std=c11 -O3 -Wl,-z,relro,-z,now -Wall -Wextra -Werror tools/runtime/events.c tools/runtime/planes.c -o "build/exercises/$machine.so"
+    "$compiler" -fPIC -shared -std=c11 -O3 -Wl,-z,relro,-z,now -Wall -Wextra -Werror \
+      tools/runtime/events.c tools/runtime/planes.c tools/runtime/track.c -o "build/exercises/$machine.so"
 done
 aarch64-linux-gnu-readelf --version-info build/exercises/arm.so | grep 'Name: GLIBC'
 mkdir -p build/exercises
@@ -31,3 +32,34 @@ python3 -IB tests/test_gpu.py --memory
 ```
 
 `--memory`는 메시지를 4 KiB씩 조각내 전달한다. 같은 시험을 인자 없이 실행하면 로컬 Unix 소켓 쌍을 사용한다. 두 시험은 OpenCL 호출 규약을 모의 구현한 PC 시험이다.
+
+## 동작 후보의 의미
+
+[참고 포크의 사람 동작 설계](https://github.com/khi103/e85096-dvs-bringup/blob/e514a95b4df96ef0d8406793fbfa10442339886a/docs/superpowers/specs/2026-11-07-dvs-person-action-design.md)는 두 극성의 60 ms 누적 격자와 신경망을 사용한다. 이 작업의 입력 크기와 시간 단위도 같다. 확인한 강의 폴더, 참고 소스와 보드의 두 후보 위치에 학습을 마친 ONNX 파일은 없었다. 무작위 가중치를 실제 분류에 쓰지 않는다.
+
+여기서는 [합성 궤적](../tools/scene.py)을 [학습](../tools/train_motion.py)해 얻은 [작은 모델](../tools/runtime/motion.json)을 사용한다. 클래스별로 k-means 중심 6개와 거절 반경을 학습했다. [공간 분석기](../tools/runtime/track.c)는 배경의 중앙값과 사분위 범위로 문턱값을 구하고, 8방향으로 연결된 영역을 찾는다. [시계열 분석](../tools/runtime/motion.py)은 연속한 12구간(720 ms)의 위치·폭·높이·이동 속도 등 19개 특징을 가장 가까운 중심과 비교한다. 후보 간 거리가 비슷하거나 학습 범위를 벗어나면 보류한다. 같은 후보가 세 번 이어졌을 때만 표시한다. 거리 차이는 분류 확률이 아니다.
+
+| 화면의 후보 | 해석 |
+| --- | --- |
+| Walk, Sit down, Stand up | 수평 이동, 앉기, 일어서기와 비슷한 변화 |
+| Bend, Lie down, Fast down | 몸 굽힘, 눕기, 급격한 하강과 비슷한 변화 |
+| Wave, Other | 손 흔들기와 비슷한 변화 또는 기타 학습 패턴 |
+| Quiet, Multiple, Tracking, Uncertain | 단일한 동작을 판정할 근거가 부족함 |
+
+**합성 학습 시연용이다.** 물체 이동이나 조명 변화도 비슷한 패턴을 만든다. 정지한 사람과 빈 장면을 구분할 수 없다. 카메라 상하 방향과 촬영 거리도 영향을 준다. 실제 사람 인식률은 미측정이다. 급격한 하강과 눕기를 혼동한 시험 사례가 있다. 안전·낙상 경보에 사용하지 않는다.
+
+## 재학습과 검증
+
+위 PC 빌드 후 빈 출력 디렉터리 이름을 사용한다. 합성 예시로 8종을 각각 192번 생성한다. 12구간 모두 추적한 경우만 학습한다. 별도 시드로 기본 시험과 가림·배경 잡음을 더한 시험을 수행한다. 보고할 때는 정답, 보류, 오분류를 따로 센다. `samples.gz`는 실제 사람 영상이 없는 합성 RAW8이다. 보드 재생은 이 파일과 미리 계산한 지문을 사용한다.
+
+```bash
+python3 -IB tools/train_motion.py build/my-training
+cmp tools/runtime/motion.json build/my-training/motion.json
+python3 -IB tests/test_motion.py
+gcc -Wall -Wextra -Werror -std=c11 -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=all tests/track.c tools/runtime/track.c -o build/exercises/track
+ASAN_OPTIONS=detect_leaks=0 build/exercises/track
+aarch64-linux-gnu-gcc -static -Wall -Wextra -Werror -O3 -std=c11 tests/track.c tools/runtime/track.c -o build/exercises/arm-track
+qemu-aarch64-static build/exercises/arm-track
+```
+
+실물 검증은 주변을 비운 장면, 동의한 한 사람이 한 방향으로 움직이는 장면과 동작별 반복을 구분한다. 장면별 시각 범위와 정답은 출력과 독립적으로 기록한다. 촬영에 동의하지 않은 사람의 원본은 보관하지 않는다. 오탐을 측정할 때 움직임 없는 구간도 포함한다.

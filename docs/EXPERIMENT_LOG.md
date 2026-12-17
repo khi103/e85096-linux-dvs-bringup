@@ -176,3 +176,28 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/exercises/arm.so` | `ff2ff2f45598ede93525d0b158c7c80fe84a8843ed2bdd6f691eadf36a4b29a9` |
 | `build/exercises/host.so` | `e7bf31303d6f4ba1a04fb1b260fd7d6194b3d37f29d00ac976069cdc535510f0` |
 | `build/exercises/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
+
+## 2026-12-17 22:57~23:02 KST · 단안 합성 동작 학습과 독립 입력 검사
+
+- [학습 및 판정 방법](ANALYSIS_KO.md)과 D11을 적용했다. 첫 모델은 생성 규칙이 같은 기본 시험을 384/384 맞혔지만 가림·배경 변화 시드 10410에서는 정답 25, 보류 133, 오분류 2였다. 1차 평가가 일반화 성능을 과장했다. 잡음과 부분 가림, 속도 및 위상 변화를 훈련에 포함하고 배경 문턱과 시계열 평활화를 보강했다.
+- 최종 입력 시드 82341, 1,536개 중 추적 가능한 1,442개를 학습했다. 별도 시드 19119의 합성 384개에서 정답 382, 보류 2. 조정에 쓴 시드 10410의 160개는 정답 120, 보류 39, 오류 1. 새 시드 348905의 160개는 정답 126, 보류 32, 오류 2. 마지막 오류는 급격한 하강과 눕기 각 1회 혼동이다. 실물 정확도·낙상 판정의 근거로 삼지 않는다.
+- PC에서 합성 패킷 183묶음 23,424행, ON 474,932개, OFF 474,772개, 이웃 통과 869,665개, 60 ms 구간 192개, 추론 56회, 8개 후보 모두 3회 연속 일치 규칙을 통과했다. 시계 순환 1회, 모든 스캔 간격 494 µs다. 별도 패킷 2종도 확인했다. 정지 16구간, 분산 20구간, 중복 시각과 추적 경계 검사, ARM64 QEMU·PC 메모리 검사 통과. 실제 보드 재생은 남아 있다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/scene.py` | `7b74c031b21bea9f5771b307296201f31bee69e244c92f7758107e04c1f0e89f` |
+| `tools/train_motion.py` | `29fed370ce4ab3eddf6654605cd79b71e405d71ddfdab0a5811160157379a1ad` |
+| `tools/runtime/track.c` | `464b64e44c9814e3a46b46ff344548a1e360964f8b2b6bed1c971c54751d8fe5` |
+| `tools/runtime/motion.py` | `e89c1c959c6d7ee680633f0ff6cedf9c1817eebdc7a642c40fec25c2415933e2` |
+| `tools/runtime/motion.json` | `204455106cb59d3a916557ac521c1e9e215cee827031f0205f84190c361e1199` |
+| `tests/track.c` | `bd0c416728573e038a53aa554a7e627a76235d1e935328d2c842542f44aa0e2d` |
+| `tests/test_motion.py` | `6b9a121b4d56993e89c93d6f2de56296fecca4d3a42fe44460f01e75b2182fe7` |
+| `build/exercises/arm.so` | `bd12184ade527a46da5870bef6304ac4895bafa44c75ea0a3bf085cdc4fdc5a4` |
+| `build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
+| `build/exercises/track` | `c6c05de5b133c34e4bb87f682dc475a927419b9355783380883dda770028340a` |
+| `build/exercises/arm-track` | `f1e7c7ef48eadbc0404902de117502128eb2c67d87be1faefafea6e9bb105a22` |
+| `build/learning-1/motion.json` | `0f5b4f3e1cc56888d826dedb46178968986855077977b5df99d372db0a125980` |
+| `build/learning-1/evaluation.json` | `e23e7f2a6460c152e47f52e8078f7d65994b5957ee41eb03cc6bfba678ca2b63` |
+| `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
+| `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+| `build/learning-2/stress.out` | `e2ee354253e5f6760c43c67da8139bbc85f4106d5c4c1d5baf6bc01d991368a9` |
