@@ -437,3 +437,26 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/desktop_evidence.py` | `61ea4c0c84cb0c24f7ed38fffd8172fef6d19932b37852b735207c7e90c33e35` |
 | `tools/rollout.py` | `cc3e1a132a621fda1b135e3532023798d7db7861e611ad759797c23c385682b9` |
 | `tests/test_desktop.py` | `d99e104502303b96dd67d9c294cff17a6f4d1e181a1581820eb16c1d72a57686` |
+
+## 2026-12-18 00:16~00:20 KST · 보드 대기 창·종료 사전 검사와 참고 스캔 조건 대조
+
+- 513457d에서 기존 SSH 계정과 X11로 [대기 창](evidence/dvs-ready-20261218.png)을 00:16:38 KST에 확인했다. Windows 뷰어 1개, 터미널 0개, 서비스 9개 active, 부팅 b0a48e4d, CIS 0, 두 장치 suspended. PowerOff.desktop 소유자·모드·해시 일치, OV 아이콘 없음. 766×500 앱 캔버스만 읽었다. 좌상단 제목 일부가 검게 수집됐지만 READY, Close, 종료 안내와 센서 비활성 문구를 확인했다. IHDR·IDAT·IEND와 CRC, 화면을 확인하고 다른 화면·인증 자료 없이 동일 파일을 게시했다. 이 실물 사진 없는 화면은 종료 위치를 설명하는 용도다.
+- 00:16~00:17 COM12에서 실제 보호와 대기 신호, 종료 서비스 환경을 확인했다. 임시 /tmp 선택만 ARMED로 옮기는 모의 콜백에서 PRIVATE_STATE_OK를 받았다. 실제 /var/lib/e850-dvs 경로는 이 시험 프로세스에서 읽기 전용이었다. 이후 별도 검사에서 실제 e850 계정으로 종료 소켓의 준비 응답을 받고 송신을 닫았다. 응답 토큰은 보드에만 있었고 처리 건수는 1 증가했다. CHECK_CANCELLED, 종료 예약 없음. 실제 선택 파일의 전후 SHA-256은 `0ae144c8a646f36b4f191d40feb539f7d2ec6f07bbc875d40ab6ebc2a6611148`, READY 6 유지. 최종 온도 39·42·41°C. 사용자의 확인 버튼과 실제 전원 종료는 아직 실행하지 않았다.
+- 교수님 쪽 변경이 병합된 포크 e514a95b의 실행기·실험 이력과 실제 빌드 입력을 대조했다. 마진이 각각 17과 2다. 설정표가 지정한 2를 그대로 두므로 약 494 µs를 예상한다. 별도 수신기 설정 1600 Mbps, PLL 00/8B/B0와 128행 해독은 참고 이력과 공통이다. 스캔 속도와 24시간 가동 기록은 다른 환경에서 나온 값이다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `cc3e1a132a621fda1b135e3532023798d7db7861e611ad759797c23c385682b9` |
+| `tools/desktop_evidence.py` | `61ea4c0c84cb0c24f7ed38fffd8172fef6d19932b37852b735207c7e90c33e35` |
+| `evidence-private/run-panel-_dft853k/panel.py` | `ce1e772537206d0cc992e8e1f13e1cead8a30596c4d5de80a9d61078b5308869` |
+| `evidence-private/run-panel-_dft853k/success.json` | `0d985cbc1e6d6b0f9dcbe9abe4f78206a291b4cc195aa5978972b391dbdab881` |
+| `docs/evidence/dvs-ready-20261218.png` | `470a2df0288957cf7db8de7cc8be780d4cc20cfe39c817287d615f9c47d19ecd` |
+| `evidence-private/dvs-power-dry-vdrznciz/target.py` | `93c8615dff2a2943d4427fa51535f47b097f52d5a4c3291b5ad6417b5560521a` |
+| `evidence-private/dvs-power-dry-vdrznciz/result.json` | `df7b2a9ef5504ae4d0bc3a8dfb8f3e53931370418e1840ab6ebbb13068142aab` |
+| `evidence-private/dvs-power-check-sg34tmvg/target.py` | `e1bc18b65732a737f2c54df0d25f98d455d9c1729e82df8bb25c5c65c1123430` |
+| `evidence-private/dvs-power-check-sg34tmvg/result.json` | `dc3180f7d2cce2464a771b2bcf0d97047c64f69d0eea884f99876b4f9cef47d4` |
+| `evidence-private/run-power-dry-7xqyl9v7/success.json` | `efcd5466bdaa1f7d0c73ba78e2760fa09ccc17c7e3af30c963b13eb4126fe945` |
+| `evidence-private/run-power-check-i75rahie/success.json` | `76e0ee8f5d07ecf72ddaf647918ba28a4df99f7525f75a4c9b588dbd778e6a13` |
+| `private/fork-e514a95b/tools/board/dvslive.sh` | `6d1fc9ad16d6c14fe2733689f23fb164b1fa1290fcfc3b744e4f071403396b90` |
+| `private/fork-e514a95b/docs/E85096-LINUX510-BOOT.md` | `c3733fcfb25146782bbde37988442a5cace87044ac021381eb996b8bced04983` |
+| `build/driver-l_8953dn/drivers/media/platform/exynos/camera/sensor/module_framework/cis/is-cis-s5krc1s-setA.h` | `70188f285db1dd93e261297774367ff6e032ef14127bc10d20ed2c2ec05f55d2` |
