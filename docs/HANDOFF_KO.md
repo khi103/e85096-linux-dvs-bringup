@@ -1,0 +1,18 @@
+# DVS 인계와 작업 순서
+
+## 2026-12-17 KST 시작점
+
+- 현재 저장소는 `khi103/e85096-linux-dvs-bringup`, WSL 경로는 `~/soc-project/e85096-linux-dvs-bringup`이다. 이 프로젝트는 기존 포크와 별도 이력이다.
+- OV5647 쪽 대화는 PC에서만 배포 자료를 조립한다. 이후 실제 보드 접근은 DVS 작업 쪽에서만 조율한다. 새 대화에서 실제 전원·연결과 다른 제어기의 포트 점유를 확인한다.
+- [OV5647 기준 커밋 74bba0b](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/docs/HANDOFF_KO.md)의 U-Boot 2026.01-dirty와 Linux `5.10.157-debian-r3-g3b6b9ca51034-dirty`, Debian ARM64 및 원격 Xfce를 보존한다. POWER 후 일반 부팅·원격 화면까지 확인했다. 전원 종료 여부와 연결 센서는 그 이후 달라질 수 있다.
+- 기존 보드의 [부팅 파일](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/boot-files.tsv), [모듈 77개](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/modules.tsv), [시스템 서비스](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/services.tsv), [부팅 환경](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/release/ov5647/platform/uboot-reference.txt)을 대조한다. 활성 OV5647의 Image·DTB·초기 RAM 파일 해시 앞부분은 각각 `7d85aad0`, `30f86673`, `1517cafd`다. 이전 `b6609ba6` 복귀본을 보존한다.
+- 개인 백업 `~/.local/share/e850-evidence/E850-96-Original.ext4`는 p24의 3 GiB 파일시스템이다. 계정과 키를 포함한다. 저장소에 추가하거나 신규 배포 입력으로 쓰지 않는다. U-Boot와 별도 저장 환경은 그 밖에 있다.
+
+## 다음 작업
+
+1. PC에서 실제 모듈 표기와 어댑터, 케이블의 핀 수와 접점 방향에 관한 자료를 확인한다. 기존 후보는 Samsung S5KRC1S를 가정한다. 실제로 같은 부품인지 미확인이다. 식별이 안 되면 모듈 앞뒤와 커넥터 표기 사진을 요청한다.
+2. 기존 [호환 빌드](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/boot-stabilization/e850-build-dvs-compatible.py)와 [별도 DVS 구성](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/boot-stabilization/e850-prepare-dvs-profile.py)의 입력·해시·ABI를 읽는다. 기존 자료는 호스트용이다. 최신 ITMON·TMU·EMS·ACME·ISP 변경과 DVS 모듈, DT, 프로필의 호환성을 먼저 확인한다. 기존 경로의 비활성 `dvs.dtb` 및 XZ 두 개를 곧바로 적용하지 않는다.
+3. DVS용 일회성 RAM 부팅과 복구 절차를 준비한다. OV5647용 서비스 및 아이콘이 DVS 부팅에 관여하지 않도록 그 부팅에서만 분리한다. SSH·ACM·FTDI와 기존 복구 경로를 유지한다. 기본 U-Boot 환경과 정상 OV5647 파일을 덮어쓰지 않는다.
+4. 사용자가 정상 종료와 DC, USB, UART 등 외부 전원 완전 격리를 확인하고 부품과 방향을 확인한 뒤 센서를 교체한다. DVS가 연결된 상태로 OV5647 기본 부팅이 진행되지 않도록 첫 POWER 전에 준비한다.
+5. 전원·클럭·리셋·DT·I²C와 센서 식별을 확인한 뒤 유한한 CSI 수집을 진행한다. 수신 데이터 크기, 순서, CRC·오버플로·드롭, 시간과 극성, 정지 장면과 움직임에 대한 이벤트 분포 차이, 스트림 종료와 버퍼 회수까지 확인한다. [기존 분석기](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/boot-stabilization/e850-dvs-raw-evidence.py)의 mode0 RAW8 8192×127 가정은 전송 형식이다. 물리 센서 해상도나 수신 성공을 뜻하지 않는다.
+6. 유한 수신과 정리 성공 후 연속 표시 앱과 별도 Xfce 아이콘을 검증한다. 종료와 재시작, 독립 POWER 및 복귀 절차를 실측한다. 무리한 재시도나 보호 해제 없이 실패 원인과 다음 작업을 기록한다.
