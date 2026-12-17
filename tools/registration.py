@@ -139,3 +139,119 @@ def review(boot,original,check):
     match=correlate(data)
     program=trial.telemetry()+values(ORIGINAL=original,RELEASE=INITIAL,MATCH=match,STOP=STOP)
     return acm.console(program+trial.TRUST+REVIEW,boot,'dvs-review',check=check,timeout=42)
+
+CHANGES={'boot.py','panel.py','protection.py','selector.py'}
+
+
+CORRECT=r'''
+def swap(a,b):
+    import ctypes
+    # Keep common.py available under its active name throughout the exchange.
+    libc=ctypes.CDLL(None,use_errno=True)
+    rename=libc.renameat2
+    rename.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint]
+    rename.restype=ctypes.c_int
+    if rename(-100,os.fsencode(a),-100,os.fsencode(b),2):
+        value=ctypes.get_errno()
+        raise OSError(value,os.strerror(value))
+
+
+def correct(result):
+    os.umask(0o077)
+    need(EXPECTED_BOOT==REVIEW_BOOT and RELEASE!=NEW,'unapproved boot or revision')
+    details={}
+    app=stopped(details)
+    sel=app.selector
+    current=app.installed(RELEASE)
+    need(details['files']==OLD_LOGS and details['uart']==MATCH and
+         details['initial']['kernel']['last']==2386,'new evidence must be reviewed')
+    need(command('systemctl','show','e850-dvs','-p','ActiveState','--value')=='failed' and
+         command('systemctl','show','e850-dvs','-p','MainPID','--value')=='0' and
+         command('systemctl','show','e850-dvs','-p','Restart','--value')=='no',
+         'service still running')
+    root=sel.ROOT
+    base=sel.STATE
+    run=sel.RUN
+    previous=base/('registered-'+RELEASE[:16])
+    archived=run.with_name('.e850-dvs-registered-'+RELEASE[:16])
+    candidate=root.with_name('.e850-dvs-registered-'+RELEASE[:16])
+    for f in (candidate,previous,archived,base/'registration.json'):
+        need(not os.path.lexists(f),'existing review state')
+    old=json.loads((root/'manifest.json').read_bytes())
+    nxt=json.loads(MANIFEST)
+    need(digest(MANIFEST)==NEW and old['kind']==nxt['kind']=='install' and
+         nxt['version']==old['version']==1 and nxt['files'].keys()==old['files'].keys() and
+         {k for k,v in old['files'].items() if nxt['files'][k]!=v}==FIXES.keys()==
+         {'boot.py','protection.py','selector.py','panel.py'},'non-controller modification')
+    def check():
+        state(EXPECTED_BOOT)
+        idle(rail_path())
+        csi()
+        need(not (MODULE/'is_cis_s5krc1s').exists() and not os.path.lexists(I2C/'7-0010/driver')
+             and not os.path.lexists(I2C/'7-0036/driver'),'sensor activation')
+    check()
+    with app.capture.exclusive(),sel.locked():
+        need(sel.load()==current,'selection race')
+        app.check_shutdown(root)
+        unowned()
+        app.new_directory(candidate,0o755)
+        for name,target in nxt['files'].items():
+            check()
+            data=FIXES[name] if name in FIXES else (root/name).read_bytes()
+            need(digest(data)==target,'staged digest '+name)
+            if name.endswith('.py'):
+                compile(data,name,'exec')
+            app.create(candidate/name,data,0o644 if name in app.PUBLIC else 0o600)
+        app.create(candidate/'manifest.json',MANIFEST,0o600)
+        app.new_directory(previous,0o700)
+        for name,want in OLD_LOGS.items():
+            check()
+            need(actual(run/name)==want,'changed prior log')
+            app.create(previous/name,(run/name).read_bytes(),0o600)
+        app.create(previous/'selection.json',(base/'selection.json').read_bytes(),0o600)
+        receipt=dict(boot=EXPECTED_BOOT,release=NEW,initial=details['initial']['history'][1],
+                     stop=2386,hash=OLD_LOGS['events.kmsg'],uart=MATCH)
+        sel.atomic(base/'registration.json',receipt)
+        check()
+        unowned()
+        need(app.installed(RELEASE)==current,'selection changed')
+        swap(candidate,root)
+        sel.directory_sync(root.parent)
+        need(sel.manifest()==NEW and actual(candidate/'manifest.json')==RELEASE,'revision exchange')
+        check()
+        os.rename(run,archived)
+        sel.directory_sync(run.parent)
+        next_state=dict(current,phase='REVIEWED',release=NEW,generation=3)
+        sel.atomic(base/'selection.json',next_state)
+        need(app.installed(NEW)==next_state,'new profile readback')
+        check()
+        app.original(root)
+        result.update(retained=['e850_dvs_ports','fimc_is'],prior=RELEASE,release=NEW,
+                      uart=MATCH,check=actual(base/'registration.json'),start=details['start'])
+    check()
+    unowned()
+    # One explicit continuation, no action on the bootloader or already loaded drivers.
+    subprocess.run(['/usr/bin/systemctl','start','e850-dvs.service'],check=True,timeout=15)
+    result['service']=command('systemctl','show','e850-dvs','-p','ActiveState,SubState,MainPID')
+    result['end']=state(EXPECTED_BOOT)
+    rail(rail_path(),False)
+
+
+run_checked(correct,EXPECTED_BOOT)
+'''
+
+
+def correct(boot,original,previous,data,release,check):
+    import io
+    import zipfile
+    need(previous['boot']==boot and previous['ok'] and previous['release']==INITIAL and
+         previous['early']==28 and previous['bindings'],'missing partial registration evidence')
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        manifest=archive.read('manifest.json')
+        need(sha(manifest)==release,'repair inventory')
+        fixes={k:archive.read(k) for k in sorted(CHANGES)}
+    program=trial.telemetry()+values(ORIGINAL=original,RELEASE=INITIAL,MATCH=previous['uart'],
+        STOP=STOP,REVIEW_BOOT=previous['boot'],NEW=release,MANIFEST=manifest,
+        FIXES=fixes,OLD_LOGS=previous['files'])
+    program+=trial.TRUST+REVIEW[:REVIEW.index('run_checked(stopped,EXPECTED_BOOT)')]+CORRECT
+    return acm.console(program,boot,'dvs-correction',check=check,timeout=65)

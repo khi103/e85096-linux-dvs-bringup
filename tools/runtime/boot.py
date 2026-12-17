@@ -29,7 +29,7 @@ COMMANDS=(
 )
 
 
-def gate():
+def gate(review):
     marker=selector.UNIT/'e850-platform.service.d'/selector.DROPIN
     selector.trusted(marker)
     for template in selector.BLOCKED:
@@ -42,15 +42,34 @@ def gate():
     for name in ('platform','desktop@e850','access','xfce@e850','debug-kinfo','wifi'):
         need(command('systemctl','is-active','e850-'+name+'.service')=='active','inactive '+name)
     need(command('systemctl','is-active','e850-poweroff.socket')=='active','poweroff socket')
-    need(not any((protect.MODULE/n).exists() for n in protect.CAMERA_MODULES),'pre-existing camera')
-    need(not os.path.lexists(protect.I2C/'7-0036/driver') and not (protect.I2C/'7-0010').exists()
-         and not (protect.PLATFORM/'e850-dvs-port').exists() and
+    actual={n for n in protect.CAMERA_MODULES if (protect.MODULE/n).exists()}
+    need(actual==({'fimc_is','e850_dvs_ports'} if review else set()),'pre-existing camera')
+    need(not os.path.lexists(protect.I2C/'7-0036/driver') and
+         (protect.I2C/'7-0010').exists()==bool(review) and
+         (protect.PLATFORM/'e850-dvs-port').exists()==bool(review) and
          not (protect.SENSOR/'of_node/i2c_dummy_enable').exists(),'port or nonpassive probe')
     need((protect.SENSOR/'of_node').resolve(strict=True).name=='is_sensor1@14410000' and
          (protect.CORE/'of_node').resolve(strict=True).name=='exynos_is@14440000','board CSI wiring')
     need(read('/proc/sys/kernel/modules_disabled')=='0','module loading unavailable')
     need(read('/run/e850-platform-startup.log').count('E850_DVS_COMMON_PASS')==1,
          'common platform completion')
+
+
+def load(guard,name,module,path,extra):
+    need(not (protect.MODULE/module).exists(),'second load prohibited')
+    process=subprocess.Popen(['/usr/sbin/insmod',str(path),*extra],stdin=subprocess.DEVNULL)
+    limit=time.monotonic()+30
+    try:
+        while process.poll() is None:
+            guard.check()
+            need(time.monotonic()<limit,'registration timeout '+module)
+            time.sleep(.03)
+    finally:
+        # A stopped monitor must not leave a still-running insmod unaccounted for.
+        if process.poll() is None:
+            process.wait(timeout=30)
+        print('E850_DVS_INSMOD',name,process.returncode,flush=True)
+    need(process.returncode==0 and (protect.MODULE/module).is_dir(),'load failed '+module)
 
 
 def links(guard):
@@ -64,21 +83,20 @@ def links(guard):
     required=[]
     for i,(name,module,extra) in enumerate(COMMANDS):
         guard.checkpoint()
-        need(not (protect.MODULE/module).exists(),'second load prohibited')
         path=ROOT/name
         need(actual(path)==guard.policy['modules'][name],'module changed')
-        process=subprocess.Popen(['/usr/sbin/insmod',str(path),*extra],stdin=subprocess.DEVNULL)
-        limit=time.monotonic()+30
-        while process.poll() is None:
-            guard.check()
-            need(time.monotonic()<limit,'registration timeout '+module)
-            time.sleep(.03)
-        need(process.returncode==0 and (protect.MODULE/module).is_dir(),'load failed '+module)
+        retained=bool(guard.review) and i<2
+        if not retained:
+            load(guard,name,module,path,extra)
+        else:
+            need(read(protect.MODULE/module/'initstate')=='live','previous module inactive')
         guard.checkpoint()
         note=actual(protect.MODULE/module/'notes/.note.gnu.build-id')
         need(note==guard.policy['notes'][module],'module identity '+module)
         limit=time.monotonic()+15
         required.extend(stages[i])
+        if retained and i==0:
+            continue
         while not set(required)<=set(guard.records.binding):
             guard.checkpoint()
             need(time.monotonic()<limit,'driver readiness '+module)
@@ -92,7 +110,7 @@ def links(guard):
                 need((p/'driver/module').resolve(strict=True)==protect.MODULE/'fimc_is',
                      'provider binding '+p.name)
             protect.csi()
-        print('E850_DVS_REGISTERED',module,flush=True)
+        print('E850_DVS_RETAINED' if retained else 'E850_DVS_REGISTERED',module,flush=True)
     guard.checkpoint()
     protect.modules(guard.policy['notes'],True)
     protect.idle(guard.rail)
@@ -139,9 +157,10 @@ def standby(guard,shutdown,screen_ready):
                 data=pulse()
                 if data['phase']=='ARMED':
                     break
-                hint=('Use Xfce Power Off when ready for the swap' if data['phase']=='READY'
-                      else 'Waiting for the host verification')
-                screen.message('STANDBY',hint)
+                approved=data['phase']=='READY'
+                hint=('Close this window, then use Xfce Power Off' if approved else
+                      'Waiting for the host verification')
+                screen.message('READY' if approved else 'STANDBY',hint)
                 shutdown.wait(1)
     while not shutdown.is_set():
         pulse()
@@ -156,8 +175,18 @@ def main():
     data=selector.load()
     boot=boot_id()
     release=selector.manifest()
-    phase=selector.choose(data,boot,release)
-    current=selector.update(data,phase,boot,new_boot=True)
+    review=None
+    if data['phase']=='REVIEWED' and data['boot']==boot:
+        proof=STATE/'registration.json'
+        selector.trusted(proof)
+        review=json.loads(proof.read_bytes())
+        need(data['release']==review['release']==release and review['boot']==boot and
+             data['generation']==3,'invalid registration approval')
+        phase='TESTING'
+        current=selector.update(data,phase,boot)
+    else:
+        phase=selector.choose(data,boot,release)
+        current=selector.update(data,phase,boot,new_boot=True)
     if phase=='HOLD':
         print('E850_DVS_HOLD no start permit',flush=True)
         return
@@ -181,13 +210,13 @@ def main():
     try:
         device.hardware(boot,device.OV_ARGS)
         protect.irq()
-        gate()
+        gate(review)
         sleep_until_network(shutdown)
         device.storage()
         policy=json.loads((ROOT/'policy.json').read_bytes())
         lib=decoder.native()
         trial=phase=='TESTING'
-        with protect.Guard(boot,policy,RUN,'REGISTER') as guard:
+        with protect.Guard(boot,policy,RUN,'REGISTER',review) as guard:
             with capture.exclusive():
                 links(guard)
                 with guard.lock:

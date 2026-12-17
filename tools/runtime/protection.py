@@ -41,6 +41,14 @@ FORMAT = re.compile(r'\[CSI(\d+)\]\[VC0\] DMA format\(([0-9a-f]+)\) \(size: (\d+
 LINK = re.compile(r'\[CSI(\d+)\] settle\((\d+)x(\d+)@(\d+)\) = (\d+), speed\((\d+) Mbps\), '
                   r'(\d+) lane, potf\((\d+)\), otf_batch\((\d+)\)')
 KMSG = re.compile(rb'^(\d+),(\d+),(\d+),[^;]+;([^\n]*)')
+PROBE_OPEN = re.compile(r'\[@\]\[ERR\]is_([a-z0-9]+)_video_open:(\d+):'
+                        r'(\[SS1:V\] )?is_resource_open is fail\(-11\)')
+# The two readiness checks in is_resource_open precede any hardware access.
+# Keep source locations and per-provider bounds specific to this exact build.
+CORE_OPEN={'3aa':(206,2),'3xc':(199,2),'3xp':(199,2),'ixs':(135,1),'ixc':(133,1),
+           'ixp':(132,1),'orbxc':(131,2),'mcs':(139,2),'mxp':(264,6),'vra':(102,1),
+           'ixg':(101,1),'ixv':(101,1),'ixw':(101,1)}
+SS_OPEN={'ssx':(127,1),'ssxvc0':(149,1),'ssxvc1':(141,1),'ssxvc2':(141,1),'ssxvc3':(141,1)}
 
 
 def irq():
@@ -190,7 +198,7 @@ class Meter:
 
 
 class Records:
-    def __init__(self,policy,out):
+    def __init__(self,policy,out,register=False):
         self.last=None
         self.fault=re.compile(policy['fault'],re.I)
         self.benign=re.compile(policy['benign'])
@@ -209,6 +217,28 @@ class Records:
         self.power=[]
         self.recent=collections.deque(maxlen=96)
         self.binding=[]
+        self.register=register
+        self.deferred={}
+        self.probe_rows=[]
+
+    def early(self,priority,text):
+        if 'is_resource_open is fail' not in text:
+            return False
+        m=PROBE_OPEN.fullmatch(text)
+        need(self.register and m and priority==3 and self.binding and not self.power
+             and not self.transitions and not self.dma and not self.format and not self.settle and
+             self.binding[0].startswith('E850_DVS_PROFILE sha256='),'resource open outside probe')
+        key=m[1]
+        core=key in CORE_OPEN
+        gate=CORE_OPEN if core else SS_OPEN
+        need(key in gate and int(m[2])==gate[key][0] and bool(m[3])==(key=='ssx') and
+             self.binding[1:]==([] if core else ['E850_CAMERA_CORE_READY']),
+             'unmatched probe or resource open after ready')
+        count=self.deferred.get(key,0)+1
+        need(count<=gate[key][1],'excess resource probes')
+        self.deferred[key]=count
+        self.probe_rows.append(text)
+        return True
 
     def accept(self,row):
         m=KMSG.match(row)
@@ -223,7 +253,8 @@ class Records:
         if self.saved+len(row)<=4*1024*1024:
             need(self.output.write(row)==len(row),'kernel evidence write')
             self.saved+=len(row)
-        need(int(m[1])%8>2 and not device.EXTRA.search(text) and not BAD.search(text) and
+        early=self.early(int(m[1]),text)
+        need(int(m[1])%8>2 and not device.EXTRA.search(text) and (early or not BAD.search(text)) and
              not (self.fault.search(text) and not self.benign.search(text)),
              'kernel stop at '+str(seq))
         match=DMA.search(text)
@@ -283,12 +314,16 @@ class Records:
         return dict(last=self.last,bytes=self.total,saved=self.saved,hash=self.checksum.hexdigest(),
                     format=self.format,dma=list(self.dma),power=list(self.power),
                     cis=list(self.transitions),settle=self.settle,group=self.group,
-                    shot_warnings=self.shot_gaps,binding=list(self.binding))
+                    shot_warnings=self.shot_gaps,binding=list(self.binding),
+                    early_core=sum(self.deferred.get(k,0) for k in CORE_OPEN),
+                    early_sensor=sum(self.deferred.get(k,0) for k in SS_OPEN))
 
 class Guard:
     """One watchdog per run. The first failure is latched through cleanup."""
-    def __init__(self,boot,policy,folder,profile):
+    def __init__(self,boot,policy,folder,profile,review=None):
         need(profile in ('OV','STANDBY','LIVE','REGISTER'),'guard profile')
+        need(review is None or profile=='REGISTER','recovery profile')
+        self.review=review
         self.profile=profile
         self.boot=boot
         self.policy=policy
@@ -307,7 +342,7 @@ class Guard:
     def __enter__(self):
         self.out=(self.folder/'events.kmsg').open('xb',buffering=0)
         try:
-            self.records=Records(self.policy,self.out)
+            self.records=Records(self.policy,self.out,self.profile=='REGISTER')
             self.wire=os.open('/dev/kmsg',os.O_RDONLY|os.O_NONBLOCK|os.O_CLOEXEC)
             try:
                 os.lseek(self.wire,0,os.SEEK_END)
@@ -317,7 +352,9 @@ class Guard:
                 if self.profile=='REGISTER':
                     self.phase='register'
                     rail(self.rail,False)
-                    need(not any((MODULE/n).exists() for n in CAMERA_MODULES),'camera loaded before selection')
+                    actual={n for n in CAMERA_MODULES if (MODULE/n).exists()}
+                    need(actual==({'fimc_is','e850_dvs_ports'} if self.review else set()),
+                         'camera loaded before selection')
                 else:
                     idle(self.rail)
                 unowned()
@@ -328,7 +365,10 @@ class Guard:
                 need(self.history[3]==4,'missing protection marker')
                 # Our live fd predates the history scan. Discard the duplicate
                 # prefix only. The first new line must follow the exact tail.
-                self.records.last=self.history[1]
+                if self.review:
+                    self.reconstruct()
+                else:
+                    self.records.last=self.history[1]
                 self.sample()
                 self.watch=threading.Thread(target=self.watchdog,name='DVS protection',daemon=True)
                 self.watch.start()
@@ -339,6 +379,34 @@ class Guard:
         except BaseException:
             self.out.close()
             raise
+
+    def reconstruct(self):
+        # This branch is permitted only by a same-boot review of a passive
+        # partial registration. Reparse the actual records including the stop.
+        meta=self.review
+        log=self.records
+        log.last=meta['initial']
+        need(meta['boot']==self.boot and 0<log.last<meta['stop']<self.history[1],
+             'review boot or range')
+        os.lseek(self.wire,0,os.SEEK_SET)
+        deadline=time.monotonic()+4
+        checked=False
+        for _ in range(20000):
+            row=os.read(self.wire,65536)
+            m=KMSG.match(row)
+            need(m and time.monotonic()<deadline,'registration history read')
+            if int(m[2])<=meta['initial']:
+                continue
+            log.accept(row)
+            if log.last==meta['stop']:
+                need(log.checksum.hexdigest()==meta['hash'],'changed registration prefix')
+                checked=True
+            if log.last==self.history[1]:
+                break
+        need(checked and log.last==self.history[1] and len(log.binding)==4 and
+             device.digest('\n'.join(log.probe_rows).encode())==meta['uart'] and
+             len(log.probe_rows)==28 and not log.power and not log.transitions and not log.dma,
+             'registration or UART mismatch')
 
     def drain(self):
         for _ in range(8192):

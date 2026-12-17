@@ -37,7 +37,7 @@ GOLD='#ffd078'
 LINE='#2b4256'
 PURPLE='#beaeff'
 PAPER='#091522'
-MODE={'REPLAY':('REPLAY',GOLD),'STANDBY':('STANDBY',GOLD),
+MODE={'REPLAY':('REPLAY',GOLD),'STANDBY':('STANDBY',GOLD),'READY':('READY',CYAN),
       'CHECK':('CHECKING',PURPLE),'LIVE':('LIVE',CYAN),'STOP':('STOPPED',ORANGE)}
 LABELS={'walk':'Walk','sit_down':'Sit down','stand_up':'Stand up','bend':'Bend',
         'lie_down':'Lie down','fast_down':'Fast down','wave':'Wave','other':'Other',
@@ -246,11 +246,14 @@ class View:
         self.update('kernel',f"Kernel {g['kernel_us']*.001:.2f}   Total {g['gpu_us']*.001:.2f} ms")
         self.picture.configure(data=b'P6\n480 360\n255\n'+rgb,format='PPM')
         self.canvas.delete('marker')
-        if d['mode']=='STANDBY':
-            self.canvas.create_text(255,218,text='Sensor power is off',font=('DejaVu Sans',-20,'bold'),
-                                    fill=INK,tags='marker')
-            self.canvas.create_text(255,252,text='DVS drivers ready   /   No I²C transfers',
-                                    font=('DejaVu Sans',-13),fill=DIM,tags='marker')
+        if d['mode'] in ('STANDBY','READY'):
+            ready=d['mode']=='READY'
+            self.canvas.create_text(255,188,text='Ready for shutdown' if ready else 'Checking the board',
+                                    font=('DejaVu Sans',-22,'bold'),fill=CYAN if ready else INK,tags='marker')
+            self.canvas.create_text(255,228,text='Sensor power is off   /   No I²C transfers',
+                                    font=('DejaVu Sans',-14),fill=INK,tags='marker')
+            self.canvas.create_text(255,266,text='Disconnect all power before changing the sensor',
+                                    font=('DejaVu Sans',-13),fill=GOLD,tags='marker')
             self.update('stop','Close')
         elif d['mode']=='STOP':
             self.canvas.create_text(255,230,text='Capture stopped',font=('DejaVu Sans',-21,'bold'),

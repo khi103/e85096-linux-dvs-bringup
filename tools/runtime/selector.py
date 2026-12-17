@@ -17,7 +17,7 @@ UNIT=Path('/etc/systemd/system')
 BLOCKED=('e850-camera@.service','e850-camera-icon@.service',
          'e850-isp@.service','e850-isp-icon@.service','e850-hdmi-init.service','e850-hdmi.service')
 DROPIN='90-e850-dvs.conf'
-PHASES={'TRIAL','TESTING','TESTED','READY','ARMED','STARTING','LIVE','STOPPED','FAILED','HOLD'}
+PHASES={'TRIAL','REVIEWED','TESTING','TESTED','READY','ARMED','STARTING','LIVE','STOPPED','FAILED','HOLD'}
 
 
 def safe(path,mode):
@@ -115,7 +115,7 @@ def update(before,after,boot,*,new_boot=False,path=STATE):
         if new_boot:
             need(choose(old,boot,old['release'])==after,'wrong cold transition')
         else:
-            allowed={'TESTING':{'TESTED'},'TESTED':{'READY'},'READY':{'ARMED'},
+            allowed={'REVIEWED':{'TESTING'},'TESTING':{'TESTED'},'TESTED':{'READY'},'READY':{'ARMED'},
                      'STARTING':{'LIVE'},'LIVE':{'STOPPED'},'STOPPED':{'ARMED'},
                      'ARMED':{'HOLD'}}
             need(after=='FAILED' or after in allowed.get(old['phase'],set()),'forbidden transition')

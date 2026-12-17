@@ -31,14 +31,14 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e',
-              '5b55920ca2e7ada960709312d59feef78650a40e5cc0b6742aa4f4950637137d'),
-    'install':('6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5',
-               '9eb953ddeca5d3e5f537a3db949f5f34ccefbdca826700fb27a35ec8c257a43c'),
+    'replay':('75ea8e9c20f84232cf49319759f37c82cbbf41372e98d4d27d88f263f8d827d7',
+              '7a4c99f0b58ba6acbb713d29d691c2cd747790082e5aeac2cf28efdae0673828'),
+    'install':('b93298269f017d25d34c4c96b262522219100eab7f5843ad2895baf31da248ac',
+               '2ab7c8fd6c4068b7fa76d935423fcf3ac2d0e35d08d74b7ccbb367e611a91b95'),
 }
 LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
-ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review')
+ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct')
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -212,7 +212,7 @@ def checkall():
 def run(action,out):
     if action=='replay':
         preflight(out)
-    ov=action not in ('status','confirm','review')
+    ov=action not in ('status','confirm','review','correct')
     cfg=options(action!='status')
     board=current(cfg,out,ov)
     boot=board['boot']
@@ -233,14 +233,30 @@ def run(action,out):
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print({k:v for k,v in result.items() if k not in ('boot','files')})
         need(result['ok'],'registration review incomplete')
+    elif action=='correct':
+        original=receipt('rehearse',release=registration.INITIAL)['boot']
+        review=receipt('review',boot,registration.INITIAL)
+        data,_,updated=package('install')
+        result=registration.correct(boot,original,review,data,updated,False)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print({k:v for k,v in result.items() if k!='boot'})
+        need(result['ok'] and result['release']==release,'review correction result')
     else:
         confirm=action=='confirm'
-        original=receipt('rehearse',release=release)['boot'] if confirm else ''
+        original=''
+        corrected=False
         if confirm:
+            try:
+                original=receipt('rehearse',release=release)['boot']
+            except ValueError:
+                change=receipt('correct',boot,release)
+                need(change['prior']==registration.INITIAL,'repair origin')
+                original=receipt('rehearse',release=change['prior'])['boot']
+                corrected=True
             need(boot!=original and all(v=='active' for v in board['active'].values()) and
                  set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
                  'unexpected postboot profile')
-        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False)
+        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected)
         result['release']=release
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)

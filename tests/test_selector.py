@@ -193,7 +193,7 @@ def main():
     with zipfile.ZipFile(folder/'replay.zip') as z:
         assert not any(p.endswith(('.ko','.dtb','.service')) for p in z.namelist())
         assert 'trial.py' in z.namelist() and 'installer.py' not in z.namelist()
-    print('SELECTOR_FIXTURES_PASS phases=10 activation=last recovery=retained systemd=parsed')
+    print('SELECTOR_FIXTURES_PASS phases=11 activation=last recovery=retained systemd=parsed')
 
 
 if __name__=='__main__':

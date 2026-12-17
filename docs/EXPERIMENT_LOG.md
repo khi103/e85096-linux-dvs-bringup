@@ -201,6 +201,30 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
+## 2026-12-18 00:01 KST · 등록 이력의 실기 대조와 한정 수정 시험
+
+- dc46fbc의 읽기 검사에서 원본 커널 기록 0~2443, 보호 지표 4개와 UART 원본을 대조했다. 최초 검사기에서 보존한 2084~2386의 22981바이트가 모두 일치했다. 포트와 FIMC 두 모듈의 지문·live 상태, 코어·센서·포트 바인딩, 미결합 7-0010, LDO32 비활성, CSI 보호를 확인했다. 초기 구간 보호 27회 최고 51°C, 대조 직후 최고 42°C.
+- 기록 순번 2084가 전용 DTB, 2366이 코어 준비, 2386이 VC0 준비 전 -11, 2393이 센서 준비, 2410이 포트 완료다. 조회 28건의 순서와 내용 SHA-256 `0e7d36c1ee43b83b36a7913879d1ad13caa6fe7efdee8392a14ce11dff12c64e`가 UART와 일치했다. CIS 시도, 사용자에 의한 센서 사용과 전원 제어가 없었다.
+- 해당 버전의 준비 전 호출 위치·단계·반환값·개수만 분류한다. 실제 UART 원문을 PC에서 재생해 23+5를 확인했다. 경계 오류 17종과 이력 오염 4종을 차단했다. 호출 대역에서 남은 모듈 1개만 선택했다. 보호·전원 상태 전이와 PC 디렉터리 교환, systemd 설정과 전이 11종 검사를 통과했다.
+- 실기 반영 후보는 boot, panel, protection, selector 네 Python 파일과 그 지문만 변경했다. 원본 21개·로드 모듈·다른 입력을 그대로 확인한다. 같은 부팅에서 과거 증거를 먼저 보존해 원자적으로 교환한 뒤 승인을 한 번 소비한다. 67줄의 수정 명령과 23줄의 확인 명령을 PC에서 정적으로 검사했다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `evidence-private/dvs-review-tyzxq_fz/target.py` | `2c73c3e2f1e19519338c0ef763bb9f977846a08d4615326e65a67c26dd0fa043` |
+| `evidence-private/dvs-review-tyzxq_fz/result.json` | `a5fd0764021cf17d7f056ad75c116b59ce8674edab48436c2b9c8635349b6c99` |
+| `tools/registration.py` | `50ad2d30036e73911be043d8130f718678bb883944053e787e8d1df00e9acd32` |
+| `tools/rollout.py` | `69a5220a925a4153a03516160d411f93cb41bb354cbc8dbbf46408013065bccc` |
+| `tools/hardware_trial.py` | `2198ae89f4996e41e8a7474cfa37654f136105356608f3488acd0437bb88fd6b` |
+| `tools/runtime/boot.py` | `cee79dec885e6178d0158fc91827680776c413ec2c04e26c4e62802edf683e4f` |
+| `tools/runtime/selector.py` | `e9cc8b1aef0f611edfc76bbd4545c2fc0a9944e92b664e851c8aebca786f9842` |
+| `tools/runtime/panel.py` | `0459c38ead182d7986c6c59937bed936d750e07229ff5c823464b481340266c6` |
+| `tools/runtime/protection.py` | `25e295f04f9b1e58c78f2a3366a6c2191999d566f098681a25af378cbbd9a32d` |
+| `tests/test_registration.py` | `bcebfbfb9dd4f29a292c4ddab943083d2983f3e847cc4539ec90b31eac5a64ce` |
+| `tests/test_selector.py` | `171451275040d9eea97438e347c9108ff7f1a9e0ad8e649a0446f84017de9c47` |
+| `build/delivery-1j1g4ohf/replay.zip` | `75ea8e9c20f84232cf49319759f37c82cbbf41372e98d4d27d88f263f8d827d7` |
+| `build/delivery-1j1g4ohf/install.zip` | `b93298269f017d25d34c4c96b262522219100eab7f5843ad2895baf31da248ac` |
+| `build/delivery-1j1g4ohf/receipts.json` | `62447f277bafbcfcd0b8dd51961f8f15595b07c6c3bb1256fb6bf3b64b3c32db` |
+
 ## 2026-12-17 23:55 KST · 정상 연습 부팅과 영상 노드 준비 전 접근 진단
 
 - b740f99에서 FTDI를 수신 전용으로 열고, 전환 전 보호·서비스·설치·복구·무점유 및 승인 응답을 확인한 뒤 Linux 정상 재시작 1회를 요청했다. 전원 종료나 UART 키 입력은 없다. 251406바이트 UART에 저장된 U-Boot와 같은 커널 인수, 실제 TMU 3개와 완료가 있었다. 새 부팅 지문 앞 8자 b0a48e4d. SSH, 무선, Xfce, Windows 뷰어 1개, COM12로 관리가 돌아왔다.

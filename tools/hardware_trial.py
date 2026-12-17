@@ -211,7 +211,8 @@ def postboot(result):
     app=trusted_application()
     sel=app.selector
     current=app.installed(RELEASE)
-    need(current==dict(phase='TESTED',generation=2,boot=EXPECTED_BOOT,release=RELEASE),
+    need(current==dict(phase='TESTED',generation=5 if CORRECTED else 2,
+                       boot=EXPECTED_BOOT,release=RELEASE),
          'trial incomplete')
     sel.safe(run,0o700)
     sel.check_heartbeat(current)
@@ -235,6 +236,8 @@ def postboot(result):
          'replay evidence')
     guard=body['protection']
     logs=guard['kernel']
+    if CORRECTED:
+        need((logs['early_core'],logs['early_sensor'])==(23,5),'reconstructed registration history')
     need(guard['states']==[0] and not logs['power'] and not logs['cis'] and not logs['dma'] and
          len(logs['binding'])==5 and guard['profile']=='STANDBY' and guard['max_gap_ms']<800 and
          max(guard['peak'].values())<76000,'passive proof')
@@ -330,7 +333,7 @@ def rehearse(out,boot,release,previous,check):
     acm.save(out,'requested.json',(json.dumps(permit)+'\n').encode())
 
 
-def postboot(boot,original,release,calibration,confirm,check):
+def postboot(boot,original,release,calibration,confirm,check,corrected=False):
     script=telemetry()+values(RELEASE=release,ORIGINAL=original,CONFIRM=confirm,
-                              CALIBRATION=calibration)+TRUST+POSTBOOT
+                              CALIBRATION=calibration,CORRECTED=corrected)+TRUST+POSTBOOT
     return acm.console(script,boot,'dvs-confirm' if confirm else 'dvs-status',check=check,timeout=60)
