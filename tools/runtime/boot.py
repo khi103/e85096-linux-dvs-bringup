@@ -1,0 +1,232 @@
+"""The DVS application loads only its private profile, after the common platform is up."""
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import threading
+import time
+import traceback
+
+HERE=Path(__file__).resolve().parent
+if __name__=='__main__':
+    sys.path.insert(0,str(HERE))
+import capture
+import decoder
+import device_health as device
+from device_health import actual,boot_id,command,need,read
+import panel
+import pipeline
+import protection as protect
+import selector
+from selector import ROOT,STATE,RUN
+
+COMMANDS=(
+    ('e850-dvs-ports.ko','e850_dvs_ports',('register_devices=1',)),
+    ('fimc-is.ko','fimc_is',()),
+    ('is-cis-s5krc1s.ko','is_cis_s5krc1s',()),
+)
+
+
+def gate():
+    marker=selector.UNIT/'e850-platform.service.d'/selector.DROPIN
+    selector.trusted(marker)
+    for template in selector.BLOCKED:
+        unit=template.replace('@.service','@e850.service')
+        row=command('systemctl','show',unit,'-p','ActiveState,DropInPaths,SubState,LoadState')
+        data=dict(s.split('=',1) for s in row.splitlines())
+        expected=str(selector.UNIT/(template+'.d')/selector.DROPIN)
+        need(data['DropInPaths']==expected and data['LoadState']=='loaded' and
+             data['ActiveState']=='inactive' and data['SubState']=='dead','OV conflict '+unit)
+    for name in ('platform','desktop@e850','access','xfce@e850','debug-kinfo','wifi'):
+        need(command('systemctl','is-active','e850-'+name+'.service')=='active','inactive '+name)
+    need(command('systemctl','is-active','e850-poweroff.socket')=='active','poweroff socket')
+    need(not any((protect.MODULE/n).exists() for n in protect.CAMERA_MODULES),'pre-existing camera')
+    need(not os.path.lexists(protect.I2C/'7-0036/driver') and not (protect.I2C/'7-0010').exists()
+         and not (protect.PLATFORM/'e850-dvs-port').exists() and
+         not (protect.SENSOR/'of_node/i2c_dummy_enable').exists(),'port or nonpassive probe')
+    need((protect.SENSOR/'of_node').resolve(strict=True).name=='is_sensor1@14410000' and
+         (protect.CORE/'of_node').resolve(strict=True).name=='exynos_is@14440000','board CSI wiring')
+    need(read('/proc/sys/kernel/modules_disabled')=='0','module loading unavailable')
+    need(read('/run/e850-platform-startup.log').count('E850_DVS_COMMON_PASS')==1,
+         'common platform completion')
+
+
+def links(guard):
+    dtb=actual(ROOT/'ports.dtb')
+    stages=(
+        ('E850_DVS_PROFILE sha256='+dtb+' devices=1',),
+        ('E850_CAMERA_CORE_READY','E850_CAMERA_SENSOR_READY device_id=1',
+         'E850_DVS_PORT_READY device_id=1 sensor=42'),
+        ('E850_DVS_CIS_BOUND port=1 addr=10 no transfer',),
+    )
+    required=[]
+    for i,(name,module,extra) in enumerate(COMMANDS):
+        guard.checkpoint()
+        need(not (protect.MODULE/module).exists(),'second load prohibited')
+        path=ROOT/name
+        need(actual(path)==guard.policy['modules'][name],'module changed')
+        process=subprocess.Popen(['/usr/sbin/insmod',str(path),*extra],stdin=subprocess.DEVNULL)
+        limit=time.monotonic()+30
+        while process.poll() is None:
+            guard.check()
+            need(time.monotonic()<limit,'registration timeout '+module)
+            time.sleep(.03)
+        need(process.returncode==0 and (protect.MODULE/module).is_dir(),'load failed '+module)
+        guard.checkpoint()
+        note=actual(protect.MODULE/module/'notes/.note.gnu.build-id')
+        need(note==guard.policy['notes'][module],'module identity '+module)
+        limit=time.monotonic()+15
+        required.extend(stages[i])
+        while not set(required)<=set(guard.records.binding):
+            guard.checkpoint()
+            need(time.monotonic()<limit,'driver readiness '+module)
+            time.sleep(.025)
+        need(sorted(required)==sorted(guard.records.binding),'unexpected driver registration')
+        if i<=1:
+            need(not os.path.lexists(protect.I2C/'7-0010/driver') and
+                 read(protect.I2C/'7-0010/name')=='e850-dvs-cis','DVS client already bound')
+        if i==1:
+            for p in (protect.CORE,protect.SENSOR,protect.PLATFORM/'e850-dvs-port'):
+                need((p/'driver/module').resolve(strict=True)==protect.MODULE/'fimc_is',
+                     'provider binding '+p.name)
+            protect.csi()
+        print('E850_DVS_REGISTERED',module,flush=True)
+    guard.checkpoint()
+    protect.modules(guard.policy['notes'],True)
+    protect.idle(guard.rail)
+    need(protect.cis()==0 and len(guard.records.binding)==5 and not guard.records.power and
+         not guard.records.transitions and not guard.records.dma,'nonpassive bind')
+    for number,name in capture.NAMES.items():
+        node='video'+str(number)
+        need(read(capture.VIDEO/node/'name')==name and Path('/dev',node).is_char_device(),'video node')
+    need(read('/sys/module/e850_dvs_ports/parameters/register_devices')=='Y','registration flag')
+
+
+def sleep_until_network(stop):
+    # systemd starts wlan before the association and address are complete.
+    deadline=time.monotonic()+90
+    while True:
+        device.thermal()
+        protect.irq()
+        carrier=Path('/sys/class/net/wlan0/carrier')
+        if carrier.is_file() and read(carrier)=='1':
+            return
+        need(not stop.wait(.2) and time.monotonic()<deadline,'wireless not ready')
+
+
+def standby(guard,shutdown,screen_ready):
+    class Idle:
+        @staticmethod
+        def stats():
+            return dict(backend='Idle',gpu=0,gpu_us=0,kernel_us=0)
+
+    def pulse():
+        guard.check()
+        data=selector.load()
+        if data['phase']=='ARMED':
+            return data
+        need(data['phase'] in ('TESTED','READY','STOPPED') and data['boot']==guard.boot,
+             'standby selection changed')
+        selector.atomic(RUN/'heartbeat.json',dict(selection=data,clock=time.monotonic()))
+        return data
+
+    if screen_ready and not shutdown.is_set():
+        with panel.window(RUN) as link:
+            screen=pipeline.Screen(Idle(),link,guard)
+            while not shutdown.is_set() and not link.stopped:
+                data=pulse()
+                if data['phase']=='ARMED':
+                    break
+                hint=('Use Xfce Power Off when ready for the swap' if data['phase']=='READY'
+                      else 'Waiting for the host verification')
+                screen.message('STANDBY',hint)
+                shutdown.wait(1)
+    while not shutdown.is_set():
+        pulse()
+        shutdown.wait(1)
+
+
+def main():
+    need(HERE==ROOT and sys.flags.isolated and sys.argv[1:]==['--run'] and os.geteuid()==0,
+         'expected service')
+    os.umask(0o077)
+    selector.safe(RUN,0o700)
+    data=selector.load()
+    boot=boot_id()
+    release=selector.manifest()
+    phase=selector.choose(data,boot,release)
+    current=selector.update(data,phase,boot,new_boot=True)
+    if phase=='HOLD':
+        print('E850_DVS_HOLD no start permit',flush=True)
+        return
+    shutdown=threading.Event()
+    stop=threading.Event()
+
+    def ending(*_):
+        shutdown.set()
+        stop.set()
+
+    signal.signal(signal.SIGTERM,ending)
+    signal.signal(signal.SIGINT,ending)
+
+    def save(report):
+        selector.atomic(RUN/'status.json',dict(boot=boot,release=release,**report))
+
+    def change(phase):
+        nonlocal current
+        current=selector.update(current,phase,boot)
+
+    try:
+        device.hardware(boot,device.OV_ARGS)
+        protect.irq()
+        gate()
+        sleep_until_network(shutdown)
+        device.storage()
+        policy=json.loads((ROOT/'policy.json').read_bytes())
+        lib=decoder.native()
+        trial=phase=='TESTING'
+        with protect.Guard(boot,policy,RUN,'REGISTER') as guard:
+            with capture.exclusive():
+                links(guard)
+                with guard.lock:
+                    guard.profile='STANDBY' if trial else 'LIVE'
+                    guard.phase='idle'
+                guard.checkpoint()
+            need(not shutdown.is_set(),'cancelled before launch')
+            if trial:
+                with capture.exclusive(), pipeline.ready(guard,RUN,lib) as screen:
+                    result=pipeline.simulated(lib,guard,screen,ROOT/'samples.gz',stop)
+                guard.checkpoint()
+                protect.unowned()
+                protect.idle(guard.rail)
+                save(dict(state='TESTED',result=result,protection=guard.summary()))
+                change('TESTED')
+                print('E850_DVS_PASSIVE_TEST_PASS',flush=True)
+            else:
+                def publish(report):
+                    if current['phase']=='STARTING':
+                        change('LIVE')
+                    save(report)
+                with pipeline.ready(guard,RUN,lib) as screen:
+                    result=pipeline.physical(guard,lib,screen,stop,publish)
+                guard.checkpoint()
+                protect.idle(guard.rail)
+                protect.unowned()
+                save(result)
+                change('STOPPED')
+                print('E850_DVS_STREAM_STOPPED',flush=True)
+            standby(guard,shutdown,trial)
+    except BaseException as e:
+        traceback.print_exc()
+        previous=selector.load()
+        if previous['boot']==boot and previous['phase']!='ARMED':
+            selector.update(previous,'FAILED',boot)
+        if read('/sys/fs/ext4/mmcblk0p24/errors_count')=='0':
+            selector.atomic(RUN/'failure.json',dict(boot=boot,at=phase,reason=str(e)[:240]))
+        raise
+
+
+if __name__=='__main__':
+    main()

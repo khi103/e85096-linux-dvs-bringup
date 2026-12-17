@@ -1,0 +1,21 @@
+[Unit]
+Description=E850 single DVS verified selection, acquisition and event display
+Requires=e850-platform.service e850-access.service e850-xfce@e850.service e850-debug-kinfo.service e850-wifi.service e850-poweroff.socket
+After=e850-platform.service e850-access.service e850-xfce@e850.service e850-debug-kinfo.service e850-wifi.service e850-poweroff.socket
+ConditionPathExists=/etc/systemd/system/e850-platform.service.d/90-e850-dvs.conf
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -IB /opt/e850-dvs/boot.py --run
+RuntimeDirectory=e850-dvs
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+Restart=no
+KillMode=mixed
+SendSIGKILL=no
+TimeoutStopSec=30
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

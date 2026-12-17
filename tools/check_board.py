@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from acm import REF, console
-from baseline import PINS, reference
+from baseline import PINS, reference, table
 from profile_dtb import need
 
 BODY = r'''
@@ -158,6 +158,103 @@ run_checked(inspect, EXPECTED_BOOT)
 '''
 
 
+def guard_inspection():
+    """Use only read-only state/identity functions. No service, streaming or module entry point."""
+    source = (HERE/'runtime/protection.py').read_text()
+    body = source[source.index('MODULE = '):source.index('class Records:')]
+    source = ('\nfrom types import SimpleNamespace\ndevice=SimpleNamespace(**globals())\n' + body)
+    key = 'modules.tsv'
+    mods = table(reference(REF, key, PINS[key]), 'module', 77)
+    notes = {name:mods[name]['note_sha256'] for name in ('fimc_is','is_cis_ov5647')}
+    return source + '\nNOTES='+repr(notes)+'\n'+r'''
+def inspect(result):
+    result['start']=hardware(EXPECTED_BOOT, OV_ARGS)
+    irq()
+    result['kmsg']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
+    need(result['kmsg'][3]==4,'protection markers')
+    modules(NOTES,False)
+    result['modules']=True
+    idle(rail_path())
+    result['idle']=True
+    unowned()
+    result['unowned']=True
+    result['nodes']=[(p/'of_node').resolve(strict=True).name for p in (SENSOR,CORE)]
+    result['heaps']=[read('/sys/class/dma_heap/'+n+'/dev') for n in ('system-uncached','system')]
+    result['dma']=[read('/sys/class/video4linux/'+n+'/dev') for n in ('video102','video214')]
+    result['cam_clock']=[read('/sys/class/devfreq/17000040.devfreq_cam/'+n)
+                         for n in ('governor','available_frequencies','cur_freq')]
+    result['preview']=int.from_bytes(Path('/proc/device-tree/exynos_is@14440000/is_dvfs/table0/front_preview_cam').read_bytes(),'big')
+    result['log']=[read('/proc/sys/kernel/printk').split(),read('/sys/module/printk/parameters/ignore_loglevel')]
+    result['dir_owner']=[[p.stat().st_uid, oct(p.stat().st_mode & 0o777)] for p in
+                         (Path('/run/e850-desktop-e850'),Path('/run/e850-desktop-e850/workspace'))]
+    result['abi']=[os.sysconf('SC_PAGE_SIZE'),os.uname().machine]
+    result['process_checks']=[command('systemctl','is-active','e850-'+n) for n in
+                              ('debug-kinfo','poweroff.socket','xfce@e850','access','wifi')]
+    result['extras']=[p.name for p in (Path('/etc/systemd/system')/'e850-platform.service.d',
+                     Path('/var/lib/e850-dvs'),Path('/run/e850-dvs'),Path('/opt/e850-dvs')) if os.path.lexists(p)]
+    result['tmu']=[]
+    meter=Meter()
+    rates=[]
+    for _ in range(7):
+        start=time.monotonic()
+        values=state(EXPECTED_BOOT)
+        result['tmu'].append(max(values.values()))
+        meter.sample(values)
+        rates.append(int((time.monotonic()-start)*1000000))
+        time.sleep(.09)
+    result['meter']=meter.value
+    result['sample_us']=rates
+    result['end']=hardware(EXPECTED_BOOT, OV_ARGS)
+
+
+run_checked(inspect, EXPECTED_BOOT)
+'''
+
+
+def service_layout():
+    key='services.tsv'
+    services=table(reference(REF,key,PINS[key]),'unit',17)
+    units={u:r['sha256'] for u,r in services.items()}
+    return '\nUNITS='+repr(units)+'\n'+r'''
+def inspect(result):
+    result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
+    counts=irq_counts(read('/proc/interrupts'))
+    need([len(v) for v in counts.values()]==[5,1,5,2] and
+         not any(sum(v) for v in counts.values()),'protection IRQ')
+    result['kernel']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
+    need(result['kernel'][3]==4,'protection markers')
+    base=Path('/etc/systemd/system')
+    rows=[]
+    for name,want in UNITS.items():
+        unit=name.replace('@.', '@check.' if 'poweroff' in name else '@e850.')
+        props=dict(row.split('=',1) for row in command('systemctl','show',unit,'-p',
+                   'LoadState,FragmentPath,DropInPaths,ActiveState,SubState,ConditionResult').splitlines())
+        p=Path(props['FragmentPath'])
+        rows.append([name,props['LoadState'],props['ActiveState'],props['SubState'],p==base/name,
+                     actual(p)==want if p.is_file() else False,props['DropInPaths'][:128],
+                     oct(p.stat().st_mode & 0o777) if p.is_file() else None])
+    result['units']=rows
+    result['paths']=[]
+    for p in (base,base/'multi-user.target.wants',Path('/opt'),Path('/var/lib'),Path('/run'),
+              Path('/run/e850-ov5647.lock'),Path('/run/e850-platform-startup.log'),
+              Path('/run/e850-platform-startup.kmsg')):
+        result['paths'].append([p.name,p.resolve()==p,p.stat().st_uid if p.exists() else None,
+                                oct(p.stat().st_mode & 0o777) if p.exists() else None])
+    result['mounts']=[command('findmnt','-rn','-o','FSTYPE,OPTIONS','-T',x)[:120] for x in ('/opt','/run')]
+    result['units_extra']=[q.name for q in base.glob('e850-*.d')]
+    result['ports']=[command('systemctl','is-active',u) for u in
+                     ('serial-getty@ttyGS0.service','e850-access.service')]
+    result['getty']=('--autologin' in command('systemctl','show','serial-getty@ttyGS0',
+                        '-p','ExecStart','--value'))
+    result['acm_sessions']=len(command('loginctl','list-sessions','--no-legend','--no-pager').splitlines())
+    result['jobs']=len(command('systemctl','list-jobs','--no-legend','--no-pager').splitlines())
+    result['end']=hardware(EXPECTED_BOOT,OV_ARGS)
+
+
+run_checked(inspect, EXPECTED_BOOT)
+'''
+
+
 def platform():
     key = "platform/startup-plan.json"
     plan = json.loads(reference(REF, key, PINS[key]))
@@ -175,11 +272,23 @@ def snapshot(path):
 
 def main(argv):
     need(argv == ['--check'] or len(argv) in (2, 3) and argv[0] == '--inspect'
-         and argv[2:] in ([], ['--logs'], ['--integration'], ['--wiring']),
-         'use --check or --inspect <OV snapshot> [--logs|--integration|--wiring]')
+         and argv[2:] in ([], ['--logs'], ['--integration'], ['--wiring'], ['--guards'], ['--layout']),
+         'use --check or --inspect <OV snapshot> [--logs|--integration|--wiring|--guards|--layout]')
     check = argv == ['--check']
     boot = 'f' * 64 if check else snapshot(Path(argv[1]))
     diag = '--logs' in argv
+    if check or '--layout' in argv:
+        layout=console(platform()+service_layout(),boot,'ov-layout',check=check,timeout=30)
+        if not check:
+            print({k:v for k,v in layout.items() if k not in ('boot','units')})
+            need(layout['ok'],'service layout incomplete')
+            return
+    if check or '--guards' in argv:
+        sample = console(platform()+guard_inspection(), boot, 'ov-guard', check=check, timeout=30)
+        if not check:
+            print({k: v for k, v in sample.items() if k != 'boot'})
+            need(sample['ok'], 'guard inspection incomplete')
+            return
     if check or '--wiring' in argv:
         wiring = console(platform()+WIRING, boot, 'ov-wiring', check=check, timeout=30)
         if not check:

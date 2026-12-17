@@ -208,6 +208,7 @@ class Records:
         self.shot_gaps=0
         self.power=[]
         self.recent=collections.deque(maxlen=96)
+        self.binding=[]
 
     def accept(self,row):
         m=KMSG.match(row)
@@ -262,6 +263,12 @@ class Records:
             need(re.search(r'\[G:SS1\]\[WRN\]shot mismatch\(\d+ != \d+\)$',text),
                  'unknown shot mismatch')
             self.shot_gaps+=1
+        for marker in ('E850_DVS_PROFILE ', 'E850_CAMERA_CORE_READY',
+                       'E850_CAMERA_SENSOR_READY device_id=1', 'E850_DVS_PORT_READY ',
+                       'E850_DVS_CIS_BOUND '):
+            if marker in text:
+                self.binding.append(text[text.index(marker):])
+                need(len(self.binding)<=5,'duplicate binding')
         match=re.search(r'E850_DVS_CIS op=(\d+) state=(\d+)',text)
         if match and match[1]!='5':
             self.transitions.append([int(match[1]),int(match[2])])
@@ -276,12 +283,12 @@ class Records:
         return dict(last=self.last,bytes=self.total,saved=self.saved,hash=self.checksum.hexdigest(),
                     format=self.format,dma=list(self.dma),power=list(self.power),
                     cis=list(self.transitions),settle=self.settle,group=self.group,
-                    shot_warnings=self.shot_gaps)
+                    shot_warnings=self.shot_gaps,binding=list(self.binding))
 
 class Guard:
     """One watchdog per run. The first failure is latched through cleanup."""
     def __init__(self,boot,policy,folder,profile):
-        need(profile in ('OV','STANDBY','LIVE'),'guard profile')
+        need(profile in ('OV','STANDBY','LIVE','REGISTER'),'guard profile')
         self.profile=profile
         self.boot=boot
         self.policy=policy
@@ -307,9 +314,15 @@ class Guard:
                 device.hardware(self.boot,device.OV_ARGS)
                 irq()
                 self.rail=rail_path()
-                idle(self.rail)
+                if self.profile=='REGISTER':
+                    self.phase='register'
+                    rail(self.rail,False)
+                    need(not any((MODULE/n).exists() for n in CAMERA_MODULES),'camera loaded before selection')
+                else:
+                    idle(self.rail)
                 unowned()
-                modules(self.policy['notes'],self.profile!='OV')
+                if self.profile!='REGISTER':
+                    modules(self.policy['notes'],self.profile!='OV')
                 self.startup={}
                 self.history=device.kmsg(self.records.fault,self.records.benign,self.startup)
                 need(self.history[3]==4,'missing protection marker')
@@ -344,7 +357,12 @@ class Guard:
         with self.lock:
             self.drain()
             temps=state(self.boot)
-            if self.profile!='OV':
+            if self.profile=='REGISTER':
+                rail(self.rail,False)
+                need(not self.records.power and not self.records.transitions and
+                     not (MODULE/'is_cis_ov5647').exists() and
+                     not os.path.lexists(I2C/'7-0036/driver'),'access during registration')
+            elif self.profile!='OV':
                 csi()
                 current=cis()
                 if not self.stages or self.stages[-1]!=current:
@@ -472,8 +490,12 @@ class Guard:
             if self.error is not None:
                 raise self.error
             device.hardware(self.boot,device.OV_ARGS)
-            idle(self.rail)
-            modules(self.policy['notes'],self.profile!='OV')
+            if self.profile=='REGISTER':
+                rail(self.rail,False)
+                need(typ is not None,'incomplete registration')
+            else:
+                idle(self.rail)
+                modules(self.policy['notes'],self.profile!='OV')
             unowned()
             if typ is None and self.profile=='LIVE':
                 need(self.done_stream and self.phase=='idle','incomplete physical capture')

@@ -200,6 +200,37 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-1/evaluation.json` | `e23e7f2a6460c152e47f52e8078f7d65994b5957ee41eb03cc6bfba678ca2b63` |
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+
+## 2026-12-17 23:30 KST · 실물 읽기 전용 점검과 자동 기동 준비
+
+- 2c7e9e8 이후 동일한 OV5647 부팅에서 COM12로 23:18 보호 검사와 23:24 서비스 배치 검사를 실행했다. 입력은 `ov-check-90nmghfo/stdout`이다. 실제 온도 39~46°C, 7회 표본 8.468~14.805 ms, 8코어, CPU 주파수 정책 2개, GPU 유휴, LDO32 비활성, PMIC·센서 오류와 카메라 소유자 없음. 로그 순번 0~3024, 0~3058과 보호 지표 4개를 확인했다. DT 주소와 플랫폼 장치명은 다르다.
+- 서비스 원본 17개 모두 일치. 기존 Wi-Fi 추가 설정 1개를 보존한다. 플랫폼 서비스는 원본 마운트로 0600, 초기화 기록 두 파일은 0644다. 대기 중인 서비스 작업과 로그인 세션은 0개다. USB 복구 콘솔 자동 로그인 설정과 SSH, 실행 가능 tmpfs를 확인했다. 부팅·서비스·전원 변경은 없다.
+- [자동 시작 구성](STARTUP_KO.md)에서 검증된 공통 모듈 19개, DVS 모듈 3개와 전용 DTB를 분리했다. 호스트 조립기에 드라이버 검사표 `413872e8…`와 아래 ARM64·합성 파일을 입력했다. 임시 폴더 상태 전이 10종, 마지막 적용 직전 중단, 지문 오염과 설정 추가, 기존 부팅에 한정한 회수, PC systemd 255 파서 검사 통과. 보호 이벤트 전이 14개와 오류 주입 10+17건, 76°C 차단 회귀 통과. 보드 설치, 재생과 재기동, 실물 검증은 별도 단계다.
+- 조립기 호출 시 셸의 경로 변수 누락으로 입력을 찾지 못한 1회가 있다. 사전 정의한 경로를 복구한 뒤 새 폴더에서 조립했다. 등록된 모듈을 다시 적재하거나 재부팅하는 재시도는 하지 않았다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/check_board.py` | `3dda9df4729b6efc918455a2cb74defcf7070cc53314977722f221e827befc39` |
+| `tools/bundle.py` | `461d6e8bc573d0ebe29106af65f9e32669fb8e9a1562517d623133e84dd5e70f` |
+| `tools/runtime/boot.py` | `89794d804fc605281725e7a3d6bb342c3f66502894558f179250c4edf3732c5e` |
+| `tools/runtime/installer.py` | `0b0536b884db50b209d3633232eff160e939e4d92c4e684eab4942aafebad8ac` |
+| `tools/runtime/selector.py` | `01c9160c996d8721936d922aa401f1de947eae79737a8656927971d208612670` |
+| `tools/runtime/trial.py` | `5fa0719d43db2eb1ba063030165ab72a5bdbd74c0fcaa3dfa6ba774854b1e65a` |
+| `tools/runtime/protection.py` | `e23960a37edb043f404f97aca82eab4d06fc220002c3b23ab3046db9e73e6aa3` |
+| `tools/runtime/e850-dvs.service` | `d020fffeb82444122d3719708c6533dbbc435de59b5afd3f84d602593dafa348` |
+| `tests/test_selector.py` | `e5eb2d248a606f02564f680f4faf217e46c8f79d386d9abf6c0551598862a7fa` |
+| `build/exercises/arm.so` | `bd12184ade527a46da5870bef6304ac4895bafa44c75ea0a3bf085cdc4fdc5a4` |
+| `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+| `build/delivery-jux_508q/install.zip` | `8a8d044e7797e144ca1aec6d59743bdf7d3bdfe239dcf47c3df9b9d9b530e478` |
+| `build/delivery-jux_508q/replay.zip` | `6efc023694e62313b3e9899701c7acbac6f9347bdeaab6e90aaff723e0278a7c` |
+| `build/delivery-jux_508q/receipts.json` | `f017812b7beb14052f346896563fbce57741751bcf9f6bbba1b156aef4f5a286` |
+| `evidence-private/ov-check-90nmghfo/stdout` | `6be734932cc8dd985c36c99c270ad44b5672ab027d49ee320ee6aac2f30f251c` |
+| `evidence-private/ov-guard-jwxcqix1/target.py` | `5ac09152daee5b44798fa5db903a76e89b465086f73d5ce4552e52c45bc2413f` |
+| `evidence-private/ov-guard-jwxcqix1/result.json` | `985564fba8874a34fafa58c01df0a8eaa36f8d2b50e2c152d72294d6f4a27b87` |
+| `evidence-private/ov-guard-jwxcqix1/stdout` | `9e9b16faa8c18e3ea4b22d6563aa78045caa45b4f953180d37f7f5ef84b16557` |
+| `evidence-private/ov-layout-t_v63_rr/target.py` | `17adf6531acefc0d2059072c611d50a690a8db0a436fa3067b039763e8a1befc` |
+| `evidence-private/ov-layout-t_v63_rr/result.json` | `05f06c780c63cec9c5305ae7a3f1aa09bc78bf11354557c620e2e7ce6db56113` |
+| `evidence-private/ov-layout-t_v63_rr/stdout` | `37e36506e7c5cf949fd25b6d55ce991012a2ffa85329aa40e2fb89b5fc76c663` |
 | `build/learning-2/stress.out` | `e2ee354253e5f6760c43c67da8139bbc85f4106d5c4c1d5baf6bc01d991368a9` |
 
 ## 2026-12-17 23:03~23:13 KST · 연속 보호와 표시 통합 모의 시험
