@@ -534,3 +534,23 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/trace-487e4b8-mTiZ247s/build/exercises/host.so` | `e7bf31303d6f4ba1a04fb1b260fd7d6194b3d37f29d00ac976069cdc535510f0` |
 | `build/trace-487e4b8-mTiZ247s/build/exercises/arm.so` | `ff2ff2f45598ede93525d0b158c7c80fe84a8843ed2bdd6f691eadf36a4b29a9` |
 | `build/delivery-00h93lst/receipts.json` | `4304f827ed41cd3793d3ef42f541e404a392eecb6af39c92d9e4f46740c49e00` |
+
+## 2026-12-18 00:44~00:48 KST · 스캔 경계와 128번째 행, ARM64 설치 라이브러리의 독립 대조
+
+- [포크 11.46의 128번째 행 진단](https://github.com/khi103/e85096-dvs-bringup/blob/e514a95b4df96ef0d8406793fbfa10442339886a/docs/E85096-LINUX510-BOOT.md#L3015-L3018)과 [패킷 형식](https://github.com/khi103/e85096-dvs-bringup/blob/e514a95b4df96ef0d8406793fbfa10442339886a/tools/linux510/dvsview.c#L393-L450)을 대조했다. 기존 재생은 각 행의 시작에 스캔 하나가 있었다. [새 시험](DRIVER_KO.md#스캔이-행과-묶음-경계를-넘는-경우)은 행 길이와 스캔 길이를 독립적으로 정하고, 밀리초가 달라질 때만 REF를 넣었다. 이전 데이터가 없으면 시각이나 열을 추정하지 않는다.
+- 고정 시드 314159, 271828의 합성 입력 SHA-256 `1d4d3eff35f855b6ae02d0cb2867f3cdc11410e7e178b2b934837ea4aec60075`. 18 MiB, 2,304행, 780,609단어. ON 532,808개, OFF 629,619개, 이웃 검증 303,923개다. 128번째 행의 SUB 14개, 이전 묶음의 열을 이어 쓴 시작 8회. 시각 2,268개, 종료 2,267개로 최종 스캔 중간에서 끝났다. 시각 순환 1회, 간격 247~741 µs. PC에서 거짓 시각·종류와 246·742 µs 오류 4건 각각의 위치 및 오류 유지도 확인했다.
+- PC에서는 C 해독기의 결과와 Python의 픽셀별 기준값을 대조했다. 이어 설치본 events.so와 같은 ARM64 라이브러리를 QEMU에서 동적 연결했다. 합성 입력과 기준값을 순서대로 넣은 자료 SHA-256 `10ce312fa7b90c26801c7eb19a344f2ea02b4a444874828aed9c1aa23d4d4429`. 60 ms 구간 18개, 각 묶음 말미의 미완성 지도와 격자, 계수값이 일치했다. 보드 접속, 실제 수신과 설치 변경은 없었다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tests/test_stream.py` | `4b4ed01aaeaf1b7e3785e634c9da6e3e6785744791db47defdcd67b64cc6fff1` |
+| `tests/stream.c` | `3ba59610fee4eca6dcc8ed000dd60f6fd0c6530304aeefb057a4ae5724ff697a` |
+| `tools/runtime/events.c` | `c84e76b08a81685b881867313889931618db5a576285f4e8aa31ecf0d9012ed3` |
+| `tools/runtime/events.h` | `f76fd37de5d0816d71bdd4eb4a1fe5fb15b4ddb90a8ef93ecd0fd4cc19c49c5e` |
+| `tools/runtime/decoder.py` | `933af166a6b5d4ed921d26bf40b8fd7339d44044af3616d3d0d90f11695ade90` |
+| `build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
+| `build/exercises/arm.so` | `bd12184ade527a46da5870bef6304ac4895bafa44c75ea0a3bf085cdc4fdc5a4` |
+| `build/stream-KHpgqQtR/trace.txt` | `c505f7666dd524a0fe1082c0655e5d5ce82fd92f1bd79a6245ee49d0b5e7077a` |
+| `build/aarch64-stream-aqQjp0lw/trial.txt` | `ed3c767b4c4ee3c4c65e6ff46dbf5f46d86a9bbab2d3d513b7c6d76220df7e07` |
+| `private/fork-e514a95b/tools/linux510/dvsview.c` | `92a829bed733d5d345caf3050252a5a23aecd243ee8b3b24441c13e1bea7eaf3` |
+| `docs/REPORT_EVIDENCE_KO.md` | `6377f994122f199480f2a050a4b3b2bc7e8c11b4bf767c01b92b360fb7f0ea3c` |
