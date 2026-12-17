@@ -391,8 +391,12 @@ class Guard:
         os.lseek(self.wire,0,os.SEEK_SET)
         deadline=time.monotonic()+4
         checked=False
-        for _ in range(20000):
-            row=os.read(self.wire,65536)
+        source=Path('/run/e850-platform-startup.kmsg').read_bytes()
+        need(device.digest(source)==self.startup['startup_sha'],'changed startup history')
+        archive=device.archived_rows(source)
+        need(len(archive)<=meta['initial']+1,'registration history origin')
+        self.overlap={'rotated':[]}
+        for row in device.join_records(archive,lambda:os.read(self.wire,65536),self.overlap):
             m=KMSG.match(row)
             need(m and time.monotonic()<deadline,'registration history read')
             if int(m[2])<=meta['initial']:
@@ -546,6 +550,7 @@ class Guard:
     def summary(self):
         return dict(profile=self.profile,peak=self.peak,samples=self.samples,
                     max_gap_ms=round(self.max_delay*1000,2),history=self.history,
+                    overlap=getattr(self,'overlap',None),
                     kernel=self.records.summary(),states=self.stages,done=self.done_stream,
                     max_gpu=self.meter.max_gpu,max_gpu_khz=self.meter.max_clock)
 

@@ -84,13 +84,19 @@ def rebuild(obj,match):
         parts=row.split(b',',2)
         template.append(parts[0]+b','+str(i).encode()+b','+parts[-1])
     meta['hash']=hashlib.sha256(b''.join(template[:ix+1])).hexdigest()
+    archive=[f'6,{i},50,-;boot\n'.encode() for i in range(18)]
+    source=b''.join(archive)
     def test(data,proof):
         guard=p.Guard(BOOT,POLICY,None,'REGISTER',proof)
         guard.history=[0,len(template)+17]
         guard.records=p.Records(POLICY,io.BytesIO(),True)
         guard.wire=41
-        with patch.object(p.os,'lseek'),patch.object(p.os,'read',side_effect=data):
+        guard.startup=dict(startup_sha=hashlib.sha256(source).hexdigest())
+        sequence=[archive[3],BrokenPipeError(),*archive[8:],*data]
+        with patch.object(Path,'read_bytes',return_value=source),patch.object(p.os,'lseek'), \
+                patch.object(p.os,'read',side_effect=sequence):
             guard.reconstruct()
+        assert guard.overlap['rotated']==[3]
         return guard.records
     log=test(template,meta)
     assert log.summary()['early_core']==23 and log.summary()['early_sensor']==5
@@ -98,6 +104,7 @@ def rebuild(obj,match):
     reject(lambda:test(template[:ix]+template[ix+1:],meta))
     reject(lambda:test(template,dict(meta,uart='1'*64)))
     reject(lambda:test(template,dict(meta,boot='2'*64)))
+    reject(lambda:test([BrokenPipeError(),*template],meta))
     return log
 
 
@@ -161,7 +168,7 @@ def main():
         assert initial.summary()['early_core']==23 and initial.summary()['early_sensor']==5
         log=rebuild(initial,match)
         registration_only(log)
-        print('REAL_UART_REPLAY_PASS roles=23+5 rejected_histories=4 load_count=1',match)
+        print('REAL_UART_REPLAY_PASS roles=23+5 rejected_histories=5 load_count=1',match)
     else:
         assert not sys.argv[1:]
 

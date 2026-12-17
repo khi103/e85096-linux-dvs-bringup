@@ -201,6 +201,24 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
+## 2026-12-18 00:03 KST · 등록 이력의 커널 링 재정렬
+
+- 0f9afc0의 동일 부팅 사전 대조에서 EPIPE로 중단했다. 별도 읽기 진단에서 장치 두 개는 정상이고 기존 파일들과 FAILED 상태가 그대로임을 확인했다. 첫 번째 기록 결합은 0~2484에 성공했으나 그 직후 원본을 두 번째로 단독 판독하면서 EPIPE를 받았다. 교환과 모듈 시작 전이다.
+- 등록 확인과 서비스의 이력 재구성 모두 D04의 검증된 join_records를 사용하도록 통일했다. 부팅 저장본의 지문, 마지막 구간 중첩과 같은 원문을 확인하고 그 이후에는 EPIPE·누락을 거부한다. 실제 UART 기반 PC 재생 중 초기 EPIPE를 추가하고 중첩 뒤 EPIPE를 포함한 손상 이력 5건을 거부했다. 68줄 정적 송신 검사 통과.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/registration.py` | `3003adbc0c7839a92fc636e4e3426a1261b76c14d189e84cecf46b3823e494e2` |
+| `tools/rollout.py` | `f6b2a64a0b67ba1d9fd2ba26a4ce28138d83834e5f3fce7d26404e0b94cfe05d` |
+| `tools/runtime/protection.py` | `a3662a7953d93384d57aa26269eab973462e8ef2d23d1724ee924d7834cbe28f` |
+| `tests/test_registration.py` | `4dd5b629558fb5caaf53de301215a3c5493ec89d35fc9f10886b137e6199af17` |
+| `evidence-private/dvs-correction-pven1ui0/target.py` | `043952843b2b2e5f3566b5342b061cc6ddc4172850abedba94c6193cad57d957` |
+| `evidence-private/dvs-correction-pven1ui0/result.json` | `f1288da95685d6b4b6edf903e9512f4d63fb97cd7c5c6abe8ff5ce5ec8624ecf` |
+| `evidence-private/dvs-review-ldgizrkb/target.py` | `ddda895fd2c2ecf77681e9425b8781be56e1e9828ec0fe222ff893077f063039` |
+| `evidence-private/dvs-review-ldgizrkb/result.json` | `bfac90c3401bf77ae00d1dd2eda3ff245ff65db5e9026c85d2df52923aab77fa` |
+| `build/delivery-00h93lst/install.zip` | `9fa9bdbcc182a2ae8bfbeaa8eeee99077e38e6ca213e68a5459a43579158355b` |
+| `build/delivery-00h93lst/replay.zip` | `2ccaaabf785e930a972dc38d4f2381c95afa0c4044f3034b42f453c185b775f4` |
+
 ## 2026-12-18 00:01 KST · 등록 이력의 실기 대조와 한정 수정 시험
 
 - dc46fbc의 읽기 검사에서 원본 커널 기록 0~2443, 보호 지표 4개와 UART 원본을 대조했다. 최초 검사기에서 보존한 2084~2386의 22981바이트가 모두 일치했다. 포트와 FIMC 두 모듈의 지문·live 상태, 코어·센서·포트 바인딩, 미결합 7-0010, LDO32 비활성, CSI 보호를 확인했다. 초기 구간 보호 27회 최고 51°C, 대조 직후 최고 42°C.

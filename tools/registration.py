@@ -78,7 +78,8 @@ def stopped(result):
          'other failed services')
     need(not command('loginctl','list-sessions','--no-legend','--no-pager') and
          not command('systemctl','list-jobs','--no-legend','--no-pager'),'other sessions')
-    result['history']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
+    trace={}
+    result['history']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),trace)
     need(result['history'][3]==4,'protection evidence')
     last=info['history'][1]
     wire=os.open('/dev/kmsg',os.O_RDONLY|os.O_NONBLOCK|os.O_CLOEXEC)
@@ -88,11 +89,12 @@ def stopped(result):
     try:
         os.lseek(wire,0,os.SEEK_SET)
         deadline=time.monotonic()+5
-        for i in range(20000):
-            try:
-                row=os.read(wire,65536)
-            except BlockingIOError:
-                break
+        source=Path('/run/e850-platform-startup.kmsg').read_bytes()
+        need(digest(source)==trace['startup_sha'],'startup source drift')
+        archive=archived_rows(source)
+        need(len(archive)<=info['history'][1]+1,'registration history origin')
+        result['overlap']={'rotated':[]}
+        for row in join_records(archive,lambda:os.read(wire,65536),result['overlap']):
             need(time.monotonic()<deadline,'kmsg duration')
             header,body=row.split(b';',1)
             level,seq,us,flags=header.split(b',',3)
@@ -111,8 +113,6 @@ def stopped(result):
                 stages.append([n,msg])
             if BAD.search(msg):
                 need(n==2386 and msg==STOP,'other kernel stop '+str(n))
-        else:
-            raise RuntimeError('kmsg limit')
     finally:
         os.close(wire)
     need(last>=result['history'][1] and b''.join(accepted)==saved.read_bytes(),'saved records mismatch')
@@ -160,7 +160,10 @@ def correct(result):
     os.umask(0o077)
     need(EXPECTED_BOOT==REVIEW_BOOT and RELEASE!=NEW,'unapproved boot or revision')
     details={}
-    app=stopped(details)
+    try:
+        app=stopped(details)
+    finally:
+        result['admission']={k:details[k] for k in ('bindings','history','overlap','last') if k in details}
     sel=app.selector
     current=app.installed(RELEASE)
     need(details['files']==OLD_LOGS and details['uart']==MATCH and
