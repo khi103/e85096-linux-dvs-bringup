@@ -1,0 +1,485 @@
+"""Read-only platform health, live kernel records and DVS state transitions."""
+import collections
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import threading
+import time
+
+import device_health as device
+from device_health import need, read
+
+MODULE = Path('/sys/module')
+PLATFORM = Path('/sys/bus/platform/devices')
+I2C = Path('/sys/bus/i2c/devices')
+SENSOR = PLATFORM/'14410000.is_sensor1'
+CORE = PLATFORM/'14430000.exynos_is'
+MALI = Path('/sys/devices/platform/11500000.mali')
+CPU = Path('/sys/devices/system/cpu/cpufreq')
+CIS = MODULE/'is_cis_s5krc1s/parameters/dvs_status'
+CAMERA_MODULES = ('fimc_is','is_cis_ov5647','is_cis_s5krc1s','e850_dvs_ports','dvs','dvs_power')
+PARAMETERS = dict(crc_keep='0',crc_count='0',err_stop='10',speed='0',settle='0')
+BAD = re.compile(
+    r'E850_DVS_STOP|E850_CORE STOP|CSIS_ERR_|DTP detected|System MMU fault|SysMMU.*fault|'
+    r'VRESOL.*mismatch|(?:CSI|CAMERA|VC0).*(?:CRC error|ECC error|overflow|lost interrupt|'
+    r'overlapped|NDONE|already DMA enabled|fail\(-\d+\))|'
+    r'RAW (?:VC0 .*?(?:mismatch|out of range|without stream)|force|forced)|'
+    r'queued buffer is not empty|dvfs table is NOT selected|already DMA enabled|'
+    r'is_sensor_g_module.*(?:NULL|fail)|is_sensor_[im]clk_(?:on|off).*fail|'
+    r'is_sensor_gpio_(?:on|off).*fail|v4l2_(?:module|csi)_call.*is fail|'
+    r'sensor stream off is failed|is_sensor_stop:.*ischain is NULL|'
+    r'csis_flush_vc_buf_done.*(?:fail|ldr_framemgr)|(?:csi|sensor).*tag.*(?:fail|error|-22)|'
+    r'is_video_poll is fail|is_i2c_pin_config: Failed|wq_csis_dma is being delayed|'
+    r'17000040\.devfreq_cam.*(?:failed set frequency|power domain .* is offed|failed get freq)|'
+    r'overlapped interrupt|interrupt lost|no Shot|NDONE\(|ownership mismatch|late shot|'
+    r'Lost (?:start|end)|frame was done with error|GPIO.*already requested|'
+    r'GPU.*(?:fault|reset failed|power on failed)|I/O error|firmware panic',re.I)
+DMA = re.compile(r'\[CSI(\d+)\]\[VC0\]\[F(\d+)\] DMA (on|off) \[(\d+)/(\d+)/(\d+)\]')
+FORMAT = re.compile(r'\[CSI(\d+)\]\[VC0\] DMA format\(([0-9a-f]+)\) \(size: (\d+), (\d+)\)',re.I)
+LINK = re.compile(r'\[CSI(\d+)\] settle\((\d+)x(\d+)@(\d+)\) = (\d+), speed\((\d+) Mbps\), '
+                  r'(\d+) lane, potf\((\d+)\), otf_batch\((\d+)\)')
+KMSG = re.compile(rb'^(\d+),(\d+),(\d+),[^;]+;([^\n]*)')
+
+
+def irq():
+    items=device.irq_counts(read('/proc/interrupts'))
+    need([len(v) for v in items.values()]==[5,1,5,2] and
+         not any(sum(v) for v in items.values()),'PMIC OCP, OI or thermal IRQ')
+
+
+def state(boot):
+    need(device.boot_id()==boot and read('/proc/sys/kernel/tainted')=='12288'
+         and read('/sys/fs/ext4/mmcblk0p24/errors_count')=='0'
+         and read('/sys/block/mmcblk0boot1/force_ro')=='1','boot/taint/storage protection')
+    temps=device.thermal()
+    need(read('/sys/kernel/debug/exynos-thermal/emul_call')=='0','emulated thermal')
+    for name in device.PROTECTION:
+        need((MODULE/name).is_dir(),'missing '+name)
+    for key,want in (('scheduler_ready','Y'),('tables_ready','Y'),('provider_ready','Y'),
+                     ('policy_failed','N')):
+        need(read(MODULE/'ems/parameters'/key)==want,'EMS '+key)
+    need(read('/sys/devices/system/cpu/online')=='0-7','core offline')
+    for policy in ('policy0','policy4'):
+        base=CPU/policy
+        need(read(base/'scaling_governor')=='schedutil' and
+             tuple(map(int,read(base/'scaling_available_frequencies').split()))==device.FREQUENCIES,
+             'DVFS '+policy)
+    irq()
+    return temps
+
+
+def rail_path():
+    rails=[p for p in Path('/sys/class/regulator').glob('regulator.*') if read(p/'name')=='vdd_ldo32']
+    need(len(rails)==1,'sensor rail identity')
+    return rails[0]
+
+
+def rail(path,on):
+    need(read(path/'name')=='vdd_ldo32' and read(path/'microvolts')=='3300000'
+         and read(path/'state')==('enabled' if on else 'disabled')
+         and read(path/'num_users')==('1' if on else '0'),'sensor supply state')
+
+
+def idle(path):
+    rail(path,False)
+    need(all(read(p/'power/runtime_status')=='suspended' for p in (SENSOR,CORE)) and
+         read(SENSOR/'power/runtime_usage')=='0' and not os.path.lexists('/run/e850-camera/latest'),
+         'camera is not idle')
+
+
+def unowned(allow_gpu=False):
+    for proc in Path('/proc').glob('[0-9]*'):
+        if int(proc.name)==os.getpid():
+            continue
+        try:
+            need(read(proc/'comm') not in ('insmod','rmmod','modprobe'),'module operation')
+            for fd in (proc/'fd').iterdir():
+                try:
+                    path=os.readlink(fd)
+                except FileNotFoundError:
+                    continue
+                need(not re.match(r'/dev/(?:video\d+|media\d+|dma_heap/|fb\d+|i2c-7\b)',path)
+                     and (allow_gpu or not path.startswith('/dev/mali')),'conflicting device user')
+        except (FileNotFoundError,ProcessLookupError):
+            continue
+
+
+def csi():
+    for name,value in PARAMETERS.items():
+        p=MODULE/'fimc_is/parameters'/('e850_csi_'+name)
+        need(not p.stat().st_mode & 0o222 and read(p)==value,'CSI protection '+name)
+
+
+def cis():
+    stage,err,reg,attempted=read(CIS).split()
+    need(err=='0' and reg=='0000' and stage in ('0','1','2','3','4','5') and
+         (attempted=='1' if stage=='4' else attempted=='0'),'CIS stop '+stage+' '+reg+' '+err)
+    return int(stage)
+
+
+def modules(notes,dvs):
+    expected={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'} if dvs else {'fimc_is','is_cis_ov5647'}
+    observed={n for n in CAMERA_MODULES if (MODULE/n).is_dir()}
+    need(observed==expected and set(notes)==expected,'camera module set')
+    for name,digest in notes.items():
+        data=(MODULE/name/'notes/.note.gnu.build-id').read_bytes()
+        need(device.digest(data)==digest,'camera build ID '+name)
+    if dvs:
+        need(not os.path.lexists(I2C/'7-0036/driver') and
+             not (SENSOR/'of_node/i2c_dummy_enable').exists() and
+             read(I2C/'7-0010/name')=='e850-dvs-cis','DVS device type')
+        csi()
+    else:
+        need(not (I2C/'7-0010').exists(),'unexpected DVS client')
+    paths={SENSOR:'fimc_is',CORE:'fimc_is'}
+    if dvs:
+        paths.update({PLATFORM/'e850-dvs-port':'fimc_is',I2C/'7-0010':'is_cis_s5krc1s'})
+    else:
+        paths[I2C/'7-0036']='is_cis_ov5647'
+    for path,module in paths.items():
+        need((path/'driver/module').resolve(strict=True)==MODULE/module,'device driver '+path.name)
+
+
+def cpu_times(text):
+    values={}
+    for row in text.splitlines():
+        cols=row.split()
+        if cols and re.fullmatch(r'cpu\d+',cols[0]):
+            items=list(map(int,cols[1:9]))
+            need(len(items)==8 and min(items)>=0,'CPU counters')
+            values[int(cols[0][3:])]=(sum(items),items[3]+items[4])
+    need(set(values)==set(range(8)),'per-core counters')
+    return [values[i] for i in range(8)]
+
+
+def cpu_load(prev,now):
+    values=[]
+    for (a,idle1),(b,idle2) in zip(prev,now):
+        dt=b-a
+        need(dt>=0,'CPU time reversed')
+        values.append(None if not dt else min(100,max(0,round(100*(dt-idle2+idle1)/dt))))
+    return values
+
+
+class Meter:
+    def __init__(self):
+        self.previous=cpu_times(read('/proc/stat'))
+        self.last=time.monotonic()
+        self.cores=[None]*8
+        self.max_gpu=0
+        self.max_clock=0
+        self.observations=0
+        self.value={}
+
+    def sample(self,temps):
+        now=time.monotonic()
+        if now-self.last>=.45:
+            currents=cpu_times(read('/proc/stat'))
+            self.cores=cpu_load(self.previous,currents)
+            self.last,self.previous=now,currents
+        freq=[int(read(CPU/p/'scaling_cur_freq')) for p in ('policy0','policy4')]
+        clock,load=(int(read(MALI/p)) for p in ('clock','utilization'))
+        need(0<=load<=100 and 0<=clock<=1001000 and
+             all(0<v<=max(device.FREQUENCIES) for v in freq),'frequency or utilization range')
+        self.max_gpu=max(self.max_gpu,load)
+        self.max_clock=max(self.max_clock,clock)
+        self.observations+=1
+        self.value=dict(load=self.cores,khz=freq,gpu=load,gpu_khz=clock,temps=temps)
+
+
+class Records:
+    def __init__(self,policy,out):
+        self.last=None
+        self.fault=re.compile(policy['fault'],re.I)
+        self.benign=re.compile(policy['benign'])
+        self.output=out
+        self.saved=0
+        self.total=0
+        self.checksum=hashlib.sha256()
+        self.dma=[]
+        self.transitions=[]
+        self.format=None
+        self.settle=None
+        self.group=False
+        self.draining=False
+        self.prime=False
+        self.shot_gaps=0
+        self.power=[]
+        self.recent=collections.deque(maxlen=96)
+
+    def accept(self,row):
+        m=KMSG.match(row)
+        need(m and row.endswith(b'\n'),'kernel log framing')
+        seq=int(m[2])
+        need(seq==self.last+1,'kernel gap '+str(seq))
+        self.last=seq
+        text=m[4].decode(errors='replace')
+        self.recent.append(row)
+        self.total+=len(row)
+        self.checksum.update(row)
+        if self.saved+len(row)<=4*1024*1024:
+            need(self.output.write(row)==len(row),'kernel evidence write')
+            self.saved+=len(row)
+        need(int(m[1])%8>2 and not device.EXTRA.search(text) and not BAD.search(text) and
+             not (self.fault.search(text) and not self.benign.search(text)),
+             'kernel stop at '+str(seq))
+        match=DMA.search(text)
+        if match:
+            change=match[3]
+            count=tuple(map(int,match.groups()[3:]))
+            need(match[1]=='1' and sum(count)<=8 and count[1]<=2,'VC0 DMA source or queue depth')
+            if change=='on':
+                need(not self.dma and count[1]==1 and int(match[2]) in (2,3),'unexpected DMA start')
+                self.dma.append([int(match[2]),change])
+            elif self.dma:
+                need(self.draining and len(self.dma)==1,'premature or duplicate DMA off')
+                self.dma.append([int(match[2]),change])
+            else:
+                need(not self.prime and match[2]=='1' and not count[1],'unexpected initial DMA off')
+                self.prime=True
+        elif ' DMA on ' in text or ' DMA off ' in text:
+            raise RuntimeError('unrecognized DMA source')
+        match=FORMAT.search(text)
+        if match:
+            need(match[1]=='1' and (int(match[2],16),int(match[3]),int(match[4]))==
+                 (0x2a,8192,128),'CSI RAW8 mode')
+            self.format=int(match[1])
+        match=LINK.search(text)
+        if match:
+            channel,w,h,fps,settle,mbps,lanes,potf,batch=map(int,match.groups())
+            need((channel,w,h,fps,mbps,lanes,potf,batch)==(1,8192,128,30,1600,2,0,1)
+                 and 0<settle<256,'CSI PHY settings')
+            self.settle=settle
+        if '[G:SS1]bufs:' in text:
+            need(text.endswith('[G:SS1]bufs: 08, init : 1, asyn: 0, skip: 1, sync : 3'),
+                 'SS1 group settings')
+            self.group=True
+        if 'shot mismatch' in text:
+            # Keep the original line. The independent VC tag, clock step and
+            # 8-bit frame-end number decide whether the stream has a gap.
+            need(re.search(r'\[G:SS1\]\[WRN\]shot mismatch\(\d+ != \d+\)$',text),
+                 'unknown shot mismatch')
+            self.shot_gaps+=1
+        match=re.search(r'E850_DVS_CIS op=(\d+) state=(\d+)',text)
+        if match and match[1]!='5':
+            self.transitions.append([int(match[1]),int(match[2])])
+            need(self.transitions==[[i,i+1] for i in range(len(self.transitions))] and
+                 len(self.transitions)<=5,'CIS state order')
+        match=re.search(r'E850_DVS_POWER enabled=([01])',text)
+        if match:
+            self.power.append(int(match[1]))
+            need(self.power in ([1],[1,0]),'rail transition')
+
+    def summary(self):
+        return dict(last=self.last,bytes=self.total,saved=self.saved,hash=self.checksum.hexdigest(),
+                    format=self.format,dma=list(self.dma),power=list(self.power),
+                    cis=list(self.transitions),settle=self.settle,group=self.group,
+                    shot_warnings=self.shot_gaps)
+
+class Guard:
+    """One watchdog per run. The first failure is latched through cleanup."""
+    def __init__(self,boot,policy,folder,profile):
+        need(profile in ('OV','STANDBY','LIVE'),'guard profile')
+        self.profile=profile
+        self.boot=boot
+        self.policy=policy
+        self.folder=folder
+        self.lock=threading.Lock()
+        self.done=threading.Event()
+        self.error=None
+        self.peak={}
+        self.phase='idle'
+        self.samples=0
+        self.last_at=0.
+        self.max_delay=0.
+        self.stages=[]
+        self.done_stream=False
+
+    def __enter__(self):
+        self.out=(self.folder/'events.kmsg').open('xb',buffering=0)
+        try:
+            self.records=Records(self.policy,self.out)
+            self.wire=os.open('/dev/kmsg',os.O_RDONLY|os.O_NONBLOCK|os.O_CLOEXEC)
+            try:
+                os.lseek(self.wire,0,os.SEEK_END)
+                device.hardware(self.boot,device.OV_ARGS)
+                irq()
+                self.rail=rail_path()
+                idle(self.rail)
+                unowned()
+                modules(self.policy['notes'],self.profile!='OV')
+                self.startup={}
+                self.history=device.kmsg(self.records.fault,self.records.benign,self.startup)
+                need(self.history[3]==4,'missing protection marker')
+                # Our live fd predates the history scan. Discard the duplicate
+                # prefix only. The first new line must follow the exact tail.
+                self.records.last=self.history[1]
+                self.sample()
+                self.watch=threading.Thread(target=self.watchdog,name='DVS protection',daemon=True)
+                self.watch.start()
+                return self
+            except BaseException:
+                os.close(self.wire)
+                raise
+        except BaseException:
+            self.out.close()
+            raise
+
+    def drain(self):
+        for _ in range(8192):
+            try:
+                row=os.read(self.wire,65536)
+            except BlockingIOError:
+                return
+            m=KMSG.match(row)
+            need(m,'live kernel header')
+            if int(m[2])<=self.history[1] and self.records.last==self.history[1]:
+                continue
+            self.records.accept(row)
+        raise RuntimeError('kernel rate limit')
+
+    def sample(self):
+        with self.lock:
+            self.drain()
+            temps=state(self.boot)
+            if self.profile!='OV':
+                csi()
+                current=cis()
+                if not self.stages or self.stages[-1]!=current:
+                    self.stages.append(current)
+                if self.phase=='live':
+                    need(current==4,'DVS stopped during capture')
+                    rail(self.rail,True)
+                elif self.phase=='idle':
+                    need(current==(5 if self.done_stream else 0),'DVS unexpected I2C activity')
+            if self.phase=='idle':
+                idle(self.rail)
+            if not self.samples:
+                self.meter=Meter()
+            self.meter.sample(temps)
+            for name,value in temps.items():
+                self.peak[name]=max(self.peak.get(name,0),value)
+            now=time.monotonic()
+            if self.last_at:
+                self.max_delay=max(self.max_delay,now-self.last_at)
+                need(self.max_delay<.8,'protection sample overdue')
+            self.last_at=now
+            self.samples+=1
+
+    def watchdog(self):
+        try:
+            while not self.done.wait(.09):
+                self.sample()
+        except BaseException as e:
+            self.error=e
+
+    def check(self):
+        if self.error is not None:
+            raise RuntimeError('watchdog '+str(self.error)) from self.error
+        need(self.watch.is_alive() and time.monotonic()-self.last_at<.8,'protection unavailable')
+
+    def checkpoint(self):
+        self.check()
+        self.sample()
+        self.check()
+
+    def start_capture(self):
+        need(self.profile=='LIVE' and self.phase=='idle' and not self.done_stream,
+             'physical capture not enabled')
+        self.checkpoint()
+        unowned(allow_gpu=True)
+        modules(self.policy['notes'],True)
+        idle(self.rail)
+        need(not self.records.power and not self.records.transitions,'unexpected previous access')
+        with self.lock:
+            self.phase='input'
+
+    def identified(self):
+        self.checkpoint()
+        need(cis() in (1,2) and read(SENSOR/'power/runtime_status')=='active','reset signature')
+        rail(self.rail,True)
+        need(self.records.power==[1] and self.records.transitions[:1]==[[0,1]],'power/ID records')
+
+    def configured(self):
+        # The format operation schedules a work item. Only observe completion.
+        deadline=time.monotonic()+2
+        while cis() in (1,2):
+            self.check()
+            need(time.monotonic()<deadline,'sensor mode timeout')
+            time.sleep(.005)
+        self.checkpoint()
+        need(cis()==3 and self.records.transitions==[[0,1],[1,2],[2,3]],'readback not confirmed')
+
+    def before_stream(self):
+        self.checkpoint()
+        need(self.records.group and cis()==3,'SS1 or CIS not ready')
+        rail(self.rail,True)
+
+    def streaming(self):
+        self.checkpoint()
+        need(cis()==4 and self.records.settle and self.records.format==1 and
+             self.records.transitions[-1:]==[[3,4]],'stream start missing')
+        self.phase='live'
+
+    def draining(self):
+        self.records.draining=True
+
+    def finish_stream(self,pairs):
+        self.draining()
+        limit=time.monotonic()+.5
+        while len(self.records.dma)<2:
+            self.checkpoint()
+            need(time.monotonic()<limit,'DMA off missing')
+            time.sleep(.005)
+        start,end=(row[0] for row in self.records.dma)
+        need((end-start)&0xffffffff==pairs,'DMA slots versus DQBUF pairs')
+        self.done_stream=True
+
+    def closing(self):
+        with self.lock:
+            self.phase='stopping'
+            self.draining()
+
+    def after_capture(self):
+        self.phase='stopping'
+        self.checkpoint()
+        limit=time.monotonic()+2
+        while not all(read(p/'power/runtime_status')=='suspended' for p in (SENSOR,CORE)):
+            self.check()
+            need(time.monotonic()<limit,'post-stream runtime PM')
+            time.sleep(.02)
+        idle(self.rail)
+        self.checkpoint()
+        if self.done_stream:
+            need(cis()==5 and self.records.transitions[-1:]==[[4,5]] and self.records.power==[1,0],
+                 'CIS or rail stop confirmation')
+            self.phase='idle'
+
+    def summary(self):
+        return dict(profile=self.profile,peak=self.peak,samples=self.samples,
+                    max_gap_ms=round(self.max_delay*1000,2),history=self.history,
+                    kernel=self.records.summary(),states=self.stages,done=self.done_stream,
+                    max_gpu=self.meter.max_gpu,max_gpu_khz=self.meter.max_clock)
+
+    def __exit__(self,typ,value,tb):
+        self.done.set()
+        self.watch.join(3)
+        try:
+            need(not self.watch.is_alive(),'watchdog did not stop')
+            self.sample()
+            if self.error is not None:
+                raise self.error
+            device.hardware(self.boot,device.OV_ARGS)
+            idle(self.rail)
+            modules(self.policy['notes'],self.profile!='OV')
+            unowned()
+            if typ is None and self.profile=='LIVE':
+                need(self.done_stream and self.phase=='idle','incomplete physical capture')
+        finally:
+            os.close(self.wire)
+            self.out.close()
+            if typ or self.error:
+                (self.folder/'last.kmsg').write_bytes(b''.join(self.records.recent))
+            (self.folder/'protection.json').write_text(json.dumps(self.summary(),sort_keys=True)+'\n')

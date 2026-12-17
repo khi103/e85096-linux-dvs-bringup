@@ -1,0 +1,389 @@
+"""Fixed-size, non-root viewer for the 800 x 600 E850 Xfce session."""
+from contextlib import contextmanager
+import ctypes as C
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import select
+import socket
+import struct
+import subprocess
+import sys
+import time
+import zlib
+
+HERE=Path(__file__).resolve().parent
+if __name__=='__main__':
+    sys.path.insert(0,str(HERE))
+from device_health import need
+from gpu import receive
+
+WIDTH,HEIGHT=766,500
+X,Y=15,63
+W,H=480,360
+N=W*H*3
+BG='#0f1f30'
+INK='#edf6ff'
+DIM='#abc2d5'
+CYAN='#25e9de'
+ORANGE='#f98d5a'
+GOLD='#ffd078'
+LINE='#2b4256'
+PURPLE='#beaeff'
+PAPER='#091522'
+MODE={'REPLAY':('REPLAY',GOLD),'STANDBY':('STANDBY',GOLD),
+      'CHECK':('CHECKING',PURPLE),'LIVE':('LIVE',CYAN),'STOP':('STOPPED',ORANGE)}
+LABELS={'walk':'Walk','sit_down':'Sit down','stand_up':'Stand up','bend':'Bend',
+        'lie_down':'Lie down','fast_down':'Fast down','wave':'Wave','other':'Other',
+        'tracking':'Tracking','quiet':'Quiet','multiple':'Multiple','uncertain':'Uncertain'}
+
+
+class Image(C.Structure):
+    _fields_=[(k,C.c_int) for k in ('width','height','offset','format')]+[('data',C.c_void_p)]+[
+              (k,C.c_int) for k in ('order','unit','bitorder','pad','depth','stride','bpp')]+[
+              (k,C.c_ulong) for k in ('red','green','blue')]
+
+
+def pixels(canvas,x,y,w,h,*,own=False):
+    # Sample the displayed X11 rectangle, never the rest of the user's desktop.
+    lib=C.CDLL('libX11.so.6')
+    ptr=C.c_void_p
+    ul=C.c_ulong
+    lib.XOpenDisplay.argtypes=[C.c_char_p]
+    lib.XOpenDisplay.restype=ptr
+    lib.XDefaultRootWindow.argtypes=[ptr]
+    lib.XDefaultRootWindow.restype=ul
+    lib.XGetImage.argtypes=[ptr,ul,C.c_int,C.c_int,C.c_uint,C.c_uint,ul,C.c_int]
+    lib.XGetImage.restype=C.POINTER(Image)
+    lib.XDestroyImage.argtypes=[C.POINTER(Image)]
+    lib.XCloseDisplay.argtypes=[ptr]
+    canvas.update_idletasks()
+    canvas.winfo_pointerxy()
+    left,top=canvas.winfo_rootx()+x,canvas.winfo_rooty()+y
+    need(0<=left<=800-w and 0<=top<=600-h,'panel outside display')
+    display=lib.XOpenDisplay(None)
+    need(display,'XOpenDisplay')
+    try:
+        target=canvas.winfo_id() if own else lib.XDefaultRootWindow(display)
+        image=lib.XGetImage(display,target,x if own else left,y if own else top,w,h,ul(-1),2)
+        need(image,'XGetImage')
+        try:
+            m=image.contents
+            need((m.width,m.height,m.order,m.depth,m.stride,m.bpp,m.red,m.green,m.blue)==
+                 (w,h,0,24,w*4,32,0xff0000,0xff00,0xff),'X11 pixel layout')
+            raw=C.string_at(m.data,4*w*h)
+            result=bytearray(3*w*h)
+            for i in range(3):
+                result[i::3]=raw[2-i::4]
+            return bytes(result)
+        finally:
+            lib.XDestroyImage(image)
+    finally:
+        lib.XCloseDisplay(display)
+
+
+def png(rgb,w,h):
+    def chunk(tag,data):
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+    need(len(rgb)==3*w*h,'PNG length')
+    rows=b''.join(b'\0'+rgb[i:i+3*w] for i in range(0,len(rgb),3*w))
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))
+            +chunk(b'IDAT',zlib.compress(rows,2))+chunk(b'IEND',b''))
+
+
+def clean(text):
+    return ' '.join(text.split())[:62]
+
+
+def number(count):
+    if count>=1000000:
+        return f'{count/1000000:.2f} M'
+    if count>=1000:
+        return f'{count/1000:.1f} k'
+    return str(count)
+
+
+class View:
+    def __init__(self,tk,sock):
+        self.sock=sock
+        self.window=tk.Tk()
+        self.window.title('E850-96    /    DVS monitor')
+        self.window.geometry(f'{WIDTH}x{HEIGHT}+14+43')
+        self.window.resizable(False,False)
+        self.window.configure(bg=BG)
+        self.window.protocol('WM_DELETE_WINDOW',self.stop)
+        self.window.bind('<Escape>',self.stop)
+        self.canvas=tk.Canvas(self.window,bg=BG,width=WIDTH,height=HEIGHT,
+                              highlightthickness=0,borderwidth=0)
+        self.canvas.pack()
+        self.picture=tk.PhotoImage(width=W,height=H)
+        self.canvas.create_image(X,Y,anchor='nw',image=self.picture)
+        self.items={}
+        self.ended=False
+        self.fatal=None
+        self.count=0
+        self.layout()
+        self.window.report_callback_exception=self.failed
+        self.window.update_idletasks()
+        self.window.update()
+        need(self.canvas.winfo_width()==WIDTH and self.canvas.winfo_height()==HEIGHT and
+             self.canvas.winfo_screenwidth()==800 and self.canvas.winfo_screenheight()==600,
+             'E850 X11 geometry')
+        self.window.lift()
+
+    def failed(self,typ,value,tb):
+        self.fatal=value
+        self.window.quit()
+
+    def label(self,key,x,y,text='',color=INK,size=13,weight='normal',anchor='w'):
+        item=self.canvas.create_text(x,y,text=text,fill=color,anchor=anchor,
+                                     font=('DejaVu Sans',-size,weight))
+        if key:
+            self.items[key]=item
+        return item
+
+    def update(self,key,text,color=None):
+        item=self.items[key]
+        self.canvas.itemconfigure(item,text=text)
+        if color:
+            self.canvas.itemconfigure(item,fill=color)
+
+    def line(self,x1,y1,x2,y2):
+        self.canvas.create_line(x1,y1,x2,y2,fill=LINE)
+
+    def bar(self,key,x,y,w,color):
+        self.canvas.create_rectangle(x,y,x+w,y+5,fill=LINE,width=0)
+        item=self.canvas.create_rectangle(x,y,x+1,y+5,fill=color,width=0)
+        self.items[key]=(item,x,y,w)
+
+    def level(self,key,val):
+        item,x,y,w=self.items[key]
+        self.canvas.coords(item,x,y,x+w*min(100,max(0,val))/100,y+5)
+
+    def layout(self):
+        c=self.canvas
+        self.label('',15,25,'DVS',CYAN,23,'bold')
+        self.label('',77,26,'E850-96',INK,17,'bold')
+        self.label('',173,27,'S5KRC1S   /   960 × 720',DIM,12)
+        self.label('mode',484,26,'',GOLD,15,'bold','e')
+        self.label('time',520,26,'',DIM,13)
+        c.create_rectangle(679,10,750,42,fill=LINE,outline='#49667b',tags='stop')
+        c.addtag_withtag('stop',self.label('stop',715,26,'Stop',INK,13,'bold','center'))
+        c.tag_bind('stop','<Button-1>',self.stop)
+        self.line(15,51,751,51)
+        self.line(509,63,509,483)
+        c.create_rectangle(X-1,Y-1,X+W,Y+H,outline=LINE)
+        self.label('',15,442,'ON',CYAN,12,'bold')
+        self.label('on',44,442)
+        self.label('',154,442,'OFF',ORANGE,12,'bold')
+        self.label('off',191,442)
+        self.label('kept',493,442,'',DIM,12,'normal','e')
+        self.label('hint',15,473,'',GOLD,13,'bold')
+        self.label('',524,74,'MOTION CANDIDATE',DIM,11,'bold')
+        self.label('action',524,101,'',INK,22,'bold')
+        self.label('method',524,125,'Synthetic training  /  60 ms',PURPLE,12)
+        self.line(524,143,751,143)
+        self.label('',524,161,'CPU    /    8 CORES',DIM,11,'bold')
+        for i in range(8):
+            x=524+117*(i//4)
+            y=185+(i%4)*23
+            self.label('',x,y,str(i),DIM,11,'bold')
+            self.bar('b'+str(i),x+15,y-2,50,CYAN)
+            self.label('c'+str(i),x+106,y,'',INK,11,'normal','e')
+        self.label('cpu',524,278,'',INK,12)
+        self.label('thermal',524,297,'',DIM,12)
+        self.line(524,314,751,314)
+        self.label('',524,333,'MALI-G52    /    OPENCL',DIM,11,'bold')
+        self.label('gpu',524,356,'',INK,14,'bold')
+        self.bar('g',524,372,226,PURPLE)
+        self.label('jobs',524,395,'',DIM,12)
+        self.label('kernel',524,414,'',DIM,12)
+        self.line(524,431,751,431)
+        self.label('rate',524,450,'',INK,12,'bold')
+        self.label('link',524,474,'',DIM,12)
+        self.window.bind('<Control-q>',self.stop)
+
+    def stop(self,*_):
+        if not self.ended:
+            self.ended=True
+            self.update('stop','Ending')
+            self.sock.sendall(b'X')
+
+    def draw(self,d,rgb):
+        status,color=MODE[d['mode']]
+        self.update('mode',status,color)
+        self.update('time',time.strftime('%H:%M:%S'))
+        self.update('hint',clean(d['hint']),color)
+        self.update('link',d['link'])
+        self.update('rate',f"{d['buffers_s']:.1f} buf/s     {d['fps']:.1f} view/s")
+        self.update('on',number(d['on'])+' /s')
+        self.update('off',number(d['off'])+' /s')
+        self.update('kept',f"{d['kept']}% supported")
+        self.update('action',LABELS.get(d['label'],'—'))
+        previous=d.get('previous')
+        self.update('method','Synthetic  /  Last '+LABELS[previous] if previous and
+                    previous!=d['label'] else 'Synthetic training  /  60 ms')
+        hw=d['hw']
+        for i,v in enumerate(hw['load']):
+            self.level('b'+str(i),v or 0)
+            self.update('c'+str(i),'—' if v is None else f'{v}%')
+        a,b=hw['khz']
+        self.update('cpu',f'{a/1e6:.2f}  /  {b/1e6:.2f} GHz')
+        t=hw['temps']
+        thermal=[round(t[k]/1000) for k in ('LITTLE0','LITTLE1','G3D')]
+        self.update('thermal','CPU %d / %d     GPU %d °C'%tuple(thermal),
+                    GOLD if max(thermal)>=70 else DIM)
+        self.level('g',hw['gpu'])
+        g=d['renderer']
+        self.update('gpu',f"{hw['gpu']}%     {hw['gpu_khz']/1000:.0f} MHz")
+        self.update('jobs',f"{g['backend']}    /    {g['gpu']:,} GPU jobs")
+        self.update('kernel',f"Kernel {g['kernel_us']*.001:.2f}   Total {g['gpu_us']*.001:.2f} ms")
+        self.picture.configure(data=b'P6\n480 360\n255\n'+rgb,format='PPM')
+        self.canvas.delete('marker')
+        if d['mode']=='STANDBY':
+            self.canvas.create_text(255,218,text='Sensor power is off',font=('DejaVu Sans',-20,'bold'),
+                                    fill=INK,tags='marker')
+            self.canvas.create_text(255,252,text='DVS drivers ready   /   No I²C transfers',
+                                    font=('DejaVu Sans',-13),fill=DIM,tags='marker')
+            self.update('stop','Close')
+        elif d['mode']=='STOP':
+            self.canvas.create_text(255,230,text='Capture stopped',font=('DejaVu Sans',-21,'bold'),
+                                    fill=ORANGE,tags='marker')
+            self.update('stop','Close')
+
+    def outline(self,box):
+        if box:
+            l,t,r,b=box
+            x0,x1=max(X,X+3*l),min(X+W-1,X+3*r)
+            y0,y1=max(Y,Y+3*t),min(Y+H-1,Y+3*b)
+            for x,u in ((x0,1),(x1,-1)):
+                for y,v in ((y0,1),(y1,-1)):
+                    self.canvas.create_line(x+9*u,y,x,y,x,y+9*v,fill=GOLD,width=2,tags='marker')
+
+    def step(self):
+        if not select.select([self.sock],[],[],0)[0]:
+            self.window.after(9,self.step)
+            return
+        op=receive(self.sock,1)
+        if op==b'Q':
+            self.window.quit()
+            return
+        need(op==b'P','panel opcode')
+        size,=struct.unpack('<I',receive(self.sock,4))
+        need(4<=size<=4096,'panel message')
+        d=json.loads(receive(self.sock,size))
+        rgb=receive(self.sock,N)
+        self.draw(d,rgb)
+        self.count+=1
+        need(d['sequence']==self.count,'panel frame order')
+        proof=bytes(32)
+        shot=b''
+        if d['verify']:
+            need(d['mode']=='REPLAY','only synthetic X11 evidence')
+            actual=pixels(self.canvas,X,Y,W,H)
+            need(actual==rgb,'X11 preview mismatch')
+            proof=hashlib.sha256(actual).digest()
+        self.outline(d['box'])
+        self.canvas.update_idletasks()
+        if d['snapshot']:
+            need(d['verify'],'unchecked snapshot')
+            shot=png(pixels(self.canvas,0,0,WIDTH,HEIGHT,own=True),WIDTH,HEIGHT)
+        self.sock.sendall(b'A'+struct.pack('<I32sI',self.count,proof,len(shot))+shot)
+        self.window.after(9,self.step)
+
+    def run(self):
+        self.sock.sendall(b'READY')
+        self.window.after(12,self.step)
+        self.window.mainloop()
+        self.window.destroy()
+        if self.fatal:
+            raise self.fatal
+        self.sock.sendall(b'DONE')
+
+
+class Link:
+    def __init__(self,sock,output):
+        self.sock=sock
+        self.output=output
+        self.sequence=0
+        self.proofs=set()
+        self.stopped=False
+        self.saved=None
+        need(receive(sock,5)==b'READY','panel handshake')
+
+    def next(self):
+        op=receive(self.sock,1)
+        if op==b'X':
+            self.stopped=True
+            op=receive(self.sock,1)
+        return op
+
+    def show(self,d,rgb,verify=False,snapshot=False):
+        need(len(rgb)==N and (not snapshot or (verify and not self.saved)),'panel image')
+        self.sequence+=1
+        meta=dict(d,sequence=self.sequence,verify=verify,snapshot=snapshot)
+        data=json.dumps(meta,separators=(',',':'),allow_nan=False).encode()
+        need(len(data)<=4096,'panel message length')
+        self.sock.sendall(b'P'+struct.pack('<I',len(data))+data+rgb)
+        need(self.next()==b'A','panel reply')
+        seq,proof,size=struct.unpack('<I32sI',receive(self.sock,40))
+        need(seq==self.sequence and bool(size)==snapshot and size<=1200000,'panel acknowledgement')
+        if verify:
+            need(proof==hashlib.sha256(rgb).digest(),'panel digest')
+            self.proofs.add(proof.hex())
+        if snapshot:
+            raw=receive(self.sock,size)
+            need(raw.startswith(b'\x89PNG\r\n\x1a\n'),'panel snapshot type')
+            with (self.output/'simulated.png').open('xb') as f:
+                need(f.write(raw)==len(raw),'panel snapshot write')
+            self.saved=hashlib.sha256(raw).hexdigest()
+
+    def close(self):
+        self.sock.sendall(b'Q')
+        need(self.next()==b'D' and receive(self.sock,3)==b'ONE','panel close')
+
+
+@contextmanager
+def window(output):
+    account=pwd.getpwnam('e850')
+    runtime=Path('/run/e850-desktop-e850')
+    need(account.pw_uid==1000 and runtime.resolve(strict=True)==runtime
+         and runtime.stat().st_uid==1000 and (runtime/'Xauthority').is_file(),'desktop session')
+    env=dict(PATH='/usr/bin:/bin',HOME=str(runtime/'workspace'),LANG='C.UTF-8',
+             DISPLAY=':90',XAUTHORITY=str(runtime/'Xauthority'),XDG_RUNTIME_DIR=str(runtime),
+             LIBGL_ALWAYS_SOFTWARE='1')
+    a,b=socket.socketpair()
+    with a,b:
+        a.settimeout(10)
+        cmd=['/usr/bin/python3','-IB',str(HERE/'panel.py'),'--viewer',str(b.fileno())]
+        proc=subprocess.Popen(cmd,cwd=runtime,env=env,user=account.pw_uid,group=account.pw_gid,
+                              extra_groups=(),pass_fds=(b.fileno(),),stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL)
+        b.close()
+        try:
+            link=Link(a,output)
+            a.settimeout(4)
+            yield link
+            link.close()
+            need(proc.wait(timeout=5)==0,'viewer exit')
+        finally:
+            a.close()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.terminate()
+                proc.wait(timeout=5)
+                raise
+
+
+if __name__=='__main__':
+    need(os.geteuid()==1000 and sys.flags.isolated and len(sys.argv)==3 and
+         sys.argv[1]=='--viewer','panel environment')
+    import tkinter as tk
+    with socket.socket(fileno=int(sys.argv[2])) as sock:
+        need(sock.family==socket.AF_UNIX and struct.unpack('3i',sock.getsockopt(
+             socket.SOL_SOCKET,socket.SO_PEERCRED,12))[:2]==(os.getppid(),0),'panel peer')
+        sock.settimeout(5)
+        View(tk,sock).run()

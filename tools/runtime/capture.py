@@ -211,6 +211,8 @@ def pump(leader, vc, guard, consume, stopping, clock=time.monotonic):
     while leader.pending or vc.pending:
         guard.check()
         draining = draining or stopping()
+        if draining:
+            guard.draining()
         need(clock()<deadline, 'DQBUF timeout')
         progress = False
         for node in (vc,leader):
@@ -236,6 +238,8 @@ def pump(leader, vc, guard, consume, stopping, clock=time.monotonic):
             if not draining:
                 vc.queue(idx)
                 leader.queue(idx)
+            else:
+                guard.draining()
             deadline = clock()+2
     need(draining and not returned and leader.frames == vc.frames, 'incomplete stream drain')
     return vc.frames
@@ -266,9 +270,11 @@ def run(guard, lib, consume, stopping):
                     guard.check()
                 guard.before_stream()
                 devices.callback(leader.control,14,0)
+                devices.callback(guard.closing)
                 leader.control(14,1)
                 guard.streaming()
                 frames = pump(leader,vc,guard,consume,stopping)
+                guard.finish_stream(frames)
         finally:
             guard.after_capture()
         return frames

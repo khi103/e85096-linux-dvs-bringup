@@ -1,0 +1,272 @@
+"""Sensor-time pipeline. The synthetic path cannot open a camera or activate a profile."""
+from collections import Counter
+from contextlib import contextmanager
+import gzip
+import json
+from pathlib import Path
+import queue
+import threading
+import time
+
+import capture
+import decoder
+from device_health import actual, need
+import gpu
+import motion
+import panel
+import protection
+
+HERE=Path(__file__).resolve().parent
+SAMPLES='3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5'
+MODEL='204455106cb59d3a916557ac521c1e9e215cee827031f0205f84190c361e1199'
+REPLAY_TOTALS=dict(buffers=183,rows=23424,words=545124,on=474932,off=474772,supported=869665,
+                   columns=237426,refs=23424,subs=23424,ends=23424,wraps=1,min_step=494,max_step=494,
+                   elapsed_us=11570962,prefix=0,error=0)
+PROOFS=(19,43,67,91,115,139,163,187)
+
+
+class Engine:
+    def __init__(self,lib,guard,simulated):
+        self.decoder=decoder.Decoder(lib)
+        self.classifier=motion.Motion(lib)
+        self.guard=guard
+        self.simulated=simulated
+        self.seen=Counter()
+        self.last_action=None
+        self.verified=False
+        self.first_tag=None
+        self.previous=None
+        self.rate=0.
+        self.span=time.monotonic()
+        self.begin=None
+        self.prior=0
+        self.minimum=None
+        self.maximum=0
+        self.first_live=None
+
+    def feed(self,payload,tag=None,draining=False):
+        self.guard.check()
+        frames=self.decoder.feed(payload)
+        metrics=self.decoder.metrics()
+        now=time.monotonic()
+        if not self.simulated:
+            need(tag is not None and (self.previous is None or tag==(self.previous+1)&0xffffffff),
+                 'physical tag continuity')
+            if self.previous is None:
+                self.first_tag=tag
+                self.begin=now
+            self.previous=tag
+            if not self.verified and self.decoder.verified():
+                self.guard.checkpoint()
+                rec=self.guard.records
+                need(rec.format==1 and rec.settle and rec.group and len(rec.dma)==1 and
+                     self.first_tag==rec.dma[0][0],'first frame versus CSI start')
+                self.verified=True
+                self.first_live=metrics['buffers']
+            if not self.verified and not draining:
+                need(metrics['buffers']<128 and now-self.begin<12,'no confirmed sensor events')
+        if now-self.span>=.52:
+            self.rate=(metrics['buffers']-self.prior)/(now-self.span)
+            self.span,self.prior=now,metrics['buffers']
+        for frame in frames:
+            action=self.classifier.step(frame)
+            label=action['label']
+            self.seen[label]+=1
+            if label in motion.LABELS:
+                self.last_action=(frame.us,label)
+            events=frame.on+frame.off
+            self.minimum=events if self.minimum is None else min(events,self.minimum)
+            self.maximum=max(self.maximum,events)
+            if self.simulated:
+                mode='REPLAY'
+                hint='Synthetic events   /   Camera off'
+                link=f"Simulated  ·  {metrics['buffers']} buffers"
+                ix=(frame.us//60000-1)//24
+                if label in motion.LABELS:
+                    need(label==motion.LABELS[ix],'unexpected fixture candidate')
+            else:
+                mode='LIVE' if self.verified else 'CHECK'
+                hint='Sensor events   /   CTRL + Q to end' if self.verified else 'Verifying the stream'
+                link=f"CRC 0   ·   {metrics['buffers']:,} buffers"
+            if draining:
+                hint='Returning buffers'
+            d=dict(mode=mode,hint=hint,link=link,label=label,box=action['box'],
+                   on=round(frame.on/.06),off=round(frame.off/.06),
+                   kept=round(100*frame.kept/max(1,events)),buffers_s=round(self.rate,1),
+                   us=frame.us)
+            if self.last_action and frame.us-self.last_action[0]<1000000:
+                d['previous']=self.last_action[1]
+            yield d,frame.pixels
+
+    def summary(self):
+        return dict(counters=self.decoder.metrics(),windows=self.decoder.windows,
+                    inferences=self.classifier.count,labels=dict(self.seen),first=self.first_tag,
+                    last=self.previous,first_live=self.first_live,verified=self.verified,
+                    events_range=[self.minimum,self.maximum],max_decode_us=self.decoder.maximum_ns//1000)
+
+
+class Screen:
+    def __init__(self,renderer,link,guard):
+        self.renderer=renderer
+        self.link=link
+        self.guard=guard
+        self.fps=0.
+        self.start=time.monotonic()
+        self.prior=0
+
+    def show(self,meta,pixels):
+        self.guard.check()
+        t=time.monotonic()
+        if t-self.start>=.5:
+            self.fps=round((self.link.sequence-self.prior)/(t-self.start),1)
+            self.start,self.prior=t,self.link.sequence
+        if pixels is None:
+            rgb=bytes((9,21,34))*decoder.PIXELS
+        else:
+            rgb=self.renderer.render(pixels)
+        data=dict(meta,hw=self.guard.meter.value,fps=self.fps,renderer=self.renderer.stats())
+        test=meta['mode']=='REPLAY' and meta['us']//60000 in PROOFS
+        self.link.show(data,rgb,verify=test,snapshot=test and meta['us']==19*60000)
+        self.guard.check()
+
+    def message(self,mode,hint):
+        self.show(dict(mode=mode,hint=hint,link='Camera off',label='',box=[],on=0,off=0,
+                       kept=0,buffers_s=0,us=0),None)
+
+    def summary(self):
+        return dict(shown=self.link.sequence,proofs=sorted(self.link.proofs),image=self.link.saved,
+                    renderer=self.renderer.stats(),benchmark=self.renderer.benchmark)
+
+
+@contextmanager
+def ready(guard,folder,lib):
+    guard.checkpoint()
+    decoder.scrub_check(lib)
+    guard.checkpoint()
+    need(actual(HERE/'motion.json')==MODEL,'motion model digest')
+    with gpu.service(folder) as client:
+        guard.checkpoint()
+        renderer=decoder.Renderer(lib,client,guard)
+        renderer.calibrate()
+        guard.checkpoint()
+        with panel.window(folder) as link:
+            yield Screen(renderer,link,guard)
+        guard.checkpoint()
+    guard.checkpoint()
+
+
+def simulated(lib,guard,screen,fixture,stop):
+    need(actual(fixture)==SAMPLES,'replay file')
+    engine=Engine(lib,guard,True)
+    start=time.monotonic()
+    with gzip.open(fixture,'rb') as source:
+        for _ in range(REPLAY_TOTALS['buffers']):
+            need(not stop.is_set() and not screen.link.stopped,'replay cancelled')
+            guard.check()
+            data=source.read(decoder.DMA)
+            for d,pixels in engine.feed(data):
+                left=start+d['us']/1e6-time.monotonic()
+                if left>0:
+                    stop.wait(min(left,.1))
+                need(time.monotonic()-start<45,'replay duration')
+                screen.show(d,pixels)
+        need(not source.read(1),'trailing fixture data')
+    duration=round(time.monotonic()-start,3)
+    result=engine.summary()
+    totals=result['counters']
+    need(all(totals[k]==v for k,v in REPLAY_TOTALS.items()) and engine.decoder.verified()
+         and result['windows']==screen.link.sequence==192 and result['inferences']==56 and
+         set(motion.LABELS)<=set(engine.seen),'replay event totals')
+    need(screen.link.saved and len(screen.link.proofs)==len(PROOFS)
+         and screen.renderer.compared==18 and screen.renderer.gpu_count>=18
+         and not guard.records.power and not guard.records.transitions and not guard.records.dma,
+         'screen, compute or sensor isolation evidence')
+    result.update(seconds=duration,screen=screen.summary(),gpu=screen.renderer.gpu.info,source='generated')
+    return result
+
+
+def replay(boot,policy,folder,fixture,stop,profile='OV'):
+    need(profile in ('OV','STANDBY'),'replay profile')
+    lib=decoder.native()
+    with capture.exclusive(), protection.Guard(boot,policy,folder,profile) as guard:
+        with ready(guard,folder,lib) as screen:
+            result=simulated(lib,guard,screen,fixture,stop)
+    result['protection']=guard.summary()
+    (folder/'replay.json').write_text(json.dumps(result,sort_keys=True)+'\n')
+    return result
+
+
+class Latest:
+    """Discard only obsolete display requests. Decode and classification run on every window."""
+    def __init__(self,screen,stop):
+        self.q=queue.Queue(1)
+        self.screen=screen
+        self.stop=stop
+        self.skipped=0
+        self.error=None
+        self.thread=threading.Thread(target=self.run,name='DVS viewer',daemon=True)
+
+    def run(self):
+        try:
+            while True:
+                item=self.q.get()
+                if item is None:
+                    return
+                self.screen.show(*item)
+                if self.screen.link.stopped:
+                    self.stop.set()
+                    return
+        except BaseException as exc:
+            self.error=exc
+            self.stop.set()
+        finally:
+            try:
+                if self.q.get_nowait() is not None:
+                    self.skipped+=1
+            except queue.Empty:
+                pass
+
+    def submit(self,item):
+        if self.error is not None:
+            raise self.error
+        try:
+            self.q.put_nowait(item)
+        except queue.Full:
+            try:
+                self.q.get_nowait()
+                self.skipped+=1
+            except queue.Empty:
+                pass
+            self.q.put_nowait(item)
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self,*_):
+        if self.thread.is_alive():
+            self.q.put(None,timeout=5)
+        self.thread.join(5)
+        need(not self.thread.is_alive(),'viewer busy')
+        if self.error is not None:
+            raise self.error
+
+
+def physical(guard,lib,screen,stop,save):
+    engine=Engine(lib,guard,False)
+    updated=0.
+    with Latest(screen,stop) as latest:
+        def consume(payload,tag,draining):
+            nonlocal updated
+            for frame in engine.feed(payload,tag,draining):
+                if not stop.is_set():
+                    latest.submit(frame)
+            if engine.verified and time.monotonic()-updated>=15:
+                updated=time.monotonic()
+                save(dict(state='LIVE',stats=engine.summary(),screen=screen.summary(),
+                          protection=guard.summary(),display_skips=latest.skipped))
+        need(not stop.is_set(),'cancelled before capture')
+        n=capture.run(guard,lib,consume,stop.is_set)
+    need(n==engine.decoder.metrics()['buffers'] and engine.verified,'physical completion')
+    return dict(state='STOPPED',stats=engine.summary(),screen=screen.summary(),
+                display_skips=latest.skipped,protection=guard.summary())

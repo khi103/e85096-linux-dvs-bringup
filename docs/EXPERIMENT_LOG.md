@@ -201,3 +201,20 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 | `build/learning-2/stress.out` | `e2ee354253e5f6760c43c67da8139bbc85f4106d5c4c1d5baf6bc01d991368a9` |
+
+## 2026-12-17 23:03~23:13 KST · 연속 보호와 표시 통합 모의 시험
+
+- [수신·표시와 보호 경계](ANALYSIS_KO.md)와 D12를 적용했다. 실제 배치 전 PC에서 완전한 입력 경로를 확인했다. 처음에는 시험기에서 상대 경로를 파일 지문 함수에 넘겨 중단했다. 호출부를 절대 경로로 고치고 링크 검사는 유지했다.
+- 정상 상태 전이 14개, 잘못된 전이 10개와 커널 오류 17개, 온도 75999 허용·76000부터 중단, 비활성·비정상 센서, CRC 카운터 증가와 쓰기 가능 상태를 구분했다. 수신 종료 전이 추가 후 버퍼 회수·15개 오류 회귀 시험도 통과했다.
+- PC 모의 실행으로 합성 183묶음, 192구간, 동작 추론 56회, 표시 비교용 지문 8개, 연산 비교 18회. 실물 판정 모의 경로는 16번째 쌍에서 조건 충족, 이후 순번 1개 누락을 검출했다. Python 3.11 문법 검사 통과. Tk·X11 실제 화면, Mali, 보드 배치와 전원 전환은 여전히 미검증이다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tests/test_capture.py` | `ac092b2ba98a5aac532cd5e83fdde3ca8f9fd4cc53467bb17dd34bfcf7444944` |
+| `tests/test_protection.py` | `59a26916d05ee3e81c4a9cb7a5c20b43babe62821192eefac27e7d20971a78a2` |
+| `tests/test_pipeline.py` | `e1cf20e89b40e4f11499c54152c5cbc3ed58b3c0bf2249955e0e5201847a9ed6` |
+| `tools/runtime/capture.py` | `8fb5a5b60acf23bad610093848ad66ceb677feae19468743d8b62c32e2ad8646` |
+| `tools/runtime/panel.py` | `c7c6ce447111bb481f5dea698a0e784bb6325fd83fa4b5dd8a45f1957fcfb32a` |
+| `tools/runtime/pipeline.py` | `7bd8bf27aadad8ae9d04ae08ef2eb37f07cd5ad660e257258b62e7e45a1852b8` |
+| `tools/runtime/protection.py` | `c2a8fa2564d66f90953bb3bc16d111333f6fdceeafddf57441cd6a84b7905b17` |
+| `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |

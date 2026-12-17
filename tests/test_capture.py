@@ -142,6 +142,9 @@ class Device:
     def configured(self): self.guard.append('ready')
     def before_stream(self): self.guard.append('launch')
     def streaming(self): self.guard.append('stream')
+    def draining(self): pass
+    def finish_stream(self,n): assert n == self.expect
+    def closing(self): self.guard.append('closing')
     def after_capture(self): self.guard.append('end')
 
     def consume(self,payload,tag,draining):
@@ -164,7 +167,7 @@ class Device:
             else:
                 count=c.run(self,self,self.consume,lambda: self.count>=19)
                 assert count==self.expect==26
-                assert self.guard==['start','identify','ready','launch','stream','end']
+                assert self.guard==['start','identify','ready','launch','stream','closing','end']
                 assert all(not q for q in self.fds.values())
 
 
