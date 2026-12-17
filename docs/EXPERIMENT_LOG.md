@@ -475,3 +475,20 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tests/test_field.py` | `1f03735d614c7b39d6da8b9042603bfe89dde55a98bb46d13cf4e1d1a8f605c5` |
 | `docs/evidence/dvs-ready-20261218.png` | `470a2df0288957cf7db8de7cc8be780d4cc20cfe39c817287d615f9c47d19ecd` |
 | `docs/evidence/dvs-replay-20261217.png` | `6013a83693c3c438dceaa78c0f834bc82a981037fbd88e6b819c9beb6a7d6ffb` |
+
+## 2026-12-18 00:25~00:29 KST · SSH 전용 실기 대기 관측과 종료 수신기 회귀 시험
+
+- 0e1b505에서 00:25 KST에 SSH만으로 실기 대기를 관측했다. 직렬 포트는 두 개 모두 연결되어 있었고 열지 않았다. 부팅 b0a48e4d, 2083초, DVS 드라이버 3개와 8코어, 보호 IRQ·주파수, LDO32 비활성, CIS 0, CSI CRC 누적 0 확인. 2.380초간 시계 3종과 대기 문구 1종, 최고 43°C, GPU 휴식. 대기 중 CRC 0은 수신 품질 측정에 해당하지 않는다. SS1 81:23과 VC0 81:24가 루트 소유 0660, DMA 힙 두 개와 CAM 10:114가 0600이었다. CAM의 interactive 정책과 670000 요청값을 읽기만 했다.
+- 교체 직전에만 사용할 J5 수신 전용 판정을 추가했다. 과거 정상 종료 원본을 적용했을 때 동기화가 두 번 있어 단일 행 검사가 중단됐다. 두 지점을 모두 요구했고, 마지막 잘린 타임스탬프 뒤에 마커를 덧붙여도 중복 본문을 잡도록 했다. PC 모의 원본과 과거 실기 정상 원본 두 개를 수용하고 오류 변형 66개, 제한 시간 초과와 이번 연습 재부팅의 UART 자료를 거부했다. 기존 종료 원본 SHA-256 `16a6547bd120fad02ba73dcc94afc7a6036c912fb158b68f93cd530c6ce8560a`. 이번 보드에 종료 요청 또는 종료 대기용 직렬 연결을 하지 않았다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `7c17e7afc7648e601645206b949462f8c8c1b1ef027e3dc76d0bcdb9eafab155` |
+| `tools/shutdown_observer.py` | `4fd2e50c6f7f2e13374aa5305eaa9d052cd87ba7ecc86f84a15b78a82cd43e49` |
+| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
+| `tools/field_check.py` | `5576578ef38e279689d0e359a925be2ff1d57c9bb33622e1f40759efab3cd050` |
+| `tests/test_shutdown_observer.py` | `01f46f218f23dda521b495d1359a5db4f92726f1913b934f1470dbc3f43919e3` |
+| `evidence-private/run-view-ready-vxc30yy_/view.py` | `dd6da5e97f644636dabab757aed152d0c4a3bdc8ecf0d8e4f9e0bde866308235` |
+| `evidence-private/run-view-ready-vxc30yy_/view.out` | `b377a597978d39cb38aab37b24b46031bcd09880761b7a0d8ac02c94fc518100` |
+| `evidence-private/run-view-ready-vxc30yy_/success.json` | `ce6cecf6306beb3b237b21bf2bb535612826d533866bcdea74ee41e041211d53` |
+| `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |

@@ -29,6 +29,7 @@ import hardware_trial as trial
 import observe_ov
 import pipeline
 import registration
+import shutdown_observer
 from profile_dtb import need
 import staging
 
@@ -42,7 +43,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'continue-review',*STANDBY,*field.VIEWS)
+         'continue-review','observe-off',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -277,13 +278,20 @@ def checkall():
 def run(action,out):
     if action=='replay':
         preflight(out)
-    ov=action not in ('status','confirm','review','correct','continue-review',*STANDBY,*field.VIEWS)
+    ov=action not in ('status','confirm','review','correct','continue-review','observe-off',*STANDBY,*field.VIEWS)
     cfg=options(action!='status',network=action in field.VIEWS)
     board=current(cfg,out,ov)
     boot=board['boot']
     release=PINS['install'][1]
     result=dict(boot=boot,ok=True,release=release)
-    if action in field.VIEWS:
+    if action=='observe-off':
+        for source in ('confirm','power-check','power-dry','view-ready'):
+            receipt(source,boot,release)
+        need(all(v=='active' for v in board['active'].values()) and
+             set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'expected standby')
+        result['shutdown']=shutdown_observer.listen(out,board['uptime'])
+        print('ORDERLY_SHUTDOWN_OBSERVED',result['shutdown'],flush=True)
+    elif action in field.VIEWS:
         result=observe(action,board,release,cfg,out)
     elif action in STANDBY:
         result=standby(action,board,release,cfg,out)
