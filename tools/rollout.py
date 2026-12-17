@@ -30,10 +30,10 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('6efc023694e62313b3e9899701c7acbac6f9347bdeaab6e90aaff723e0278a7c',
-              'dfe4273f519f005736173f23b1add59261d6781614da8d9a18b6406f812d2a40'),
-    'install':('8a8d044e7797e144ca1aec6d59743bdf7d3bdfe239dcf47c3df9b9d9b530e478',
-               '77629d6b8a089a7a0ffdf66608008438e5012155d97cfdef6c3614a93242f62f'),
+    'replay':('42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e',
+              '5b55920ca2e7ada960709312d59feef78650a40e5cc0b6742aa4f4950637137d'),
+    'install':('6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5',
+               '9eb953ddeca5d3e5f537a3db949f5f34ccefbdca826700fb27a35ec8c257a43c'),
 }
 LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}

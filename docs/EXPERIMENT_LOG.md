@@ -201,6 +201,31 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/learning-2/evaluation.json` | `cdec5caf8ec3b3a764ec5ae82ec34e0b7ae9eeb35d70c98192ad1c020527b9d1` |
 | `build/learning-2/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
 
+## 2026-12-17 23:45 KST · 보드 재생 1차와 X11 계정의 import 수정
+
+- f11fe68에서 호스트 Unix 소켓으로 OpenCL 모의 연산 6회와 오류 6종을 통과했다. 전송 크기 761099바이트. OV5647 유지, 임시 실행, 보호 감시 15회, 최고 48°C, 최대 간격 110.13 ms, GPU 최대 377000 kHz. 열·전류·센서 오류와 전원·CSI 전이는 없다. 실제 GPU 보정 6쌍을 통과한 뒤 화면 준비에서 중단했다. 실행 전용 폴더에서는 Python이 파일명을 열거하지 못했다.
+- 최초 예외를 확인하기 위해 1982바이트 전체를 관리자 콘솔로 읽고 SHA-256 `34053470c6ad3915f341aecb517da07fa22135eded43e5f25ee9ad96a5bfbb0c`과 대조했다. 최초 예외는 panel.py가 device_health 모듈을 찾지 못한 것이다. 뒤의 IPC 종료는 정리 결과다. 보호 검사와 진단 결과를 분리했다.
+- 실제 설치와 같은 0755 폴더로 수정하고 공개 코드 파일 3개, 비공개 파일 0600, 증거 디렉터리 0700을 확인했다. PC에서 열거 권한이 없을 때의 import 실패와 있을 때의 성공을 재현했다. IPC 메시지에 프로그램을 명시하고 앞으로 최초 오류도 함께 수집한다.
+
+| 항목 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `5c9b0e02d4562758fb365aacdbfcb004663c696ca45d3fa7f2a3e992e13b874f` |
+| `tools/staging.py` | `8b480225435f053c9393f5365090ae517304bcea060f249696789dc9ea5cf348` |
+| `tools/check_board.py` | `0e65afa19542f1bd1c812de78c1aea65c2470b141a6cc13d2d616e7e99ddc156` |
+| `tools/runtime/trial.py` | `6e7befee10ce3feea8d1f00ceb57260ebac8a11c7ad4b903796f530e5a727114` |
+| `tools/runtime/panel.py` | `98cc479872df2f1e754a58162bd654bd688755f6dafb945ae1a2b848f9b9c226` |
+| `tools/runtime/gpu.py` | `4f83ec6b5d03acbace362f81826db47af88e2a500e1cde45d3e6cf1b16b846fc` |
+| `tests/test_rollout.py` | `c69ca6e8426e2c1703680f0ac3f1ecc39dcc2de1b7b8fbce81cedba4c6e419a4` |
+| `evidence-private/run-replay-oyqsskza/socket.out` | `fa7070668d81485a80c94966fef951e264a5db453f431fd797711aeb3f2405c2` |
+| `evidence-private/run-replay-oyqsskza/send.py` | `07746cc5b5bbf533d80f8cfce06bd1f8fbb8a7042fc49f2ad913a4daf647b6b2` |
+| `evidence-private/run-replay-oyqsskza/send.out` | `8332f4e96d3ffed80762e2e9f59efe47786984566675536ae668889d458f4ed3` |
+| `evidence-private/dvs-replay-5ussuja_/target.py` | `6c79a933a1ae4fb58c555f07238af981f55bbfb22dd79715461ac1ae39315eca` |
+| `evidence-private/dvs-replay-5ussuja_/result.json` | `a88d998db15cd801041d4becad354cf77ad2f60d25ff8a08c60c4bbb79097768` |
+| `evidence-private/ov-diagnostic-sy21w3ga/target.py` | `a571adec49c2e7662a789d5758f4086fde8ce74086950cf1bc42b06a2207bf4d` |
+| `evidence-private/ov-diagnostic-sy21w3ga/result.json` | `021fd6ccb3d407593ba45589b72f919c7091316283cc6a152c7c98c337bd1d14` |
+| `build/delivery-8zl_751t/replay.zip` | `42bb44563048a94615b98cb0fed5b18c7e1ad14b5b52eecfa36b3649459b9e9e` |
+| `build/delivery-8zl_751t/install.zip` | `6c3691a8260c0ddede8cd36ab8f8effcbe1af9bceb210c45f7af14d36cfc16f5` |
+
 ## 2026-12-17 23:38 KST · PC 전송 검증과 과거 UART 기록 대조
 
 - d79f9f5의 묶음 두 개를 대상으로 `tools/rollout.py --check`와 `tests/test_rollout.py`를 실행했다. 실제 보드에는 접속하지 않았다. SSH 인자 복원 2건, COM12 프로그램 7종(각 20~24줄, 최대 739바이트), Python 3.11 구문 통과. 고정 허용 명령을 분리했다.

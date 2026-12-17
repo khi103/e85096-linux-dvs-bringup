@@ -158,11 +158,11 @@ class OpenCL:
             self.call('ReleaseEvent',[V],event)
 
 
-def receive(sock,size):
+def receive(sock,size,channel='GPU'):
     buf=bytearray()
     while len(buf)<size:
         piece=sock.recv(size-len(buf))
-        need(piece,'GPU IPC closed')
+        need(piece,channel+' IPC closed')
         buf.extend(piece)
     return bytes(buf)
 

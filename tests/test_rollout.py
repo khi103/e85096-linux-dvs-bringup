@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -54,12 +55,27 @@ def zip_cases(base):
         unpack(raw,root,kind,release)
         meta=json.loads((root/'manifest.json').read_bytes())
         assert all(sha((root/n).read_bytes())==h for n,h in meta['files'].items())
-        assert (root.stat().st_mode&0o777)==(0o711 if kind=='replay' else 0o700)
+        assert (root.stat().st_mode&0o777)==(0o755 if kind=='replay' else 0o700)
         assert all((root/n).stat().st_mode&0o777==(0o644 if n in r.bundle.VISIBLE else 0o600)
                    for n in meta['files'])
         reject(lambda:unpack(raw,base/'bad',kind,'a'*64),'release mismatch')
         reject(lambda:unpack(raw,base/'bad','invalid',release),'manifest')
         if kind=='replay':
+            # Same effective directory permissions as the desktop account,
+            # without elevation, sockets or a display.
+            assert {n for n in meta['files'] if (root/n).stat().st_mode&0o004}=={
+                'device_health.py','gpu.py','panel.py'}
+            script=('import sys;sys.path.insert(0,sys.argv[1]);import panel;'
+                    'assert str(panel.HERE)==sys.argv[1]')
+            try:
+                for mode,success in ((0o100,False),(0o500,True)):
+                    root.chmod(mode)
+                    res=subprocess.run([sys.executable,'-IB','-c',script,str(root)],capture_output=True,
+                                       timeout=6)
+                    if os.geteuid()!=0 or success:
+                        assert (res.returncode==0)==success,res.stderr
+            finally:
+                root.chmod(0o755)
             for how,phrase in [('name','package name'),('mode','package mode'),('content','package digest')]:
                 reject(lambda:unpack(change(raw,how),base/how,kind,release),phrase)
         assert not (base/'trial.py').exists()

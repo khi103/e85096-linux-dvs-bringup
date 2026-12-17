@@ -255,6 +255,39 @@ run_checked(inspect, EXPECTED_BOOT)
 '''
 
 
+def messages(boot,static):
+    """Read only the most recent failed OV staging log, pinned by the prior receipt."""
+    if static:
+        data=dict(token='0'*16,mode='replay',log='f'*64)
+    else:
+        folder=HERE.parent/'evidence-private'
+        path=max(folder.glob('run-*/outcome.json'),key=lambda f:f.stat().st_mtime_ns)
+        need(path.resolve()==path and not path.stat().st_mode&0o077,'private result')
+        data=json.loads(path.read_bytes())
+        need(not data['ok'] and data['boot']==boot and data['mode'] in ('replay','prepare','withdraw')
+             and data['log_bytes']>0,'no failed OV trial with a log')
+    import re
+    need(re.fullmatch('[0-9a-f]{16}',data['token']) and re.fullmatch('[0-9a-f]{64}',data['log']),
+         'trial receipt')
+    prefix='check' if data['mode']=='replay' else 'stage'
+    path='/run/e850-dvs-'+prefix+'-'+data['token']+'/private/messages'
+    return '\nPATH='+repr(path)+'\nHASH='+repr(data['log'])+'\n'+r'''
+def inspect(result):
+    result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
+    counts=irq_counts(read('/proc/interrupts'))
+    need([len(v) for v in counts.values()]==[5,1,5,2] and
+         not any(sum(v) for v in counts.values()),'protection IRQ')
+    need(actual(PATH)==HASH and Path(PATH).stat().st_uid==0 and
+         not Path(PATH).stat().st_mode&0o077,'log identity')
+    raw=Path(PATH).read_bytes()
+    result.update(log=HASH,bytes=len(raw),start_bytes=base64.b64encode(raw[:2850]).decode(),
+                  end=hardware(EXPECTED_BOOT,OV_ARGS))
+
+
+run_checked(inspect,EXPECTED_BOOT)
+'''
+
+
 def platform():
     key = "platform/startup-plan.json"
     plan = json.loads(reference(REF, key, PINS[key]))
@@ -272,11 +305,18 @@ def snapshot(path):
 
 def main(argv):
     need(argv == ['--check'] or len(argv) in (2, 3) and argv[0] == '--inspect'
-         and argv[2:] in ([], ['--logs'], ['--integration'], ['--wiring'], ['--guards'], ['--layout']),
-         'use --check or --inspect <OV snapshot> [--logs|--integration|--wiring|--guards|--layout]')
+         and argv[2:] in ([], ['--logs'], ['--integration'], ['--wiring'], ['--guards'], ['--layout'],
+                          ['--diagnostic']),
+         'use --check or --inspect <OV snapshot> [--logs|--integration|--wiring|--guards|--layout|--diagnostic]')
     check = argv == ['--check']
     boot = 'f' * 64 if check else snapshot(Path(argv[1]))
     diag = '--logs' in argv
+    if check or '--diagnostic' in argv:
+        item=console(platform()+messages(boot,check),boot,'ov-diagnostic',check=check,timeout=25)
+        if not check:
+            print({k:v for k,v in item.items() if k not in ('boot','start_bytes')})
+            need(item['ok'],'diagnostic incomplete')
+            return
     if check or '--layout' in argv:
         layout=console(platform()+service_layout(),boot,'ov-layout',check=check,timeout=30)
         if not check:

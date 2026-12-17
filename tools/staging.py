@@ -115,7 +115,9 @@ def unpack(data,root,kind,release):
                 os.fchmod(f.fileno(),mode)
             need(actual(path)==expected,'stage readback '+name)
         if kind=='replay':
-            root.chmod(0o711)
+            # The Python file finder must list this directory. As on the
+            # installed profile, only three code files permit public reads.
+            root.chmod(0o755)
 '''
 
 DEPLOY=r'''
@@ -179,7 +181,9 @@ def transport(result):
             raise
     result.update(rc=proc.returncode,log=actual(log),log_bytes=log.stat().st_size)
     if proc.returncode or log.stat().st_size:
-        result['tail']=log.read_bytes()[-(1400 if proc.returncode else 360):].decode(errors='replace')
+        text=log.read_bytes()
+        result['tail']=(text[:900]+b'\n...\n'+text[-520:] if proc.returncode and len(text)>1420
+                        else text[-(1420 if proc.returncode else 360):]).decode(errors='replace')
     if proc.returncode:
         if (private/'protection.json').exists():
             result['trace']=json.loads((private/'protection.json').read_bytes())

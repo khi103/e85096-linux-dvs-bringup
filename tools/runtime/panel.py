@@ -18,7 +18,11 @@ HERE=Path(__file__).resolve().parent
 if __name__=='__main__':
     sys.path.insert(0,str(HERE))
 from device_health import need
-from gpu import receive
+from gpu import receive as read_exact
+
+
+def receive(sock,size):
+    return read_exact(sock,size,'X11 panel')
 
 WIDTH,HEIGHT=766,500
 X,Y=15,63

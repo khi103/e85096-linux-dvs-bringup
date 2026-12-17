@@ -19,7 +19,7 @@ def main():
          and sys.argv[1:]==[boot_id()] and HERE.parent==Path('/run')
          and re.fullmatch(r'e850-dvs-check-[0-9a-f]{16}',HERE.name),'trial context')
     os.umask(0o077)
-    selector.safe(HERE,0o711)
+    selector.safe(HERE,0o755)
     selector.safe(HERE/'private',0o700)
     policy=json.loads((HERE/'policy.json').read_bytes())
     need(set(policy)=={'notes','fault','benign'} and not list(HERE.glob('*.ko')),'OV policy')
