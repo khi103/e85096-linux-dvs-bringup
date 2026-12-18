@@ -51,7 +51,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
-         'digit-correct','digit-heat','digit-cool',*ICON_ACTIONS,
+         'digit-correct','digit-heat','digit-cool','j1-link',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -626,10 +626,72 @@ sys.stdout.buffer.write(digest(payload).encode()+b'\n'+payload)
 '''
 
 
+LINK_STATUS=r'''
+def link_status(result):
+    result['temp']=thermal()
+    result['taint']=read('/proc/sys/kernel/tainted')
+    result['uptime']=int(float(read('/proc/uptime').split()[0]))
+    hardware(EXPECTED_BOOT,OV_ARGS)
+    state(EXPECTED_BOOT)
+    need(actual('/opt/e850-dvs/manifest.json')==RELEASE,'installation')
+    result['selection']=json.loads(read('/var/lib/e850-dvs/selection.json'))
+    need(result['selection']['release']==RELEASE,'different selection')
+    mods=sorted(n for n in CAMERA_MODULES if (MODULE/n).is_dir())
+    result['modules']=mods
+    if mods:
+        need(set(mods)=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'camera modules')
+        result['crc']=read(MODULE/'fimc_is/parameters/e850_csi_crc_count')
+        result['cis']=read(CIS)
+        csi()
+        cis()
+    supply=rail_path()
+    result['rail']=[read(supply/f) for f in ('state','num_users')]
+    result['unit']={}
+    for u in ('e850-dvs','e850-platform','e850-wifi','e850-tailscaled','e850-access',
+              'e850-xfce@e850','e850-desktop@e850','e850-poweroff.socket'):
+        result['unit'][u]=command('systemctl','show',u,'-p','ActiveState,SubState,Result,ExecMainStatus',
+                                  '--value').splitlines()
+    for n in ('wlan0','tailscale0'):
+        p=Path('/sys/class/net')/n
+        if p.exists():
+            result[n]=[read(p/'operstate'),read(p/'flags')]
+            if int(result[n][1],16)&1:
+                result[n].append(read(p/'carrier'))
+    result['routes']=[r.split()[0] for r in read('/proc/net/route').splitlines()[1:]
+                      if r.split()[1]=='00000000']
+    result['ports']=sorted({int(r.split()[1].split(':')[1],16) for net in ('tcp','tcp6')
+                    for r in read('/proc/net/'+net).splitlines()[1:]
+                    if r.split()[3]=='0A' and int(r.split()[1].split(':')[1],16) in (2222,5900,5901)})
+    for name in ('failure','status'):
+        p=Path('/run/e850-dvs')/(name+'.json')
+        if p.is_file():
+            row=json.loads(read(p))
+            result[name]={k:str(row[k])[:110] for k in ('state','start','source','cooling','error','first')
+                          if k in row}
+    result['end']=state(EXPECTED_BOOT)
+    if mods:
+        csi()
+        cis()
+run_checked(link_status,EXPECTED_BOOT)
+'''
+
+
+def j1_link(release,check):
+    if not check:
+        options(False,network=True)
+        need(receipt('digit-cool',digit_update.BOOT,release)['generation']==78,'prior application')
+    boot=acm.identify_dvs(release,check=check)
+    if not check:
+        print('J1_BOOT',boot[:8],flush=True)
+    return acm.console(trial.telemetry()+staging.values(RELEASE=release)+LINK_STATUS,
+                       '1'*64 if check else boot,'dvs-link-status',check=check,timeout=23,j1_only=True)
+
+
 def checkall():
     boot='1'*64
     previous={'token':'0'*16,'proof':'0'*64}
     release=PINS['install'][1]
+    j1_link(release,True)
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
     repair.desktop_upgrade(None,package,receipt,True,user_code,ssh,remote)
@@ -726,6 +788,12 @@ def recovery_trial(boot,release,check=False):
 
 
 def run(action,out):
+    if action=='j1-link':
+        data=j1_link(PINS['install'][1],False)
+        print('DIAGNOSTIC_ONLY',{k:v for k,v in data.items() if k not in ('boot','selection','failure')},
+              data.get('selection',{}).get('phase'),data.get('selection',{}).get('generation'),flush=True)
+        need(data['ok'],'review J1 diagnosis')
+        return
     if action=='resume-viewer':
         options(False)
         resume_viewer(out)

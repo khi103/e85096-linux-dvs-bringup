@@ -131,6 +131,38 @@ def console(payload, boot, label, *, check, timeout=20, j1_only=False):
     body = (f"EXPECTED_BOOT={boot!r}\n" + payload).encode()
     ps = ps_transport(timeout)
     lines, marks = make_lines(body, boot, secrets.token_hex(8))
+    record=_exchange(label,check,body,ps,lines,marks,timeout,j1_only)
+    if not check:
+        need(record["boot"] == boot, "boot changed")
+    return record
+
+
+def identify_dvs(release, *, check):
+    """Only read a boot digest on the enrolled DVS when no SSH path exists."""
+    need(type(check) is bool and re.fullmatch('[a-f0-9]{64}',release),'manifest')
+    code=('import hashlib,json,base64;'
+          'b=open("/proc/sys/kernel/random/boot_id","rb").read().strip();'
+          'd=json.dumps({"boot":hashlib.sha256(b).hexdigest()}).encode();'
+          'print("DVS_DATA",base64.b64encode(d).decode())')
+    commands=['test "$(id -u)" = 0 && test "$(cat /proc/1/comm)" = systemd && '
+              f'test "$(uname -r)" = {REL} && '
+              'test "$(cat /sys/class/udc/13600000.dwc3/state)" = configured && '
+              'test "$(cat /sys/fs/ext4/mmcblk0p24/errors_count)" = 0 && '
+              'test "$(cat /sys/block/mmcblk0boot1/force_ro)" = 1 && '
+              'test "$(sha256sum /opt/e850-dvs/manifest.json|cut -c1-64)" = '+release,
+              '/usr/bin/python3 -IB -c '+shlex.quote(code),':']
+    token=secrets.token_hex(8)
+    marks=[f'DVS_STEP_{token}_{i}' for i in range(3)]
+    lines=[f" {c}; printf '\\n%s %s\\n' {m} \"$?\"" for c,m in zip(commands,marks)]
+    need(all(len(x)<960 and '\n' not in x and '\r' not in x for x in lines),'identity length')
+    subprocess.run(['/bin/bash','-n'],input=('\n'.join(lines)+'\n').encode(),timeout=4,check=True)
+    row=_exchange('dvs-link-id',check,code.encode(),ps_transport(15),lines,marks,15,True)
+    if not check:
+        need(set(row)=={'boot'} and re.fullmatch('[a-f0-9]{64}',row['boot']),'identity reply')
+        return row['boot']
+
+
+def _exchange(label,check,body,ps,lines,marks,timeout,j1_only):
     argv = ["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand",
             base64.b64encode(ps.encode("utf-16-le")).decode("ascii")]
     need(len(subprocess.list2cmdline(argv)) < 27000, "PowerShell length")
@@ -148,10 +180,11 @@ def console(payload, boot, label, *, check, timeout=20, j1_only=False):
     with (out.parent / "board.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if j1_only:
-            # Only an attended application update. No power or boot commands.
+            # Attended application work and read-only diagnosis only.
             devices=subprocess.check_output(['usbipd.exe','list'],timeout=12).split(b'Persisted:')[0]
             ids=re.findall(rb'(?mi)^\s*\d+-[\d.]+\s+([0-9a-f]{4}:[0-9a-f]{4})\s+',devices.lower())
-            need(label in ('dvs-digit-ready','dvs-digit-install','dvs-digit-status') and
+            need(label in ('dvs-digit-ready','dvs-digit-install','dvs-digit-status',
+                           'dvs-link-id','dvs-link-status') and
                  ids.count(b'1d6b:0104')==1 and b'0403:6001' not in ids and
                  not Path('/dev/ttyUSB0').exists(),'J1-only update')
         else:
@@ -174,5 +207,4 @@ def console(payload, boot, label, *, check, timeout=20, j1_only=False):
     print("RECEIPT", result.returncode, sha(result.stdout), sha(result.stderr))
     record = parse(result, len(lines))
     save(out, "result.json", (json.dumps(record, indent=2, sort_keys=True) + "\n").encode())
-    need(record["boot"] == boot, "boot changed")
     return record

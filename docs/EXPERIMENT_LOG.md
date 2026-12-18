@@ -2120,3 +2120,64 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-digit-status-3hjtg4vs/stdout` | `a1bddc79b04ed28b76aebe57fa682e20e65b7e86af35a3bf67b6071a35a13e90` |
 | `evidence-private/dvs-digit-status-3hjtg4vs/target.py` | `38c5415e2e448d0ef6bffdd28d6fb861582ae84aec4024ccc5c652e3b4cf223b` |
 | `evidence-private/dvs-digit-status-3hjtg4vs/transport.ps1` | `f7327eb5a370ab9c302ad8fb246bab3f42eededf8016767b2baa3c188e15e4c4` |
+
+## 2026-12-18 14:19~14:28 KST · 온도 대응판 대기 복구와 새 기동의 무선 접속 지연
+
+- c531bc8에서 이전 실패를 보존했다. 8,388,608워드 재생 1.058초, 큐 최대 1, CPU·Mali 6회 일치, 대기 최고 51°C, 별도 정지 검사 45°C와 CRC 0을 확인했다. 아이콘은 14:20:47까지 STOPPED 78을 반환했다. 실물 발열 정지와 재개는 이때 시험하지 않았다.
+- PC 연결 기록에서 14:21:54에 이전 뷰어가 끊겼다. 14:23 아이콘 조회는 뷰어 부재로 보드에 접속하기 전 중단했다. 사용자 기동과 LED 보고 뒤 SSH 진단에서 8초 시간 초과였다. PC의 자동 연결기와 VPN이 실행 중이고 상대 표시가 온라인이었으나 마지막 통신 시각은 14:20:25, 등록한 한 대의 VPN 응답도 없었다. 종료나 부팅 실패로 단정하지 않았다. J1 추가 후 소스·명령 길이·전송기 생성 검사를 통과했다. 부팅 지문 전용 첫 요청은 커널과 현재 설치 해시, 저장장치 상태를 검사한다. 후속 읽기는 해당 지문과 보호 상태를 다시 검사한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/acm.py` | `58c352773cb95acb7ae03be438e11523d5e8bfb9b0bac07aa92414ce8809e3a3` |
+| `tools/rollout.py` | `8c3dd99363d7f022b314ad9d59144c5b3e8012ffa5be88d62a3c59ad9d98b1ea` |
+| `build/digits/dclink78.log` | `14166cb969fce6d2388c4a0023fb84695b6a75daadcc15d98fce9d3e83c7bbce` |
+| `evidence-private/run-digit-cool-ij1408bf/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-cool-ij1408bf/identity.out` | `eeb6494f168a95639ebb0573964b95b3a4d439805a07dbb4a3a670c7bd0bb207` |
+| `evidence-private/run-digit-cool-ij1408bf/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-cool-ij1408bf/outcome.json` | `b7e783902ac479da85b4823b52c268545ff091a3a5821aceba45411a1ad6475c` |
+| `evidence-private/run-digit-cool-ij1408bf/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
+| `evidence-private/run-digit-cool-ij1408bf/send.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-cool-ij1408bf/send.out` | `726fac9a8772f4f8c5be5f080843ad53e1d0fc8ca0a6cde5102f368bd21a56f8` |
+| `evidence-private/run-digit-cool-ij1408bf/send.py` | `9128a995952f3d77d3499bdd10c476d6a678be0514f39a966151bf16a735295b` |
+| `evidence-private/run-digit-cool-ij1408bf/success.json` | `cf4a2fb8b452826110122fcc55a8394c14e03a02abbdfbd07e5b8f745385643a` |
+| `evidence-private/dvs-digit-install-hi3d37sx/request.json` | `45b13bc36c746861190bbdb7d5a536eb6e1d573dc495fba48ad47a8845317215` |
+| `evidence-private/dvs-digit-install-hi3d37sx/result.json` | `c96ad53c7e8536fce1e171b8404ba75c45ea30d6cd709bc0ef5e45dc7f9f775d` |
+| `evidence-private/dvs-digit-install-hi3d37sx/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-install-hi3d37sx/start-ns` | `ae638b5fe50dec3635f04b1fcb90ccd089b438ce8a17e938683d3fa255b634bf` |
+| `evidence-private/dvs-digit-install-hi3d37sx/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-install-hi3d37sx/stdout` | `00430ff0b8f661709ae1d209951e0e18a53467e441caf76c37d9382716859b0f` |
+| `evidence-private/dvs-digit-install-hi3d37sx/target.py` | `28a88aa1a1417a1046b53c6771f9afdb86ae6cb8ca8037c5726213aa6d246744` |
+| `evidence-private/dvs-digit-install-hi3d37sx/transport.ps1` | `9e110627186aa09509fea1a7d466fe23ab1fd3766aaa42a4f106bca28f280f5f` |
+| `evidence-private/run-icon-status-dnj2zw5j/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-status-dnj2zw5j/control.out` | `d3a30ea90decdf6992afe6004b26812e6963e5661518a9cd0d1148a99ae6ec4b` |
+| `evidence-private/run-icon-status-dnj2zw5j/control.py` | `e6d4e21db0e01bde12b58717d7a06f67ad2f6eff478a1b0001bb0c0ac91b87bc` |
+| `evidence-private/run-icon-status-dnj2zw5j/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-status-dnj2zw5j/identity.out` | `33d86c2b622256a5d064e90b36c2296d8a0ce7437e9ba3922897a890357689cf` |
+| `evidence-private/run-icon-status-dnj2zw5j/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-status-dnj2zw5j/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
+| `evidence-private/run-icon-status-dnj2zw5j/success.json` | `49ec1826f12ff1e79356c77491889c7de3789e0e8e5e6ddef951427d8f29cc83` |
+| `evidence-private/run-view-stopped-k0mj885b/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-k0mj885b/identity.out` | `58c229fb5e4e7fa064b68916d0eee6b73e63fe6237bf1846615a8bcbea83312a` |
+| `evidence-private/run-view-stopped-k0mj885b/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-stopped-k0mj885b/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
+| `evidence-private/run-view-stopped-k0mj885b/success.json` | `f74c122a7ceb2d126c7d702b9c282b9604ff9bd178ef830aeb9caa6aee2b7cc0` |
+| `evidence-private/run-view-stopped-k0mj885b/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-k0mj885b/view.out` | `213a2773d4b4b0a40d7199ad3b34a519890339f569a52e563a669efe126e33ca` |
+| `evidence-private/run-view-stopped-k0mj885b/view.py` | `f717faf6b64227603fc759025c67423c3343a85a14443b04b0d733dde1027d57` |
+| `evidence-private/run-icon-status-aamxejdi/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-status-aamxejdi/control.out` | `d3a30ea90decdf6992afe6004b26812e6963e5661518a9cd0d1148a99ae6ec4b` |
+| `evidence-private/run-icon-status-aamxejdi/control.py` | `e6d4e21db0e01bde12b58717d7a06f67ad2f6eff478a1b0001bb0c0ac91b87bc` |
+| `evidence-private/run-icon-status-aamxejdi/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-status-aamxejdi/identity.out` | `bd78471e7902f61130d51b1b2868b8379daae98b32956cb247d13ac17ea2aa79` |
+| `evidence-private/run-icon-status-aamxejdi/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-status-aamxejdi/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
+| `evidence-private/run-icon-status-aamxejdi/success.json` | `b6943602587cb09806d71713e99f95ccf3d610dcda6d6af5fd6819a5ad40510f` |
+| `evidence-private/run-icon-status-oxm_0_ev/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
+| `evidence-private/run-diagnose-bf9v7wqb/identity.err` | `44883fa47da4ab3d887ff33a1e4d8f4c3233544b6814f2f53d4c77f7a5e977d6` |
+| `evidence-private/run-diagnose-bf9v7wqb/identity.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-diagnose-bf9v7wqb/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-diagnose-bf9v7wqb/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
+| `evidence-private/run-diagnose-j28w0o7d/identity.err` | `44883fa47da4ab3d887ff33a1e4d8f4c3233544b6814f2f53d4c77f7a5e977d6` |
+| `evidence-private/run-diagnose-j28w0o7d/identity.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-diagnose-j28w0o7d/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-diagnose-j28w0o7d/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
