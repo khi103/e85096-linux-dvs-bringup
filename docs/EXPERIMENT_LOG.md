@@ -2540,3 +2540,53 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-view-stopped-94ib9m_b/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-view-stopped-94ib9m_b/view.out` | `2042c58a92b86bc8105c1a9ddaee6be5b4ad2adf5d5c8a0f201e2888cd8184df` |
 | `evidence-private/run-view-stopped-94ib9m_b/view.py` | `1e9d3fcd1f61855a858a5350f393da64af0493d025d95fb6e53c52b992d0cab4` |
+
+## 2026-12-18 14:54~15:00 KST · J5 수신과 새 부팅 HOLD 108
+
+- b445ed9에서 J5 FTDI 0403:6001 수신 전용으로 사용자 전원 기동을 관찰했다. 203,376바이트, U-Boot 한 번, 저장된 커널 인수 일치, TMU LITTLE0 45°C·LITTLE1 44°C·G3D 40°C, 초기화 완료를 확인했다. PC 뷰어는 0에서 1로 바뀌었다. 당시 J1은 미연결이었다. 원본은 비공개다.
+- `--icon-sample`은 가동 62초에 서비스 비활성과 카메라 모듈 부재로 중단했다. `--diagnose`는 종료 코드 0, 서비스 재시작 0회, 레일 disabled/0을 확인했다. 이후 사용자 J1 연결, `--status`에서 HOLD 108과 `E850_DVS_HOLD no start permit`을 확인했다. `--history`의 DSS 2MiB는 모두 0이었다. 세대 차이로 이전 오류의 종류를 단정하지 않는다.
+- `--hold-review`는 이 부팅의 직전 저널 가용성, 설치본, 원래 부팅과 보호, 빈 서비스 디렉터리를 읽는다. `--check`의 전송 문자열 대조와 이전 수신증 입력, 다른 부팅·모듈·서비스 상태 거부 3건을 호스트에서 확인했다. 실기 검사는 다음 단계다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `d37c2671cb2aaa27791ef7677a37de87f1fc41c103382b4cc71d63647b0172ad` |
+| `tools/hold_review.py` | `385b4f01a00cb13e89a365280b1388f998a8943e7e7e67d490a0eebd82753b9e` |
+| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
+| `tools/hardware_trial.py` | `5ad35a7d350c14e02ba74db281c43d059fe8d609c7d7b7fc5bf71550d036704b` |
+| `build/hold/precheck.log` | `055fc85be20735bf00a344cfd12e03c8507ae6a5b9330f62951c467e27a39b60` |
+| `evidence-private/run-listen-boot-i65qxp2e/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-listen-boot-i65qxp2e/revision` | `d5ff0e6ef63c62727c117e0582ed615a016cdb90bc5125f47540da51e4f2f105` |
+| `evidence-private/run-listen-boot-i65qxp2e/serial.uart` | `3ec72477615043949c8b5ce7f3c31c9ac7841170da73f16ff5559d9a14673ca5` |
+| `evidence-private/run-icon-sample-78x50b8d/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-78x50b8d/identity.out` | `6d4ca1297eda358af7cd8aba4c7e7960a0e74d8c83bbed0b8542fb8e5831707e` |
+| `evidence-private/run-icon-sample-78x50b8d/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-sample-78x50b8d/revision` | `d5ff0e6ef63c62727c117e0582ed615a016cdb90bc5125f47540da51e4f2f105` |
+| `evidence-private/run-diagnose-27hnkayl/diagnostic.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-diagnose-27hnkayl/diagnostic.out` | `f42da04e9a1a7c5c51880b691c06b013366db4224e7c27ce9e97d31230a1c13c` |
+| `evidence-private/run-diagnose-27hnkayl/diagnostic.py` | `72e0c68b80083f5d02acbb589de7905fce2ff5c7e12af94508659d40a827bcdd` |
+| `evidence-private/run-diagnose-27hnkayl/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-diagnose-27hnkayl/identity.out` | `9df3500f8e9e50d18e83fb663e0795de50a27b863f09f7292166c5772395479d` |
+| `evidence-private/run-diagnose-27hnkayl/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-diagnose-27hnkayl/revision` | `d5ff0e6ef63c62727c117e0582ed615a016cdb90bc5125f47540da51e4f2f105` |
+| `evidence-private/run-status-mbcmht5u/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-status-mbcmht5u/identity.out` | `44d3f0630288a98d37b934b27bcf6dd1fb6cd41412a2cba2d24f7e9835068b03` |
+| `evidence-private/run-status-mbcmht5u/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-status-mbcmht5u/outcome.json` | `a9dbaf4211a8808d7eaa3643610014d3b15eb69fb255e033b2630c34fe5110ff` |
+| `evidence-private/run-status-mbcmht5u/revision` | `d5ff0e6ef63c62727c117e0582ed615a016cdb90bc5125f47540da51e4f2f105` |
+| `evidence-private/run-status-mbcmht5u/success.json` | `a77baaa9c8a1c3f9e278143d21527e97c2521cf13681a5d66e3ecfbbc22dd745` |
+| `evidence-private/dvs-status-9is10kl6/request.json` | `118e1388bd2d00b8f6df3db308c0088de13878e7c5a58c99e6144e33012cb0d7` |
+| `evidence-private/dvs-status-9is10kl6/result.json` | `57ee1c34cebc592c6e1a6a82dd90f6cb42808c7de93d361a1b5c3c1c4dabcbad` |
+| `evidence-private/dvs-status-9is10kl6/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-status-9is10kl6/start-ns` | `04a9599570238cbccc5bbe34971eb15f42dea9c1b4159a32f79798eae9736917` |
+| `evidence-private/dvs-status-9is10kl6/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-status-9is10kl6/stdout` | `262ba73b8a68c3ee3b89ddd8f461db5c877cc114bd7b6c72012f1fcaa4b51a28` |
+| `evidence-private/dvs-status-9is10kl6/target.py` | `19bbaf30a096bc3c238d45e63126d91ad29fdb73096094f820d1c8bf0181a2f0` |
+| `evidence-private/dvs-status-9is10kl6/transport.ps1` | `d6f045a8646d4d7633e90afe3319acd481531099fdea7e4229c918bbd84f87db` |
+| `evidence-private/run-history-qi55xys2/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-history-qi55xys2/identity.out` | `f432cb8d4b01cb76e494026ba91a8bccb958cd6f66ac8e6a642e353a01f59eff` |
+| `evidence-private/run-history-qi55xys2/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-history-qi55xys2/last.kmsg` | `5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee` |
+| `evidence-private/run-history-qi55xys2/previous.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-history-qi55xys2/previous.out` | `2abe67f804fabad855adeac30fed1d8c0d91177c06b88f330efc3220dd98acf0` |
+| `evidence-private/run-history-qi55xys2/previous.py` | `f6bd0820e86b0b941ec4cccf3e0a86feb70a5bf0e3364108834196ad5551dcb3` |
+| `evidence-private/run-history-qi55xys2/revision` | `d5ff0e6ef63c62727c117e0582ed615a016cdb90bc5125f47540da51e4f2f105` |

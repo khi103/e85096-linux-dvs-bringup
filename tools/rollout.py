@@ -29,6 +29,7 @@ import digit_update
 import field_check as field
 import field_repair as repair
 import hardware_trial as trial
+import hold_review
 import irq_review
 import gpu_recovery as grepair
 import observe_ov
@@ -50,7 +51,7 @@ LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26b
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
-ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
+ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct','hold-review',
          'repair-stream','dc-preflight','dc-live','dc-session','wifi-reference','dc-power','digit-ready','digit-install','digit-status','digit-panel',
          'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review','irq-restore',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
@@ -797,6 +798,7 @@ def checkall():
     release=PINS['install'][1]
     j1_link(release,True)
     j1_vpn(release,True)
+    hold_review.inspect(None,receipt,True)
     irq_review.inspect(True)
     irq_review.deploy(None,package,receipt,True,user_code,ssh,remote)
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
@@ -1043,7 +1045,12 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)
         need(result['ok'],'review diagnostic')
         return
-    if action=='irq-restore':
+    if action=='hold-review':
+        result=hold_review.inspect(board,receipt,False)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('HOLD_REVIEW',{k:v for k,v in result.items() if k not in ('boot','journal')},flush=True)
+        need(result['ok'],'inspect power hold evidence')
+    elif action=='irq-restore':
         result=irq_review.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print('CSIS_STANDBY',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)
