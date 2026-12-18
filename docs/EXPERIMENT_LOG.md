@@ -1334,3 +1334,30 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/exercises/host.so` | `e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1` |
 | `build/r52c-packet-directions.log` | `c816926b0deb01ebfe514c26f191cb36fd74856c2a81300fc57b5d17d9f1fc85` |
 | `docs/ANALYSIS_KO.md` | `778ead28731bdd483c67722f59b9c2f9d8bf55b70fecaf2d8ff2c4b43afc72cb` |
+
+## 2026-12-18 12:30~12:34 KST · 사용자 종료 신호 수신 종료와 현재 상태
+
+- 종료 신호를 받기 위해 기존 USB·UART와 PC 자동 연결기를 유지했다. 수신 전용 210초 한도에서 UART 2,095바이트가 남았다. 무선망 진행 메시지만 있었고 종료 순서와 오류 표식은 없었다. 종료 명령을 보내거나 케이블을 바꾸지 않았다. 종료 수신증도 발행하지 않았다.
+- 수신기 종료 뒤 기존 Wi-Fi 세션으로 동일 부팅, 가동 6,980초, DVS 서비스 active와 STOPPED 55를 확인했다. 다음 전환은 사용자 조작과 정상 종료 기록이 필요하다. 모의 기동이나 사전 검사를 DC 단독 기동 성공으로 기록하지 않는다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-observe-off-u9vgfr5v/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-u9vgfr5v/control.out` | `a4642dbc129ab0c6fb55ad54245c2ce12562dca33edc4bdc3710545a59877949` |
+| `evidence-private/run-observe-off-u9vgfr5v/control.py` | `d5e9c4da734b641b9402c25b8b651f0021f0206d277182cd5b69dc63b95c403a` |
+| `evidence-private/run-observe-off-u9vgfr5v/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-u9vgfr5v/identity.out` | `9375269a0afff1f761969c5337570b84202eb2e4275a3d52a57871076be911f0` |
+| `evidence-private/run-observe-off-u9vgfr5v/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-observe-off-u9vgfr5v/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-u9vgfr5v/revision` | `9204d70162278e510517a6692c9ded7bc640841e172e3eb99e3c9435edbfe190` |
+| `evidence-private/run-observe-off-u9vgfr5v/serial.uart` | `3e67573a3d101ace6cdf1d4279920976bcb140453f648ff85cbb4814b6744b60` |
+| `evidence-private/run-icon-status-abzl0lif/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-status-abzl0lif/control.out` | `a4642dbc129ab0c6fb55ad54245c2ce12562dca33edc4bdc3710545a59877949` |
+| `evidence-private/run-icon-status-abzl0lif/control.py` | `d5e9c4da734b641b9402c25b8b651f0021f0206d277182cd5b69dc63b95c403a` |
+| `evidence-private/run-icon-status-abzl0lif/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-status-abzl0lif/identity.out` | `98d1a21f108617e0caeface5af81901dc987f61866ea037c97d33c31420fd630` |
+| `evidence-private/run-icon-status-abzl0lif/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-status-abzl0lif/revision` | `19a2d00b420c8434ab9c87fef43cd9095e216ae4ba0974a26a07a679556d8829` |
+| `evidence-private/run-icon-status-abzl0lif/success.json` | `1b2d3a714ab2be06779b5b2aa9ee727a28937ae5f8e218f91ed4c19612f51ecd` |
+| `tools/shutdown_observer.py` | `4fd2e50c6f7f2e13374aa5305eaa9d052cd87ba7ecc86f84a15b78a82cd43e49` |
+| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
