@@ -1525,3 +1525,37 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-observe-off-1e92p0ue/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-observe-off-1e92p0ue/wifi.out` | `a3d005e6158b0a86bef3bbb410ad6ae66f3f948375b7c14ab9b4d915c3a587d5` |
 | `evidence-private/run-observe-off-1e92p0ue/wifi.py` | `95322f7b8aff642036d99231745ef4c2f2b27ce574e7ff954250fa52b5ce74a4` |
+
+## 2026-12-18 13:30~13:32 KST · DVS 실물에서 DC 단독 부팅과 자동 연결 통과
+
+- 종료 후 J1·J5 분리를 관찰했다. 사용자가 DC 기동과 LED 점등을 알렸다. 첫 SSH 조회는 타임아웃으로 상태를 얻지 못했다. Windows의 기존 자동 연결기에서 새 터널과 새 뷰어가 열린 뒤 --dc-live로 확인했다. 실행기 수동 기동 없이 이뤄졌다. 자동 접속 시각과 실제 POWER를 누른 시각의 차이는 측정하지 않았다.
+- 부팅 54초에 접속해 USB 미연결, wlan0, source=power, STARTING 66 → LIVE 67을 확인했다. 두 집계에서 수신 151→281쌍, 표시 92→176회, Mali 대조 12→17회, ON 46,457,786·OFF 46,026,326건까지 증가했다. DVS 화면 시계 3개와 계수 표시 5개가 2.43초간 관측됐고 최고 52°C, CRC 0, 대기 최대 3개, 감시 최대 간격 138.19ms였다.
+- 바탕화면 파일의 Exec와 일치하는 --toggle을 정지·재개 전 상태를 확인한 뒤 1회만 실행하는 담당자 검사와 집계 읽기를 추가했다. 모의 DC 세대·종료 순서·아이콘 호출과 제어기 구문을 검사했다. 보드에 설치된 프로그램 변경은 없다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-diagnose-p7x0t5v5/identity.err` | `44883fa47da4ab3d887ff33a1e4d8f4c3233544b6814f2f53d4c77f7a5e977d6` |
+| `evidence-private/run-diagnose-p7x0t5v5/identity.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-diagnose-p7x0t5v5/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-diagnose-p7x0t5v5/revision` | `a06f4da9e75af313f76a32f60a506e44e1a99d9f93883785b7eab407217b491d` |
+| `evidence-private/run-dc-live-wmbeasqk/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-wmbeasqk/identity.out` | `c7d0c793624da74a3cd06f33a2caf1e30a80513e4d4d53b2ad721bca31498ef1` |
+| `evidence-private/run-dc-live-wmbeasqk/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-dc-live-wmbeasqk/revision` | `a06f4da9e75af313f76a32f60a506e44e1a99d9f93883785b7eab407217b491d` |
+| `evidence-private/run-dc-live-wmbeasqk/success.json` | `2a78d312a70fae9590debbfa1366a79b632e6dc7f36ce8b28761c9d964d3f1f1` |
+| `evidence-private/run-dc-live-wmbeasqk/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-wmbeasqk/view.out` | `9cec0f2fe4b8c71c0dd098921fbfb62991e457855f41c0dce928c4cb1f245744` |
+| `evidence-private/run-dc-live-wmbeasqk/view.py` | `3584deb1ca66a708130f1b1379ccb8c2f20b2406a66490bbe8f43b7021f18525` |
+| `evidence-private/run-dc-live-wmbeasqk/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-wmbeasqk/viewer.out` | `cfd13a7cc2c5ef6a45ce9e39609dc21924812e18a305d4683a0e62a6cd91d409` |
+| `evidence-private/run-dc-live-wmbeasqk/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-dc-live-wmbeasqk/wifi-end.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-wmbeasqk/wifi-end.out` | `47c55f6e2a830da2942253afa7d7417a7c11abd3b27bf5ed561fe1ef65aa6039` |
+| `evidence-private/run-dc-live-wmbeasqk/wifi-end.py` | `104f240ed363422bcf6d58d59891a0b87573951726d28d85fbb1b600df9c38e8` |
+| `evidence-private/run-dc-live-wmbeasqk/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-wmbeasqk/wifi.out` | `4ba9ae6aff135b44705dc97831244f3da70ad10164e28e19d1dab394434dcf4c` |
+| `evidence-private/run-dc-live-wmbeasqk/wifi.py` | `104f240ed363422bcf6d58d59891a0b87573951726d28d85fbb1b600df9c38e8` |
+| `tools/rollout.py` | `f622b82d9b6f4bad416d22167ce37cfe533108eb5d3983bef8395c5b5df8a945` |
+| `tests/test_dc.py` | `3cc4999e2754e22dd1b04af3bf4b650a214ac63474cd8967ef5ce7c4b2370638` |
+| `build/dc67-guard.log` | `9b61fb105bbddc9dc9a89cd4955bf711983a40500bcf787d1502e64f99eb154a` |
+| `build/dc67-icons.log` | `68e83e20a6fd8738fabc068b9421a59bc106e470896593f522102e1790c59bea` |

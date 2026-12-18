@@ -47,7 +47,7 @@ PINS={
 LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
-ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
+ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
@@ -290,13 +290,18 @@ if ACTION=='preview':
         proof=dict(synthetic=True,zoom_pixels=12,choices=3)
     finally:
         window.destroy()
-if ACTION in ('on','off'):
-    start=ACTION=='on'
+if ACTION in ('on','off','click-on','click-off'):
+    start=ACTION in ('on','click-on')
     need(phase==('STOPPED' if start else 'LIVE') and generation>=52,'wrong start state')
     expected=('LIVE',generation+2) if start else ('STOPPED',generation+1)
-    response=subprocess.check_output(['/usr/bin/python3','-IB',str(path),'--'+ACTION],
-                                      timeout=6,text=True).strip()
-    need(response==('STARTING' if start else 'STOPPING'),'desktop action rejected')
+    click=ACTION.startswith('click-')
+    command=['/usr/bin/python3','-IB',str(path),'--toggle' if click else '--'+ACTION]
+    if click:
+        panel.launcher()
+        need([l[5:] for l in panel.ICON.decode().splitlines() if l.startswith('Exec=')]==
+             [' '.join(command)],'desktop command')
+    response=subprocess.check_output(command,timeout=6,text=True).strip()
+    need(response==('' if click else 'STARTING' if start else 'STOPPING'),'desktop action rejected')
     deadline=time.monotonic()+24
     while True:
         time.sleep(.25)
@@ -306,6 +311,11 @@ if ACTION in ('on','off'):
             break
         need(next_state in ((phase,generation),('STARTING',generation+1)) and
              time.monotonic()<deadline and identity()==BOOT,'desktop action incomplete')
+if ACTION in ('click-off','sample'):
+    row=json.loads(panel.control('counters'))
+    need(row['boot']==BOOT and (row['phase'],row['generation'])==(phase,generation) and
+         (phase,generation)==read_state(),'wrong counter session')
+    proof['counters']=row
 need(identity()==BOOT,'desktop changed')
 print(json.dumps(dict(phase=phase,generation=generation,icon=digest(panel.ICON),**proof)))
 '''
@@ -314,7 +324,7 @@ print(json.dumps(dict(phase=phase,generation=generation,icon=digest(panel.ICON),
 def icon_code(boot,action):
     need(action in ICON_ACTIONS,'icon action')
     return user_code(desktop.DISPLAY.split("x=C.CDLL(")[0]+ICON_CHECK,boot,CODES=viewer_files(),
-                     ICON=desktop.ICON,ACTION=action.split('-')[1])
+                     ICON=desktop.ICON,ACTION=action.split('-',1)[1])
 
 
 def desktop_origin(boot,release):
