@@ -1559,3 +1559,58 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tests/test_dc.py` | `3cc4999e2754e22dd1b04af3bf4b650a214ac63474cd8967ef5ce7c4b2370638` |
 | `build/dc67-guard.log` | `9b61fb105bbddc9dc9a89cd4955bf711983a40500bcf787d1502e64f99eb154a` |
 | `build/dc67-icons.log` | `68e83e20a6fd8738fabc068b9421a59bc106e470896593f522102e1790c59bea` |
+
+## 2026-12-18 13:33~13:36 KST · DC 단독 DVS 아이콘 정지·재개 실측 통과
+
+- 같은 부팅에서 Xfce 계정으로 DVS.desktop의 Exec와 같은 명령을 실행했다. 67→68 정지에서 전원 세션 79.151363초, 1,920쌍과 245,760행, 밝아짐 331,581,398건과 어두워짐 327,681,623건, 화면 1,304회, GPU 대조 88회 일치였다. 최고 59°C, 대기 최대 8개, 보호 간격 최대 156.34ms다. 정지 후 센서 단계 5, 레일 꺼짐과 사용자 0, 두 장치 절전, CRC 0을 확인했다.
+- 1,319구간 중 위치 359회, 방향 판정 24회로 왼쪽 8, 오른쪽 5, 위 4, 아래 7회였다. ON 우세 26, OFF 우세 30, 혼합 1,263회다. 정답 자료가 없으므로 정확도나 실제 동작 횟수로 보지 않는다.
+- 같은 명령으로 69→70 재개했다. 화면 2.428초 관측에서 시계 4개, 수신 표시 5개, 활성 비율 최고 11%, 377MHz, CRC 0이다. 아이콘 세션 10.844379초 시점에 231쌍, 29,568행, ON 38,187,121건·OFF 37,156,662건, 화면 179회, GPU 대조 18회다. 실제 마우스 입력이나 개인 장면을 수집하지 않았다. 같은 부팅에서 서비스 PID와 시작 시각이 유지됐다.
+- 담당자용 집계 검사를 시작 원인과 상태별로 분리했다. PC 모의 실패 검사 26건과 별도로 --private에서 기존 정상 종료 원문, 무선 전원 기동과 아이콘 정지·재개 자료를 대조했다. 제어기 구문 검사도 통과했다. 운용 서비스나 보드 파일은 변경하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-icon-click-off-ktbb3ijm/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-click-off-ktbb3ijm/control.out` | `782e3f26f8fff3ad712aa1da9d195f93dd826c408a65e165c524c47d3e1ce878` |
+| `evidence-private/run-icon-click-off-ktbb3ijm/control.py` | `f117a73583eeb3ec0b785cbb8387084edf5c0596906b6241cc432a42636ff4dd` |
+| `evidence-private/run-icon-click-off-ktbb3ijm/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-click-off-ktbb3ijm/identity.out` | `34b59209e1e894927afb4826f6e4f6d11e1345835a137ad5e105608c978b508a` |
+| `evidence-private/run-icon-click-off-ktbb3ijm/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-click-off-ktbb3ijm/revision` | `089eab89cb99b54fc02113e08fddf6c9d5e4ccda8cc30ab710b20ceb45f08cb9` |
+| `evidence-private/run-icon-click-off-ktbb3ijm/success.json` | `a73a177406013eb5fbc8c2aac6ddfadaddd05432e790ead1923907ce54b6a223` |
+| `evidence-private/run-view-stopped-v6u0sqdn/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-v6u0sqdn/identity.out` | `204809e3f56b8867d27cb56f061f21bb12c28f4b38a031d9729057c7e582eec8` |
+| `evidence-private/run-view-stopped-v6u0sqdn/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-stopped-v6u0sqdn/revision` | `089eab89cb99b54fc02113e08fddf6c9d5e4ccda8cc30ab710b20ceb45f08cb9` |
+| `evidence-private/run-view-stopped-v6u0sqdn/success.json` | `d52ed7a24e780c0b1a127687ec67a2998a6cb8a3c186eaf046eb861d7aa5f651` |
+| `evidence-private/run-view-stopped-v6u0sqdn/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-v6u0sqdn/view.out` | `83282ca76edff3b13b9ae21ba2de0595e17e934d89ea90cc308304284d9cdbbe` |
+| `evidence-private/run-view-stopped-v6u0sqdn/view.py` | `e38278e05658afb3a5dfb5c5b0329c7072a654cd96cb2d7d0b22973596599e33` |
+| `evidence-private/run-icon-click-on-pdvptflq/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-click-on-pdvptflq/control.out` | `579f7ba7e4c60cb33f29fbf1bb72b5fb93ab3f4ea1bc17c21a18ce465155ec61` |
+| `evidence-private/run-icon-click-on-pdvptflq/control.py` | `ca28a23bc0a4376d994cf4ab490b5b5a3587248d888a18d7fd49a58de43a09e9` |
+| `evidence-private/run-icon-click-on-pdvptflq/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-click-on-pdvptflq/identity.out` | `8cb92dc4f7fe15f4698a657dc6d137726ac416e86dd92be91f4cf8a09568e9bc` |
+| `evidence-private/run-icon-click-on-pdvptflq/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-click-on-pdvptflq/revision` | `089eab89cb99b54fc02113e08fddf6c9d5e4ccda8cc30ab710b20ceb45f08cb9` |
+| `evidence-private/run-icon-click-on-pdvptflq/success.json` | `82628ec4c34b6f190746d850191a7d31f9131e41a8a52426a207e4d4b26f2d13` |
+| `evidence-private/run-view-live-qhcnvp3f/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-live-qhcnvp3f/identity.out` | `cbd3bcd5d2d52d089303ee3fcfa8e8a4a269baa32203776fefda150c94f8c5fc` |
+| `evidence-private/run-view-live-qhcnvp3f/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-live-qhcnvp3f/revision` | `089eab89cb99b54fc02113e08fddf6c9d5e4ccda8cc30ab710b20ceb45f08cb9` |
+| `evidence-private/run-view-live-qhcnvp3f/success.json` | `957f3342073b3d3496c80b7565f50bb02833852b0f37e6ae5b8c2ac41de954c4` |
+| `evidence-private/run-view-live-qhcnvp3f/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-live-qhcnvp3f/view.out` | `5f42ce503427388f7639ab58b764f267f37ea7093a1ed7d5b4b7092247607fcf` |
+| `evidence-private/run-view-live-qhcnvp3f/view.py` | `3584deb1ca66a708130f1b1379ccb8c2f20b2406a66490bbe8f43b7021f18525` |
+| `evidence-private/run-icon-sample-unjr72_p/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-unjr72_p/control.out` | `93db01cc197c7bf63554064d3fb2eb06e84301c5528fe2a6015e262fcfe7b4e5` |
+| `evidence-private/run-icon-sample-unjr72_p/control.py` | `3835b097d6848121edab9d3c8aa65051cb04c9f9c0d688ff5db1d8a9964b0e12` |
+| `evidence-private/run-icon-sample-unjr72_p/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-unjr72_p/identity.out` | `952f5120e0e7aa4da7eef11e6a6f9c32d384f5f670a33b8f86961fc1d046abfc` |
+| `evidence-private/run-icon-sample-unjr72_p/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-sample-unjr72_p/revision` | `089eab89cb99b54fc02113e08fddf6c9d5e4ccda8cc30ab710b20ceb45f08cb9` |
+| `evidence-private/run-icon-sample-unjr72_p/success.json` | `7842e7e20cb5061b0fd59336549c06a40202d90afc23127b0cd33c30eda83864` |
+| `tools/dc_check.py` | `fef9c7fafe17e7468de3ad03319b8432b9e0e54cd0efd4eff8d16a17f2f1d63f` |
+| `tools/rollout.py` | `dd11789b996b077d429cea905621d2ff8f5d960a36705833bf38634da741b5f9` |
+| `tests/test_dc.py` | `e6e7b1e301bfb98166fc15bcbfdf87a1e9296c4d83e81ca2ce020471af9df4ef` |
+| `build/dc70-archive.log` | `029bec6206ec95b4fa90d50c0220a08f68daec95ddb7b458f24f3b9bc0f5e629` |
+| `build/dc70-static.log` | `dda83538ac3b5ced494db8fcdd7b1436306a43365b5f563cf0e560b8bf5dcd72` |

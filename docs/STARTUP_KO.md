@@ -53,7 +53,7 @@ U-Boot 기본 환경과 저장 영역, GPT, Image, OV5647 DTB, 초기 RAM 파일
 
 PC는 기존 로그인과 네트워크, [자동 연결 프로그램](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/tools/desktop/Open-E850.ps1#L277-L324)을 유지한다. 프로그램은 종료된 연결의 상태와 새 SSH 연결 가능 여부를 확인하고 뷰어를 연다. 보드의 DVS 창에서 **Close**를 누르는 것과 Windows의 뷰어 자체를 닫는 것은 다르다. 종료 준비 중에는 뷰어를 직접 닫지 않는다.
 
-12월 17일 연습 부팅 때 Windows 연결 기록에서 23:50:23 KST에 기존 세션 종료, 23:51:25에 새 바탕화면 연결, 23:52:26에 안정 상태를 확인했다. 이 부팅에는 J1·J5가 연결돼 있었다. [이전 DC 단독 POWER 실측](https://github.com/khi103/e85096-linux-camera-bringup/blob/74bba0b3289ffc761673adaab732f4a1a10777a5/docs/REPORT_EVIDENCE_KO.md#L32-L35)은 OV5647에서 수행했다. DVS 단독 POWER 실기 결과는 [실물 확인표](FIELD_KO.md)에 따라 따로 기록한다. 새 Windows 로그인, 인증 만료와 통신 장애에서의 자동 복구는 검증 범위에 없다.
+12월 18일 13시대에 실제 단안 DVS에서 J1·J5를 빼고 이 경로를 [실측했다](REPORT_EVIDENCE_KO.md#dc-단독-기동과-아이콘-검사). 다음 기동도 자동으로 시작하려면 촬영 중 **Stop**으로 센서를 정상 정지하고, 창이 닫힌 뒤 Xfce **Power Off**에서 확인한다. 원격 창이 사라졌다는 사실만으로 보드의 종료와 전원 격리를 판단하지 않는다. 장애 후 앱이 저절로 종료된 경우에는 [진단 순서](FIELD_KO.md#화면이-뜨지-않을-때)를 따른다. 새 Windows 로그인, 인증 만료, 장시간 무선 장애에서의 자동 복구는 미검증이다.
 
 ### 처음 DC만 연결해 시험할 때
 

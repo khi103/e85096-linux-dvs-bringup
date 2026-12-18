@@ -788,6 +788,9 @@ def run(action,out):
         need(all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
              set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'service or driver')
         summary=json.loads(ssh(cfg,out,'control',icon_code(boot,action)))
+        if action in ('icon-click-off','icon-sample'):
+            dc_check.session(summary['counters'],boot,release,summary['generation'],
+                             summary['phase'],summary['counters']['source'])
         print('DESKTOP',summary,flush=True)
         result.update(summary)
     elif action in ('bands-test','bands-start'):

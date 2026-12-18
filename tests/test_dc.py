@@ -1,12 +1,15 @@
 """DC-only cold start acceptance fixtures. No USB, network, VNC, or hardware calls."""
+from contextlib import redirect_stdout
+import io
+import json
 from pathlib import Path
 import sys
-import json
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import rollout as r
+import panel
 
 dc=r.dc_check
 s=dict(phase='LIVE',source='power',start=57,generation=58,boot='2'*64,release='3'*64,
@@ -65,7 +68,8 @@ def ready_recovery():
     with patch.object(r,'receipt',receipt),patch.object(r,'ssh',read),\
          patch.object(r,'observe',return_value={'summary':dict(mode='LIVE_VIEW')}),\
          patch.object(dc,'host',return_value=dict(pc,view='4',tunnel='5',usb=0,uart=0)):
-        assert run()['counts']==last
+        with redirect_stdout(io.StringIO()):
+            assert run()['counts']==last
         reject(r.wireless,'dc-live',dict(board,boot=previous),s['release'],None,None)
         for row,key,bad in [(ready,'generation',63),(down,'generation',65),
                             (down['shutdown'],'markers',6),(ready,'at_ns',13),
@@ -74,9 +78,67 @@ def ready_recovery():
             row[key]=bad
             reject(run)
             row[key]=good
+
+
 ready_recovery()
 for mode in r.ICON_ACTIONS:
     code=r.icon_code(s['boot'],mode)
     compile(code,mode,'exec')
     assert ('ACTION='+repr(mode[5:])).encode() in code
 print('DC_FIXTURES_PASS cable=1 cold=1 reconnect=1 passive=1 icon=7 negative=26')
+
+
+def recorded_cycle():
+    """Replay only the December 18 receipts. No fresh hardware actions."""
+    root=ROOT/'evidence-private'
+    steps=(('confirm','6wkols1f'),('observe-off','1e92p0ue'),('dc-live','wmbeasqk'),
+           ('icon-click-off','ktbb3ijm'),('view-stopped','v6u0sqdn'),('icon-click-on','pdvptflq'),
+           ('view-live','qhcnvp3f'),('icon-sample','unjr72_p'))
+    def load(i,name):
+        action,suffix=steps[i]
+        folder=root/('run-'+action+'-'+suffix)
+        return (folder/name).read_bytes()
+    def record(i,name='success.json'):
+        return json.loads(load(i,name))
+    records=[record(i) for i in range(len(steps))]
+    ready,down,live,stop,idle,start,display,again=records
+    prior,boot,release=down['boot'],live['boot'],live['release']
+    assert prior==r.recovery.COLD and boot!=prior and ready['phase']=='READY'
+    assert ready['generation']==down['generation']==64 and live['generation']==67
+    assert ready['protection']['states']==[0] and not ready['protection']['kernel']['power']
+    for i,row in enumerate(records):
+        assert row['action']==steps[i][0] and row['ok'] is True and row['release']==release
+        assert row['boot']==(prior if i<2 else boot)
+        if i:
+            assert row['at_ns']>records[i-1]['at_ns']
+    before=record(1,'wifi.out')
+    assert before['route']==['wlan0'] and before['usb']=='configured'
+    # Confirmation preceded the listener. Its timestamp bounds the capture duration.
+    bound=(down['at_ns']-ready['at_ns'])/1e9
+    assert down['shutdown']==r.shutdown_observer.parse(load(1,'serial.uart'),before['uptime'],bound)
+    for result,count in ((down,1),(live,0)):
+        pc=result['pc']
+        assert pc['acm'] is bool(count) and pc['usb']==pc['uart']==count
+    dc.reconnected(down['pc'],live['pc'])
+    first,last=[dc.validate(record(2,name),boot,release,67,True) for name in ('wifi.out','wifi-end.out')]
+    assert live['counts']==last
+    dc.progress(first,last)
+    active=record(2,'view.out')
+    for i,stage,summary in [(2,4,live['view']),(4,5,idle['summary']),(6,4,display['summary'])]:
+        view=record(i,'view.out')
+        assert r.field.accepted(view,stage,boot,prior)==summary and active['unit']==view['unit']
+    assert stop['icon']==start['icon']==again['icon']==r.sha(panel.ICON)
+    for i in (3,5,7):
+        packet=record(i,'control.out')
+        assert all(records[i][key]==value for key,value in packet.items())
+    assert (stop['phase'],stop['generation'])==('STOPPED',68)
+    assert (start['phase'],start['generation'])==(again['phase'],again['generation'])==('LIVE',70)
+    end=dc.session(stop['counters'],boot,release,68,'STOPPED','power')
+    assert all(end[k]>last[k] for k in ('on','off','buffers','elapsed_us','shown','compared'))
+    new=dc.session(again['counters'],boot,release,70,'LIVE','icon')
+    assert new['start']==end['generation']+1
+    print('DC_ARCHIVE_PASS sessions=2 transition=64:67:68:70 buffers=',end['buffers'],new['buffers'])
+
+
+if sys.argv[1:]==['--private']:
+    recorded_cycle()
