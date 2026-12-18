@@ -88,7 +88,10 @@ def main():
     print('LINK_GATE_MOCK_PASS promotion=16 gap_rejected=1')
     assert panel.png(bytes((7,3,1)),1,1).startswith(b'\x89PNG')
     stop=threading.Event()
-    with pipeline.Latest(SimpleNamespace(show=lambda x:None,link=SimpleNamespace(stopped=False)),stop) as latest:
+    assert [pipeline.display_period(t) for t in (62000,63000,66000,69000)]==[.023,.042,.070,.12]
+    guard=SimpleNamespace(meter=SimpleNamespace(value=dict(temps=dict(G3D=40000,LITTLE0=49000,LITTLE1=50000))))
+    assert pipeline.hottest(guard)==50000
+    with pipeline.Latest(SimpleNamespace(show=lambda x:None,guard=guard,link=SimpleNamespace(stopped=False)),stop) as latest:
         for i in range(9):
             latest.submit((i,))
     assert not stop.is_set()

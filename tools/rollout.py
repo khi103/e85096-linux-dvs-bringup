@@ -40,10 +40,10 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('3abe144541403c51b9072b724b1b817ab1440b1b48fe263eeb700c9695c609f5',
-              'c81a2b1779d9dd272e6e293c36eefdb555cbd24094a0c258934d4ec1e0538093'),
-    'install':('91c21d9606aab97a2370906a9f6c9b3a54e122f619ece774a314f02be54a9979',
-               '35ffdaadcac14c78b65dd57a632af3f7c2bc4b21a9441aecb55d94c236808ac2'),
+    'replay':('f3cd3b95f9c9f5e5c48e1fbe964c494887ac2627595133b79df41f8396e6bdc8',
+              '250419fe3894cabf7f056c422dc8ab1357d9d9ed60f1739884e52613bc75f876'),
+    'install':('e549086d89348b145b49185c6c067793f0a9410243ea753b9548e15843dc3721',
+               'ed7b97c9fcd4591abf34755e75209fdc68403207ccc781518f583a7f4538b733'),
 }
 LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26bf',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
@@ -51,7 +51,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
-         'digit-correct','digit-heat',*ICON_ACTIONS,
+         'digit-correct','digit-heat','digit-cool',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -387,9 +387,9 @@ print(json.dumps(dict(phase='FAILED',generation=73,geometry=rows,panel=HASH)))
 
 def desktop_origin(boot,release):
     if release==PINS['install'][1] and release not in (grepair.PRIOR,digit_update.OLD):
-        origin=receipt('digit-correct',digit_update.BOOT,release)
-        need(origin.get('prior')==digit_update.FIRST and origin['phase']=='STOPPED' and
-             origin['generation']==74,'missing digit update evidence')
+        origin=receipt('digit-cool',digit_update.BOOT,release)
+        need(origin.get('prior')==digit_update.WINDOW and origin['phase']=='STOPPED' and
+             origin['generation']==78,'missing digit update evidence')
         return recovery.COLD if boot==digit_update.BOOT else digit_update.BOOT
     if release!=grepair.PRIOR:
         origin=receipt('gpu-repair',recovery.COLD,release)
@@ -647,6 +647,7 @@ def checkall():
     digit_update.correct(None,package,receipt,True,user_code,ssh,remote)
     digit_update.status(release,True)
     digit_update.audit_heat(True)
+    digit_update.restore(None,package,receipt,True,user_code,ssh,remote)
     compile(isolated_panel(boot),'hidden-panel','exec')
     grepair.deploy(None,package,receipt,True,user_code,ssh,remote)
     compile(user_code(dc_check.READY,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=False),'ready','exec')
@@ -805,7 +806,7 @@ def run(action,out):
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
                 network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live',
-                                   'digit-ready','digit-install','digit-status','digit-panel','digit-correct','digit-heat'))
+                                   'digit-ready','digit-install','digit-status','digit-panel','digit-correct','digit-heat','digit-cool'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -855,7 +856,13 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)
         need(result['ok'],'review diagnostic')
         return
-    if action=='digit-correct':
+    if action=='digit-cool':
+        result=digit_update.restore(board,package,receipt,False,user_code,ssh,remote,cfg,out)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('DIGIT_STANDBY',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)
+        need(result['ok'] and result['phase']=='STOPPED' and result['generation']==78 and
+             result['release']==release and result['prior']==digit_update.WINDOW,'review cooling result')
+    elif action=='digit-correct':
         result=digit_update.correct(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print('DIGIT_DISPLAY',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)

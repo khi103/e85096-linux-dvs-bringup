@@ -224,6 +224,18 @@ def replay(boot,policy,folder,fixture,stop,profile='OV'):
     return result
 
 
+def hottest(guard):
+    temps=guard.meter.value['temps']
+    need(temps.keys()=={'LITTLE0','LITTLE1','G3D'} and
+         all(type(v) is int and 5000<=v<76000 and v!=10000 for v in temps.values()),'TMU sample')
+    return max(temps.values())
+
+
+def display_period(t):
+    # Only the viewer is paced. Keep packet checks, votes and the watchdog independent.
+    return .12 if t>=69000 else .070 if t>=66000 else .042 if t>=63000 else .023
+
+
 class Latest:
     """Discard only obsolete display requests. Decode and classification run on every window."""
     def __init__(self,screen,stop):
@@ -243,7 +255,7 @@ class Latest:
                     return
                 # A single DMA completion may release several slices. Do not
                 # send them back-to-back or let the screen stall the decoder.
-                delay=last+.023-time.monotonic()
+                delay=last+display_period(hottest(self.screen.guard))-time.monotonic()
                 if delay>0 and not self.stop.is_set():
                     self.stop.wait(delay)
                 last=time.monotonic()
@@ -410,13 +422,20 @@ def physical(guard,lib,screen,stop,save):
                 guard.remember('analysis',error,tag=tag,completed=analysis.count,queue=analysis.stats())
                 raise
         with Analysis(checked,stop) as analysis:
+            cooling=False
+            def stopping():
+                nonlocal cooling
+                if hottest(guard)>=72000:
+                    cooling=True
+                    stop.set()
+                return analysis.stopping()
             try:
-                n=capture.run(guard,lib,analysis.submit,analysis.stopping)
+                n=capture.run(guard,lib,analysis.submit,stopping)
             except BaseException as error:
                 guard.remember('stream',error,completed=analysis.count,queue=analysis.stats())
                 raise
         need(not analysis.pressure,'analysis backlog, device queue drained')
     need(n==analysis.count==engine.decoder.metrics()['buffers'] and engine.verified,'physical completion')
-    return dict(state='STOPPED',stats=engine.summary(),screen=screen.summary(),
+    return dict(state='STOPPED',cooling=cooling,stats=engine.summary(),screen=screen.summary(),
                 display_skips=latest.skipped,protection=guard.summary(),queue=analysis.stats(),
                 preview=engine.decoder.mode)

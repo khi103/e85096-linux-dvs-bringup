@@ -49,7 +49,7 @@ class Source(p.Guard):
         self.history=[0,12,600,4]
         self.peak=TEMP.copy()
         self.max_delay=.105
-        self.meter=SimpleNamespace(value={},max_gpu=7,max_clock=377000)
+        self.meter=SimpleNamespace(value=dict(temps=TEMP.copy()),max_gpu=7,max_clock=377000)
         self.stages=[0]
         assert not self.load_order
         return self
@@ -163,7 +163,10 @@ class Stream(Device):
             if self.fault=='first_tag':
                 struct.pack_into('<I',self.maps[meta],4,self.count+2)
             if self.count==176:
-                self.stop.set()
+                if self.fault=='warm':
+                    mon.meter.value['temps']['LITTLE1']=72000
+                else:
+                    self.stop.set()
             if self.count==183:
                 mon.observe('[@][0][CSI1][VC0][F185] DMA off [0/0/0]')
 
@@ -290,7 +293,7 @@ def exercise(folder,package,release,lib,fault,*,startup=None):
     assert len(guard.load_order)==(0 if fault=='no_confirmation' else 3)
     if fault=='no_confirmation':
         assert states==['HOLD'] and not board.calls
-    elif fault:
+    elif fault and fault!='warm':
         expected=['STARTING']+(['LIVE'] if fault in ('crc','last_row') else [])+['FAILED']
         assert states==expected and (sel.RUN/'failure.json').is_file()
         if fault=='signature':
@@ -300,6 +303,7 @@ def exercise(folder,package,release,lib,fault,*,startup=None):
         assert all(not q for q in board.fds.values()) and view.modes[0]=='CHECK' and view.modes[-1]=='LIVE'
         assert board.calls.count(('sensor',1))==board.calls.count(('sensor',0))==1
         assert len(recorded)==2 and sel.load()['generation']==10
+        assert json.loads(recorded[-1][0])['cooling'] is (fault=='warm')
         return recorded,dtb
     return None
 
@@ -450,7 +454,7 @@ def main():
     for name,wanted in rollout.LIBS.items():
         rollout.baseline.check_file(ROOT/'build/digits'/name,wanted)
     lib=decoder.native(ROOT/'build/digits/host.so')
-    for fault in (None,'no_confirmation','signature','crc','last_row','first_tag'):
+    for fault in (None,'warm','no_confirmation','signature','crc','last_row','first_tag'):
         print('SIMULATION_ONLY',fault or 'full_cycle',flush=True)
         with tempfile.TemporaryDirectory(dir=ROOT/'build') as t:
             output=exercise(Path(t),data,release,lib,fault)

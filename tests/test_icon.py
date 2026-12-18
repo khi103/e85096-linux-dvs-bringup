@@ -30,6 +30,7 @@ def exercise(base):
     save=lambda row:sel.atomic(sel.STATE/'selection.json',row)
     pulse=lambda row:sel.atomic(sel.RUN/'heartbeat.json',dict(selection=row,clock=time.monotonic()))
     guard=SimpleNamespace(boot=stopped['boot'],check=lambda:None,checkpoint=lambda:None,
+                          meter=SimpleNamespace(value=dict(temps=dict(G3D=44000,LITTLE0=42000,LITTLE1=62000))),
                           rail='mock',done_stream=True)
     stop,shutdown=threading.Event(),threading.Event()
     switch=boot.Switch(guard,stop,shutdown)
@@ -44,6 +45,8 @@ def exercise(base):
         assert switch.request(b'status')=='STOPPED 36'
         assert switch.request(b'other')=='UNKNOWN'
         assert switch.request(b'off')=='BUSY' and not stop.is_set()
+        assert switch.request(b'toggle')=='COOLING' and not switch.take()
+        guard.meter.value['temps']['LITTLE1']=61000
         reject(lambda:sel.manual_start(stopped,(stopped,0)),'invalid desktop')
         assert switch.request(b'toggle')=='STARTING'
         assert switch.request(b'toggle')=='BUSY'

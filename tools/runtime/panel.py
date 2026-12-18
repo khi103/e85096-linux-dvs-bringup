@@ -109,6 +109,13 @@ def toggle():
         answer=control('toggle')
         if answer in ('STARTING','STOPPING','BUSY'):
             return
+        if answer=='COOLING':
+            from tkinter import Tk,messagebox
+            root=Tk()
+            root.withdraw()
+            messagebox.showinfo('DVS','Cooling down. Wait for the board to cool, then click DVS again.',parent=root)
+            root.destroy()
+            return
     except (OSError,RuntimeError):
         answer='The DVS controller is unavailable.'
         try:

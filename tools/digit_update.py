@@ -468,3 +468,95 @@ def heat_audit(result):
 def audit_heat(check=False):
     code=trial.telemetry()+values(RELEASE=WINDOW)+trial.TRUST+CHECK+HEAT_AUDIT+'\nrun_checked(heat_audit,EXPECTED_BOOT)\n'
     return acm.console(code,BOOT,'dvs-digit-status',check=check,timeout=46,j1_only=True)
+
+COOL=r'''
+def cool(result):
+    os.umask(0o077)
+    app=heat_audit(result)
+    sel=app.selector
+    root,base,run=app.ROOT,app.STATE,app.RUN
+    current=app.installed(RELEASE)
+    need(result['files']==FILES and result['suffix']==SUFFIX and result['tail']==TAIL
+         and result['kernel']['cis']==[[i,i+1] for i in range(5)]
+         and result['kernel']['dma']==[[2,'on']] and result['kernel']['power']==[1]
+         and max(result['end'].values())<60000 and result['history']==[0,2970,255342,4],
+         'unreviewed incident or still hot')
+    k=json.loads((run/'protection.json').read_bytes())['kernel']
+    for n in ('files','card','kernel','tail'):
+        del result[n]
+'''+CORRECT[CORRECT.index('    notes='):CORRECT.index("    sel.trusted(base/'desktop-consumed-72.json')")]+r'''
+    proof=base/'desktop-consumed-74.json'
+    sel.trusted(proof)
+    need(json.loads(proof.read_bytes())==dict(selection=dict(current,phase='STOPPED',generation=74),
+         retained=retained,files=PREVIOUS),'desktop approval')
+    candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
+    prev=base/'failure-77'
+    archived=run.with_name('.e850-dvs-failure-77')
+    approval=base/'desktop-review-78.json'
+    for path in (candidate,prev,archived,approval,base/'desktop-consumed-78.json'):
+        need(not os.path.lexists(path),'prior thermal fix')
+'''+repair.READ+r'''
+    temp=run.parent/('e850-dvs-cooling-'+TOKEN)
+    unpack(data,temp,'install',NEW)
+    need(sel.manifest(temp)==NEW,'cooling release')
+    old=json.loads((root/'manifest.json').read_bytes())['files']
+    new=json.loads((temp/'manifest.json').read_bytes())['files']
+    need(old.keys()==new.keys() and {n for n in old if old[n]!=new[n]}=={'boot.py','panel.py','pipeline.py'},
+         'cooling boundary')
+'''+COPY+r'''
+    files=FILES
+    pending=dict(current,phase='STOPPED',generation=78,release=NEW)
+    with app.capture.exclusive(),sel.locked():
+        passive()
+        unowned()
+        modules(notes,True)
+        need(app.installed(RELEASE)==current and prop('ActiveState')=='failed' and prop('MainPID')=='0'
+             and {p.name for p in run.iterdir()}=={n.split('/')[0] for n in files},'failed service changed')
+        app.new_directory(prev,0o700)
+        app.new_directory(prev/'stopped-74',0o700)
+        sel.atomic(prev/'selection.json',current)
+        for name,want in files.items():
+            passive()
+            sel.trusted(run/name)
+            app.create(prev/name,(run/name).read_bytes(),0o600)
+            need(actual(prev/name)==actual(run/name)==want,'failure archive')
+        sel.atomic(approval,dict(selection=pending,retained=retained,files=files))
+        passive()
+        swap(candidate,root)
+        sel.directory_sync(root.parent)
+        need(sel.manifest()==NEW and actual(candidate/'manifest.json')==RELEASE,'exchange')
+        os.rename(run,archived)
+        sel.directory_sync(run.parent)
+        sel.atomic(base/'selection.json',pending)
+        need(app.installed(NEW)==pending,'cooling selection')
+'''+LAUNCH+r'''
+run_checked(cool,EXPECTED_BOOT)
+'''
+
+
+def restore(board,package,receipt,check,user_code,ssh,remote,cfg=None,out=None):
+    data,digest,release=package('install')
+    token=secrets.token_hex(8)
+    send=user_code(repair.RETAIN_SEND,BOOT,TOKEN=token,SIZE=len(data),SHA=digest)
+    remote(send)
+    audit,archive,prior={},{},{}
+    if not check:
+        src=acm.ROOT/'evidence-private'
+        audit=json.loads(baseline.check_file(src/'dvs-digit-status-3hjtg4vs/result.json',
+                 'e9e423a2fb2d7cfdb2f2f5f7113fcdcf049b421bcb2656cfa77aa34b40d1f02f'))
+        archive=json.loads(baseline.check_file(src/'run-digit-install-bh6hcxvb/outcome.json',
+                 'c87292cae42e6d3b86e2fa1b7d55380588c0d9d09c5ec8ab5c8db698a588c72f'))['archive']
+        previous=receipt('digit-correct',BOOT,WINDOW)
+        prior=previous['archive']
+        need(audit['ok'] and audit['boot']==board['boot']==BOOT and audit['release']==WINDOW and
+             previous['generation']==74 and previous['display']==audit['files']['display.json'] and
+             audit['phase']=='FAILED' and audit['generation']==77 and audit['full'][3]==4 and
+             audit['tail'][-2:]==[[3079,'E850_DVS_POWER enabled=0'],[3083,'[@][0][SS1:V] is_ssx_video_close(0):0']]
+             and set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'}
+             and board['active']['e850-dvs']=='failed' and release!=WINDOW and
+             all(v=='active' for k,v in board['active'].items() if k!='e850-dvs'),'review cooling stop')
+        need(ssh(cfg,out,'send',send,base64.b64encode(data)).strip()==digest.encode(),'transfer')
+    code=(trial.telemetry()+values(RELEASE=WINDOW,NEW=release,TOKEN=token,SIZE=len(data),
+          SHA=digest,FILES=audit.get('files',{}),TAIL=audit.get('tail',[]),SUFFIX=audit.get('suffix',[]),
+          ARCHIVE=archive,PREVIOUS=prior)+trial.TRUST+CHECK+HEAT_AUDIT+staging.UNPACK+repair.SWAP+COOL)
+    return acm.console(code,BOOT,'dvs-digit-install',check=check,timeout=110,j1_only=True)

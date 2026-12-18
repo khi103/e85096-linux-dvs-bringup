@@ -2084,3 +2084,39 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-digit-status-k1jqok5b/stdout` | `1719cfbe7eb6fe98537549f397485c952762bc61623ff85c3acb677d3087fd2d` |
 | `evidence-private/dvs-digit-status-k1jqok5b/target.py` | `26cbbe018fc2c0679eaaa15b8809995258f762ab3c2e47e51cccb50384721ee4` |
 | `evidence-private/dvs-digit-status-k1jqok5b/transport.ps1` | `a52fcb22157f3b5d1ea10786be955f2391375fcd43d6862c0c6dcb36b4ba2391` |
+
+## 2026-12-18 14:16~14:18 KST · 종료 원문 대조와 발열 부하 조절 시험
+
+- d36719e의 진단에서 231.375777초 마지막 기록 4,729쌍, 7,135회 표시, GPU 대조 452회, 판독 구간 585개를 확인했다. 커널 0~3104, 보호 표식 4개. 3044에서 CIS 5, 3045에서 front_stop 성공, 3046에서 R5 P2 잔류, 3047~3048에서 F4843·4844의 NDONE, 3073에서 C7 잔류, 3079에서 레일 끄기, 3083에서 닫기 성공이었다. 현재 센서 절전과 레일 비활성이고 모든 읽기가 48°C 이하였다. 이번 회수는 정상 완료가 아니다. 과거 오류 표식과 3043~3090의 고정 바이트를 모두 대조하며 감시 코드와 드라이버에 예외를 추가하지 않았다. 세대 77 실패본을 보존하고 78에서만 대기 검사를 준비했다. 모의 입력에 72°C를 넣고 183쌍 모두 회수, 정지, 재개 제한과 정상 재개 가능 조건을 검사했다. 앱은 표시만 조절한다. ID ed7b97c9fcd4591abf34755e75209fdc68403207ccc781518f583a7f4538b733.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `fd9b482679c5ef0e6a1245ad46d9e2ff7fd7df8bd5fb350af9b10187ebc394fb` |
+| `tools/digit_update.py` | `03ace6f0e47597478f3b6cfcb85698fde0499cbec1586ec0e48bd86b9e5ffef9` |
+| `tools/runtime/boot.py` | `d6901704a9a6efe852ae42cde1bdf58fd8e15fed289f60b0260d53b8bef37eab` |
+| `tools/runtime/panel.py` | `86cbfb633d3d23e48915dccc7aaed993ea6d37a0435afbcd97b041eb47c576b6` |
+| `tools/runtime/pipeline.py` | `9b3cb2f05767311d0c7a5a8752305070c1a265f32e8cd1c2ce87a1811f75c06d` |
+| `tests/test_icon.py` | `6aed7ab9d6e0e2a09314e6479ebc564f42bf7a9ed8be9e60245cef5eb580fa28` |
+| `tests/test_acquisition.py` | `8444af24714cb09fc05a7f8ccf8721e25c27d7c7835f8e3c723549c1d020f65a` |
+| `tests/test_pipeline.py` | `c2c4e3bb5b43fec71ace91fccba4f7709b5dd5d8fd4b6c946d1feb7306ef0d8a` |
+| `build/delivery-0_ij8nsl/install.zip` | `e549086d89348b145b49185c6c067793f0a9410243ea753b9548e15843dc3721` |
+| `build/delivery-0_ij8nsl/receipts.json` | `d89c0a465e8c756b0ffcf26926276745f64ec26b73417a51c901156fdf52b4ac` |
+| `build/delivery-0_ij8nsl/replay.zip` | `f3cd3b95f9c9f5e5c48e1fbe964c494887ac2627595133b79df41f8396e6bdc8` |
+| `build/digit78-mock.log` | `1d4fa47c75c6a9b31c25718b56808963febb04e6a967c18f55bcddac9123c693` |
+| `build/digit78-power.log` | `1c33f355103c440266f2638d53de9ad7d697af90c369e0a1b91fdabf15f06e70` |
+| `build/digits/cool-acquisition.log` | `3c0efa4d60bccb603b607b635968666bb98d697e95443c6ec25b9849fe26d067` |
+| `build/digits/cool-icon.log` | `d17ba39b8e6e3610d5c6152641b74b6514fa690c1e8202aa38fdf815452e2f85` |
+| `build/digits/cool-pipeline.log` | `c00773c60c3c3a44c16583de162d2bafc4fb10036d6c6cc1faa7e6ab338af046` |
+| `build/digits/thermal78.log` | `edbbbd1fe12fab5126737a64496822b2a366e987f452dddd1da4c017c43817b2` |
+| `evidence-private/run-digit-heat-n7hd55te/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-heat-n7hd55te/identity.out` | `1b72b631f245806788ad2885405b1d4a60c359efd27a8cca0442aab28859e020` |
+| `evidence-private/run-digit-heat-n7hd55te/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-heat-n7hd55te/revision` | `4031cb7176eb12edaeca518d79268dac5d9796e42ce3ae4ba9732c0134e155c8` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/request.json` | `87eab6da56b16cadcb86cdeea22c6bdf1ea45996496d986ba0e4ac6b4d286197` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/result.json` | `e9e423a2fb2d7cfdb2f2f5f7113fcdcf049b421bcb2656cfa77aa34b40d1f02f` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/start-ns` | `4865890a3270e43c7d50bfdc0c69020b997cbe1056eaaef95b996cd988ae1bf2` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/stdout` | `a1bddc79b04ed28b76aebe57fa682e20e65b7e86af35a3bf67b6071a35a13e90` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/target.py` | `38c5415e2e448d0ef6bffdd28d6fb861582ae84aec4024ccc5c652e3b4cf223b` |
+| `evidence-private/dvs-digit-status-3hjtg4vs/transport.ps1` | `f7327eb5a370ab9c302ad8fb246bab3f42eededf8016767b2baa3c188e15e4c4` |
