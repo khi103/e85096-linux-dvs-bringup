@@ -1684,3 +1684,25 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/digit_update.py` | `10a5728e7fa0edfb8eb85ee1a177adf4153c8009368360d33931516580d9f25a` |
 | `tools/rollout.py` | `6d494a2dc93c9f88f25929ce1bd57cc96e06239895b95ab37abfc30a3f43bcfc` |
 | `build/digits/precheck.log` | `ca866d706c6f5b631100897d750155b69167b41921dc65d57bca5c2f1ee3b546` |
+
+## 2026-12-18 13:47~13:49 KST · J1 무전송 검사와 숫자·방향 순서 섞기
+
+- 센서 절전, CSI 보호와 순번 0~2831, 보호 표식 4개, 이전 실물 세션 정지 상태를 확인했다. 표시 8,989회와 GPU 대조 568회, 최고 65°C였다. 기존 배포 교환에 앞서 J1 관리자 응답과 Wi-Fi, 같은 바탕화면의 생존을 확인했다.
+- 숫자 10개를 한 묶음으로 네 번 섞었다. 네 파일의 모든 프레임을 다시 해독해 각 묶음에 0~9가 한 번씩 있고, 각 숫자가 네 방향으로 한 번씩만 나오고, 반복 경계까지 인접한 숫자·방향에 중복이 없으며 네 파일의 순서가 같은지 검증했다. 반복할 때마다 원래 순서가 유지되는 고정 영상이다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/digit_video.py` | `9aab32ff7a8429b675b589915379e94d39512402a10b3c8713700e05e718debc` |
+| `tests/test_digit_video.py` | `7511434718f53c1c90bca80cd9995c0e40b68c7654733e3ea3145102358f8268` |
+| `docs/dvs-digits-slow.mp4` | `454cc81d4ee3b3a56276d1736baa25831cd1af7a6cd8bb3f43f49a52892a1320` |
+| `docs/dvs-digits.mp4` | `28fd2e2ab72596b67e22fefebf88f863fa1345fc1150d525083d949536377dff` |
+| `docs/dvs-digits-slow.gif` | `0a5e44a508873d36334f628fe49ee3b56bb090b1034bacdf5456e852624f944c` |
+| `docs/dvs-digits.gif` | `3899640cc55b0699bb3c311bb7cbea1713823f26649a395dc36e54db7d483797` |
+| `build/phone/shuffle.log` | `c6299c6ea437369ab439a1673dbe8d04d9c6197228aeb1cc8d140385beed079b` |
+| `evidence-private/run-digit-ready-73gl687_/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-ready-73gl687_/identity.out` | `ed5edda37ed4ba87bb4e6c08a59a7d53e1ee35c9b56effe34250774d1e452e73` |
+| `evidence-private/run-digit-ready-73gl687_/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-ready-73gl687_/revision` | `3c425a0a7b0acd1165e566f8c5dae8c41b328856b85d17f5aca3e5e4331ccef0` |
+| `evidence-private/run-digit-ready-73gl687_/success.json` | `ba2c0acb74811b4eb7d5fae064c046dca278b69c87d8144bb254bb184d707f07` |
+| `evidence-private/dvs-digit-ready-cn1cngw6/target.py` | `ef20d9b10a8e6075137bf2bd435d617dcf7707841f2be65e36c9ae46a9ae9db7` |
+| `evidence-private/dvs-digit-ready-cn1cngw6/result.json` | `c5973935f5ad0ad92aec6236a1bd0e849dd9885b09ff6be1cae4747fb3c6d03b` |
