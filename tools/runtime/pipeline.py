@@ -301,10 +301,13 @@ class Latest:
 
 class Analysis:
     """Transfer owned byte copies in order. The sole V4L2 owner never waits for analysis."""
-    def __init__(self,process,stop):
+    def __init__(self,process,stop,*,physical=False):
         self.process=process
         self.stop=stop
         self.queue=queue.Queue(64)
+        self.physical=physical
+        self.paused=False
+        self.thinned=0
         self.pressure=False
         self.error=None
         self.cancel=threading.Event()
@@ -345,6 +348,21 @@ class Analysis:
         # ninth pair under pressure or silently discard a submitted payload.
         if self.peak>=self.queue.maxsize-capture.COUNT:
             self.pressure=True
+        elif self.physical and self.peak>=32:
+            # Stop recycling early. Even with all eight outstanding pairs,
+            # a full drain stays strictly below the 56-entry fault boundary.
+            self.paused=True
+            self.stop.set()
+
+    def display(self,us):
+        # Classifications, event counters and integrity checks already ran.
+        # Discard only obsolete display work while the consumer catches up.
+        n=self.queue.qsize()
+        divisor=8 if n>=16 else 4 if n>=8 else 2 if n>=4 else 1
+        if (us//30000)%divisor:
+            self.thinned+=1
+            return False
+        return True
 
     def stats(self):
         return dict(peak=self.peak,delay_us=self.delay//1000,interval_us=self.interval//1000,
@@ -407,12 +425,12 @@ def physical(guard,lib,screen,stop,save):
             nonlocal updated
             engine.decoder.preview(getattr(screen.link,'mode',1))
             for frame in engine.feed(payload,tag,draining):
-                if not stop.is_set():
+                if not stop.is_set() and analysis.display(frame[0]['us']):
                     latest.submit(frame)
             if engine.verified and not stop.is_set() and time.monotonic()-updated>=5:
                 updated=time.monotonic()
                 save(dict(state='LIVE',stats=engine.summary(),screen=screen.summary(),
-                          protection=guard.summary(),display_skips=latest.skipped,queue=analysis.stats(),
+                          protection=guard.summary(),display_skips=latest.skipped+analysis.thinned,queue=analysis.stats(),
                           preview=engine.decoder.mode))
         need(not stop.is_set(),'cancelled before capture')
         def checked(payload,tag,draining):
@@ -421,7 +439,7 @@ def physical(guard,lib,screen,stop,save):
             except BaseException as error:
                 guard.remember('analysis',error,tag=tag,completed=analysis.count,queue=analysis.stats())
                 raise
-        with Analysis(checked,stop) as analysis:
+        with Analysis(checked,stop,physical=True) as analysis:
             cooling=False
             def stopping():
                 nonlocal cooling
@@ -436,6 +454,7 @@ def physical(guard,lib,screen,stop,save):
                 raise
         need(not analysis.pressure,'analysis backlog, device queue drained')
     need(n==analysis.count==engine.decoder.metrics()['buffers'] and engine.verified,'physical completion')
-    return dict(state='STOPPED',cooling=cooling,stats=engine.summary(),screen=screen.summary(),
-                display_skips=latest.skipped,protection=guard.summary(),queue=analysis.stats(),
+    return dict(state='STOPPED',cooling=cooling,backlog_pause=analysis.paused,
+                stats=engine.summary(),screen=screen.summary(),
+                display_skips=latest.skipped+analysis.thinned,protection=guard.summary(),queue=analysis.stats(),
                 preview=engine.decoder.mode)

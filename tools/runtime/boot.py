@@ -254,6 +254,8 @@ class Switch:
                     peak=max(g['peak'].values()),gap=g['max_gap_ms'],queue=doc['queue']['peak'])
         if 'card' in stats:
             answer.update(view_us=stats['view_us'],card=stats['card'])
+        if not live:
+            answer.update(cooling=doc['cooling'],backlog_pause=doc.get('backlog_pause',False))
         self.guard.check()
         need(selector.load()==data,'changed counters')
         return json.dumps(answer,separators=(',',':'))
@@ -477,8 +479,7 @@ def main():
             if trial:
                 with capture.exclusive(), pipeline.ready(guard,RUN,lib) as screen:
                     result=pipeline.simulated(lib,guard,screen,ROOT/'samples.gz',stop)
-                if retained:
-                    result['queue_test']=pipeline.test_queue(guard,lib,stop)
+                result['queue_test']=pipeline.test_queue(guard,lib,stop)
                 guard.checkpoint()
                 protect.unowned()
                 protect.idle(guard.rail)
@@ -523,7 +524,10 @@ def main():
                         protect.unowned()
                         save(dict(result,source=source,start=start))
                         change('STOPPED')
-                        print('E850_DVS_STREAM_STOPPED',flush=True)
+                        print('E850_DVS_STREAM_STOPPED', 'cooling',int(result['cooling']),
+                              'backlog_pause',int(result['backlog_pause']),
+                              'peak_queue',result['queue']['peak'],
+                              'buffers',result['stats']['counters']['buffers'],flush=True)
                     resumed=standby(guard,shutdown,False)
                     if resumed is None:
                         break

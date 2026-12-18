@@ -42,10 +42,10 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('9cf4f3723d6196fd4a18766d4dc66de6f2e1650dddff3997f360ffa4fc61cf3d',
-              'd4ebc7164c55f686de3b3d885d74172110c0857decfdb00621aabe736825a2ce'),
-    'install':('76e0327aca0cd2ba8c48a97ecc7b552a562fe9d275e01c520dbec0cb13d3d397',
-               '36e4d5c4bd3351bb211e2d061ad45d5eb83bb01a4daf59e785a16f50dbe46de1'),
+    'replay':('6ca4c6c8c9d2a83f916eb2fcdc2f78fe448047671c75a9fba08ca627cfb68983',
+              '5aebf1eb1ca3cb90d5faaf4dbf223376b995a92a0376e83556645f619ff57e3a'),
+    'install':('ef7b6d5d4e5eb81de37640130f39f4a49bdfac02d97851bba0ba32bad1342ed7',
+              'd8880f1ab2d03e32020088fda110d9c5a792299ba98a761b38abeb43b76b6c03'),
 }
 LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26bf',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
@@ -53,7 +53,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct','hold-review',
          'repair-stream','dc-preflight','dc-live','dc-session','wifi-reference','dc-power','digit-ready','digit-install','digit-status','digit-panel',
-         'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review','irq-restore',*ICON_ACTIONS,
+         'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review','irq-restore','hold-prepare',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -388,7 +388,11 @@ print(json.dumps(dict(phase='FAILED',generation=73,geometry=rows,panel=HASH)))
 
 
 def desktop_origin(boot,release):
-    if release==PINS['install'][1] and release!=irq_review.OLD:
+    if release==hold_review.NEW:
+        ready=receipt('confirm',hold_review.BOOT,release)
+        need(ready['phase']=='READY' and ready['generation']==112,'power qualification')
+        return hold_review.BOOT
+    if release==hold_review.OLD:
         origin=receipt('irq-restore',irq_review.BOOT,release)
         need(origin.get('prior')==irq_review.OLD and origin['phase']=='STOPPED' and
              origin['generation']==95,'missing CSIS review')
@@ -799,6 +803,9 @@ def checkall():
     j1_link(release,True)
     j1_vpn(release,True)
     hold_review.inspect(None,receipt,True)
+    hold_review.deploy(None,package,receipt,True,user_code,ssh,remote)
+    trial.postboot(hold_review.BOOT,irq_review.BOOT,hold_review.NEW,decoder.CALIBRATION,True,True,
+                   cold_trial=True,held_trial=True)
     irq_review.inspect(True)
     irq_review.deploy(None,package,receipt,True,user_code,ssh,remote)
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
@@ -1050,6 +1057,13 @@ def run(action,out):
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print('HOLD_REVIEW',{k:v for k,v in result.items() if k not in ('boot','journal')},flush=True)
         need(result['ok'],'inspect power hold evidence')
+    elif action=='hold-prepare':
+        result=hold_review.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('BACKLOG_TRIAL',result,flush=True)
+        need(result['ok'] and result['phase']=='TESTED' and result['generation']==111 and
+             result['release']==hold_review.NEW and result['prior']==hold_review.OLD,
+             'review passive result')
     elif action=='irq-restore':
         result=irq_review.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
@@ -1200,8 +1214,14 @@ def run(action,out):
         corrected=False
         recovered=confirm and boot==recovery.CURRENT
         fitted=confirm and boot==repair.BOOT
-        cold_trial=confirm and boot==recovery.COLD
-        if cold_trial:
+        held_trial=confirm and boot==hold_review.BOOT
+        cold_trial=confirm and boot in (recovery.COLD,hold_review.BOOT)
+        if held_trial:
+            record=receipt('hold-prepare',boot,release)
+            need(release==hold_review.NEW and record['phase']=='TESTED' and record['generation']==111
+                 and record['prior']==hold_review.OLD,'missing backlog preflight')
+            original=irq_review.BOOT
+        elif cold_trial:
             record=receipt('gpu-repair',boot,release)
             need(record['phase']=='TESTED' and record['generation']==63,'passive PM recovery evidence')
             original=repair.BOOT
@@ -1225,7 +1245,8 @@ def run(action,out):
             need(boot!=original and all(v=='active' for v in board['active'].values()) and
                  set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
                  'unexpected postboot profile')
-        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected,recovered,fitted,retained=fitted,cold_trial=cold_trial)
+        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected,recovered,fitted,
+                              retained=fitted,cold_trial=cold_trial,held_trial=held_trial)
         if confirm:
             result['release']=release
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())

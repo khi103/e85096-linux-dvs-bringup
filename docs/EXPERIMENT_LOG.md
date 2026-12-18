@@ -2618,3 +2618,57 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-hold-review-mxj4t9ik/stdout` | `279399f9d94e4e458e7bac275c2514632a07aab4752df223e593d6eab7c593f7` |
 | `evidence-private/dvs-hold-review-mxj4t9ik/target.py` | `5e5d3ccc32ac9868b48645bf8ecd184272c5d42535270e72b74d0b9d4c7b145e` |
 | `evidence-private/dvs-hold-review-mxj4t9ik/transport.ps1` | `e52585e37ca9f0bc284c1a9d6129b242b5708ea4c192e2271313f9df530f2c9f` |
+
+## 2026-12-18 15:04~15:10 KST · 1217번 확인과 대기열 제어 모의 시험
+
+- 770e0c7의 재검토는 커널 0~2286과 보호 표식 4개, 무선 진행 75건·초기 eMMC 검토 1건, 종료 시점 최고 45°C를 확인했다. `storage()`가 boot1과 기존 부팅 파일 3개, 복귀본을 대조했다. 가동 중 중복·다른 오류는 없었다.
+- D35의 화면 조절과 32개 예방 정지, 56개 과부하 차단을 모의했다. 밀린 32개와 처리 중 1개, 추가 8개를 순서대로 회수했다. 최초 호스트 묶음 02d90338의 전원 시험 명령이 지원하지 않는 `--private`를 지정해 인자 검사에서 종료했다. 정식 진입점으로 수정하고 새 무전송 시험도 고밀도 큐 검사를 하도록 한 d8880f1a를 만들었다.
+- 설치 36e4d5c4와 모의 자료를 고정 SHA로 열고 `bundle.archive`가 같은 바이트열을 만드는지 대조한 뒤 device_health·protection·boot·pipeline 네 소스만 갱신했다. `test_power_cycle.py` 모의 등록 3개와 단계, `test_selector.py`, `test_acquisition.py` 183쌍과 거부 74건, `test_backlog.py` 4건, 아이콘과 전송기 검사를 통과했다. `--hold-prepare`와 `--confirm`은 검토한 현 부팅의 센서 무전송 단계까지만 허용한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/device_health.py` | `6f99cba223fd444525e7e3aebbd2aee9355cb886954153754d086d679ec66aeb` |
+| `tools/runtime/boot.py` | `0e2429515152cd7bad7fae13ef328c9e9973e368f9e3501d8cd0c6b03d8fd169` |
+| `tools/runtime/protection.py` | `8b4dee82b3dceb65a2e0bc51b090f38849cb39d902571ed3dd1857f80a6e0860` |
+| `tools/runtime/pipeline.py` | `c353be35bce909b5f2793b20d18bae9866a1a87ec089aafd41d41e61e16d4667` |
+| `tools/hold_review.py` | `01b55995b24765d16d2996ce9bc14467d8ee965c6012efdcd39a4aaaf5e59a6f` |
+| `tools/hardware_trial.py` | `cf2d62b81bd9c56a9dbc7cd9334218ec23d83873e2b1b1eca3e1d2f216bd79cf` |
+| `tools/rollout.py` | `d26ed35a2394d2f25b27498bb50993a327440b6a75edc0ae8ba15ab42d1f5819` |
+| `tools/bundle.py` | `ed38f650203044fa4cae7018c3d72374525cd979066b458c14058dc7f2e6a4aa` |
+| `tests/test_backlog.py` | `02026a58e6a4cb3bacf73ceef03fbb3be908d8e88c82b87a8f860550ae8e6bb1` |
+| `tests/test_acquisition.py` | `cb7e5524d749cb9ca843dd13b276b5923e5acd6820d49cf99a5b056d3741022b` |
+| `tests/test_power_cycle.py` | `7ca10a7a96cda965eabbb4d957e92876b5552302951b1f0a34697fe9bee0df32` |
+| `build/delivery-tx1tqnef/install.zip` | `76e0327aca0cd2ba8c48a97ecc7b552a562fe9d275e01c520dbec0cb13d3d397` |
+| `build/delivery-tx1tqnef/replay.zip` | `9cf4f3723d6196fd4a18766d4dc66de6f2e1650dddff3997f360ffa4fc61cf3d` |
+| `build/delivery-branmel2/install.zip` | `62e879b354658bbaa3a86b4f840c76fc2ef9c0b92102c4b5e6a46c3298d14ce5` |
+| `build/delivery-branmel2/receipts.json` | `6f2a260a1d0d4aa21fc812a64bc5f1edd49c1955f68ed8be5a0994e09b3d6807` |
+| `build/delivery-branmel2/replay.zip` | `6ca4c6c8c9d2a83f916eb2fcdc2f78fe448047671c75a9fba08ca627cfb68983` |
+| `build/delivery-5nzml69k/install.zip` | `ef7b6d5d4e5eb81de37640130f39f4a49bdfac02d97851bba0ba32bad1342ed7` |
+| `build/delivery-5nzml69k/receipts.json` | `e6d718da4b861de91e400e8e7644be99a82cdb6873a2059b1f5e4934ddba7f6d` |
+| `build/delivery-5nzml69k/replay.zip` | `6ca4c6c8c9d2a83f916eb2fcdc2f78fe448047671c75a9fba08ca627cfb68983` |
+| `build/hold/acq-final.log` | `8bba37d51ff6c9e7de70b4859bf1fc4cfe1c47f68113a46dc287d8b0bd4bc8b0` |
+| `build/hold/acq.log` | `9a9ce497a4daa1a813c43ef40f5c57ef81271842a676b8c6ab2c5273b9cb26ee` |
+| `build/hold/backlog.log` | `d094b1bd2c8318c96097f80c50da282add5b2972970a77046de8db6c8935f6ca` |
+| `build/hold/cycle.log` | `f9258bfe656e1dfca582e73cdd22ed2cb3f121ab4d09426169e35537ced299ff` |
+| `build/hold/guard.log` | `3c4546d50591d7d5a1cbab25e6594ac67d09d6805af2912fa404d95a69217349` |
+| `build/hold/icon.log` | `d17ba39b8e6e3610d5c6152641b74b6514fa690c1e8202aa38fdf815452e2f85` |
+| `build/hold/power.log` | `8341be52c0a29d6fbe38ac327fb9c2dbdcdf7917f45dcbcfd00d19426a68fee3` |
+| `build/hold/precheck.log` | `055fc85be20735bf00a344cfd12e03c8507ae6a5b9330f62951c467e27a39b60` |
+| `build/hold/protection.log` | `1c48616f8d8935ddfd7e90fc627eca48af0bfd8f3a39e71b9d4431b0e25e2d5e` |
+| `build/hold/rollout.log` | `4147ce149ee1fb7633e6d9c45a8e7c38472303ca8960be17e9b5da8897ac7ba9` |
+| `build/hold/selector.log` | `752cfe16dab9c6ca6fd33dd3952bd0e0681e1e194d05d97dd10354492136e849` |
+| `build/hold/transport.log` | `40d5cc54a871770c59df0acd5c9773d64451654a09c5189f3845c7715e07e393` |
+| `evidence-private/run-hold-review-budl5c1j/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-hold-review-budl5c1j/identity.out` | `21f400e7d7c7c45aa9a7b528194461fe3a52e465f3c31487298a4e78be9ac0b5` |
+| `evidence-private/run-hold-review-budl5c1j/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-hold-review-budl5c1j/outcome.json` | `8ba2649e95f194409ca40646d1bbf10d715ab32582dd9d5af65028578665768a` |
+| `evidence-private/run-hold-review-budl5c1j/revision` | `8f6a284bebe7ab5e4f9a4cd83878464a1a2abe95ed4621dc916ef398dcd57c68` |
+| `evidence-private/run-hold-review-budl5c1j/success.json` | `e8ccbbd745eff33390d3d7111b585b346de9800299030f20714d3a52ecf26ecd` |
+| `evidence-private/dvs-hold-review-67phetks/request.json` | `cafe70a3b497d7b326b709354581aa2b80a43e7a7668e97e34630b62bde0afef` |
+| `evidence-private/dvs-hold-review-67phetks/result.json` | `2551c5c5691229673dd766dfac80f369caf65e6809b55ba978ed5cd8c7c97fb4` |
+| `evidence-private/dvs-hold-review-67phetks/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-hold-review-67phetks/start-ns` | `5564a8df4e88919cae0c4888b7dc3b6c5419f9439a04165e26599667034d6aca` |
+| `evidence-private/dvs-hold-review-67phetks/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-hold-review-67phetks/stdout` | `9473a516663eb12c710df079a918789c070d9c541f8323e4d1c3a2ca70b3427d` |
+| `evidence-private/dvs-hold-review-67phetks/target.py` | `84910ba98deedb69869a9c768d717226812bdc93259c514a65ddc1016783ca06` |
+| `evidence-private/dvs-hold-review-67phetks/transport.ps1` | `e52585e37ca9f0bc284c1a9d6129b242b5708ea4c192e2271313f9df530f2c9f` |
