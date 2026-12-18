@@ -891,3 +891,23 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/field-analysis-2.log` | `cf8540fe2fc3dde335d76fcd5c19fee30b4cee2b8011be97789282954c6f85d0` |
 | `build/field-analysis-3.log` | `082a2e26a68bb31a34508eb2782c61121cd60b064797aadab7081f47b9777b53` |
 | `build/field-analysis.log` | `e1e3066c6774d899ed39e131d6e936ba171e98449e89e3ce17dd1acf266e17c0` |
+
+## 2026-12-18 11:00~11:03 KST · 고밀도 시험과 첫 화면 실측, 두 번째 정지
+
+- 새 대기열은 무전원 검증과 READY 25를 통과했다. 실물 단독 구동으로 LIVE 27. `--view-live` 표본 2.41초간 시계 표시 3종과 카운터 5종 확인. 장면은 수집하지 않았다. 보고서 취득 중 FAILED로 전이했으므로 성공 수신으로 확정하지 않는다. 마지막 저장분에서 202개 버퍼와 25856행, 172창과 표시 167회, 최고 58°C, 분류 추론 0회다.
+- 앞선 완료 버퍼 6개 정체와 달리 정지 때 SS1의 완료 수는 0이고 요청 5개, 처리 2개였다. 보조 경고 2752, 2753은 사용자 공간의 종료 요청 뒤다. 원본을 보존하고 해당 서비스 실행의 앞부분 예외와 대기 통계까지 확인하는 진단을 추가했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/field_repair.py` | `42c96401e813b146ab1182f4a2c72aa4bf80b317e4e85db8ae120b1822f29ffe` |
+| `evidence-private/dvs-queue-test-3faqdghn/target.py` | `4cc28dfd060828a5f6bed70b8aedb499e23c591f0241c205cdd0492bbfcb4995` |
+| `evidence-private/dvs-queue-test-3faqdghn/result.json` | `af733c28500869246c45c5eabaa81fd7ddf78ecd773d5901804a3df83c5b333d` |
+| `evidence-private/run-confirm-kaao4yfz/success.json` | `87c1a21b98607ce6cea66dd69484a3829ad326fb08009727177b8b633d4c5bf6` |
+| `evidence-private/dvs-queue-start-8nbz7wx3/target.py` | `b36dc7ce2a7258a738643c691c360c12a71a0460fb7096ad9cfe508163e03e05` |
+| `evidence-private/run-queue-start-n03kcn4z/success.json` | `78299edb99814d73937b973bb32f69705b527840a83ed38d454b5eb78b5f1f8c` |
+| `evidence-private/run-view-live-krtx6sgy/view.out` | `507a0c9331c768d282967480ba4dec46be748d8d102f4c07b2bc0728d636c2d4` |
+| `evidence-private/run-view-live-krtx6sgy/success.json` | `9eeaca9a5fd547cceee80deb43b4e59984cdce7c2de8fe47569468ac2564f06c` |
+| `evidence-private/dvs-report-n3vktm3w/result.json` | `37b2397a68aaad76d5fa3d588d589318036e4ec698540f04c12fa53bed6ce432` |
+| `evidence-private/run-fault-log-q_j1rt25/fault.out` | `1301cd951c0f88bdbf75af70ae5e09d2717542c921005236c322ba4e2760128b` |
+| `evidence-private/dvs-field-audit-zisa8w6g/result.json` | `c4ef439655c0ca47f2f649ccc8df93e29503b61ec62255a95771add14185e904` |
+| `evidence-private/dvs-status-9chv7wsi/result.json` | `007f7babcc8c8a9d87670f3a43a6dd3fc01647faa1452b2c65d5009cba059d2b` |

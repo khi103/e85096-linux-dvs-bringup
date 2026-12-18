@@ -230,9 +230,13 @@ def audit(result):
         sel.trusted(path)
         record[path.name]=actual(path)
     result.update(files=record,selection=current)
-    log=command('journalctl','-b','-u',app.SERVICE,'--no-pager','-n','180','-o','cat')
-    errors=[s for s in log.splitlines() if re.match(r'^[a-zA-Z.]+(?:Error|Exception):',s)]
-    result['causes']=errors[-10:]
+    log=command('journalctl','-b','-u',app.SERVICE,'--no-pager','-n','360','-o','cat')
+    last=log.rsplit('E850_DVS_PASSIVE_TEST_PASS',1)[-1]
+    errors=[s[:130] for s in last.splitlines() if re.match(
+        r'^(?:[a-zA-Z.]+(?:Error|Exception):|queue\.(?:Empty|Full)|_queue\.|OSError:|AssertionError)',s)]
+    result['causes']=errors[:10]
+    result['locations']=[s.strip()[:95] for s in last.splitlines()
+                         if 'File "/opt/e850-dvs/' in s and 'pipeline.py' in s][:6]
     result['journal']=digest(log.encode())
     result['failure']=json.loads((sel.RUN/'failure.json').read_bytes())
     doc=json.loads((sel.RUN/'status.json').read_bytes())
@@ -241,6 +245,7 @@ def audit(result):
     if doc['state']=='LIVE':
         result['stats']=doc['stats']
         result['display']=doc['screen']['shown']
+        result['queue']=doc.get('queue')
         result['peak']=doc['protection']['peak']
     result['end']=state(EXPECTED_BOOT)
 
