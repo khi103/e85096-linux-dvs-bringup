@@ -166,10 +166,16 @@ def registered_peer():
     """A single bounded Tailscale path check with the already enrolled PC."""
     import ipaddress
     root=Path('/opt/e850-remote')
-    selector.safe(root,0o700)
+    # dpkg-deb extraction can restore the package's directory permissions.
+    # Keep the endpoint file private and require a root-owned, immutable path
+    # from the desktop account's point of view.
+    mode=root.lstat().st_mode & 0o7777
+    need(mode in (0o700,0o750,0o755),'remote directory permissions')
+    selector.safe(root,mode)
     ts=root/'tailscale'
     selector.trusted(ts)
     selector.trusted(root/'access-pair')
+    need((root/'access-pair').lstat().st_mode & 0o7777==0o600,'private endpoint file')
     need(actual(ts)=='d260234fea46a964294aa893207d5b1ad8c38e04f5a025a70487ffc3ad53967b',
          'remote client identity')
     local,peer=read(root/'access-pair').split()

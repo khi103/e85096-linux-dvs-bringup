@@ -176,6 +176,8 @@ def restore(result):
     candidate_boot.__file__=str(temp/'boot.py')
     exec(compile((temp/'boot.py').read_bytes(),'candidate_boot','exec'),candidate_boot.__dict__)
     passive()
+    result['peer_modes']=[oct(stat.S_IMODE(p.lstat().st_mode)) for p in
+                          (Path('/opt/e850-remote'),Path('/opt/e850-remote/access-pair'))]
     result['peer']=candidate_boot.registered_peer()
     need(result['peer'] in ('reply','connected'),'registered PC transport')
     passive()

@@ -43,8 +43,8 @@ import staging
 PINS={
     'replay':('9cf4f3723d6196fd4a18766d4dc66de6f2e1650dddff3997f360ffa4fc61cf3d',
               'd4ebc7164c55f686de3b3d885d74172110c0857decfdb00621aabe736825a2ce'),
-    'install':('f2c2f3c1d0eb042624778fca5580b7a2dafcaa33797e53dc0a5b891327bde517',
-               '0e92a5be707bd5b9e237d35dde89a166a983146f028c981653ce9bd149c81045'),
+    'install':('76e0327aca0cd2ba8c48a97ecc7b552a562fe9d275e01c520dbec0cb13d3d397',
+               '36e4d5c4bd3351bb211e2d061ad45d5eb83bb01a4daf59e785a16f50dbe46de1'),
 }
 LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26bf',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}

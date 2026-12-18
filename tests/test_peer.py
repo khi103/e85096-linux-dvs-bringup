@@ -15,7 +15,8 @@ LOCAL='100.64.0.1'
 PC='100.64.0.2'
 
 
-def exercise(expected, *, ping=False, online=True, idle=True, owner=1, count=1, late=False, rc=0):
+def exercise(expected, *, ping=False, online=True, idle=True, owner=1, count=1, late=False, rc=0,
+             mode=0o755, pair=0o600):
     calls=[]
     def run(argv,**kwargs):
         assert kwargs['capture_output'] and argv[0]=='/opt/e850-remote/tailscale'
@@ -31,7 +32,9 @@ def exercise(expected, *, ping=False, online=True, idle=True, owner=1, count=1, 
         if late:
             raise subprocess.TimeoutExpired('ping',7)
         return SimpleNamespace(stdout=b'pong from registered',stderr=b'',returncode=rc)
-    with patch.object(boot.selector,'safe'),patch.object(boot.selector,'trusted'),\
+    def permissions(p):
+        return SimpleNamespace(st_mode=mode if p.name=='e850-remote' else pair)
+    with patch.object(Path,'lstat',permissions),patch.object(boot.selector,'safe'),patch.object(boot.selector,'trusted'),\
          patch.object(boot,'actual',return_value=CLIENT),patch.object(boot,'read',return_value=LOCAL+' '+PC),\
          patch.object(boot.subprocess,'run',run):
         assert boot.registered_peer()==expected
@@ -40,10 +43,17 @@ def exercise(expected, *, ping=False, online=True, idle=True, owner=1, count=1, 
 
 exercise('reply',ping=True)
 exercise('pc-offline',online=False)
-exercise('connected',idle=False)
+exercise('connected',idle=False,mode=0o700)
 exercise('no-reply',ping=True,rc=1)
 exercise('unavailable',ping=True,late=True)
 exercise('peer-unavailable',count=0)
 exercise('peer-unavailable',count=2)
 exercise('peer-unavailable',owner=2)
-print('PEER_MOCK_PASS cases=8 max_ping=1 external=0')
+for args in (dict(mode=0o775),dict(mode=0o777),dict(pair=0o644)):
+    try:
+        exercise(None,**args)
+    except RuntimeError as exc:
+        assert str(exc) in ('remote directory permissions','private endpoint file')
+    else:
+        raise AssertionError('permissions')
+print('PEER_MOCK_PASS cases=11 max_ping=1 external=0')

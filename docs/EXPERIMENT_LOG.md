@@ -2360,3 +2360,34 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-digit-status-7v9ovxfp/stdout` | `b9ddaec8437034318003d8ac5bd904ceb0376dab39e7fff1188596e450688e1c` |
 | `evidence-private/dvs-digit-status-7v9ovxfp/target.py` | `6a77ab0b33e08899b60f3c53f502f4413ab8ede34971577d1c745294917b72c0` |
 | `evidence-private/dvs-digit-status-7v9ovxfp/transport.ps1` | `a52fcb22157f3b5d1ea10786be955f2391375fcd43d6862c0c6dcb36b4ba2391` |
+
+## 2026-12-18 14:41~14:43 KST · 교환 전 검사와 실제 냉각 정지 확인
+
+- 25f328b의 선행 검사에서 이전 정지 85·88·91은 9671·334·648쌍이었다. 기존 서비스와 설치본 변경 전 후보 코드 검사에서 directory e850-remote 오류가 났다. 원격 경로를 새로 만든 직후의 권한만 허용했던 점을 고쳤다. 소유자·링크·쓰기 여부와 등록 파일 0600은 계속 검사하며 실제 모드도 기록한다. 모의 시험 11건과 재조립, 명령 검사를 통과했다. 재생 압축은 앞 항목과 동일하다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/runtime/boot.py` | `7b6d7708496636d96afb571b60dec8c0f1f6fda75fe8e331ec313371d10b108d` |
+| `tools/irq_review.py` | `7d06d27660fedf995aa76267a7260402911990edc88ccade097a07653d7c1f3f` |
+| `tools/rollout.py` | `7f6d0e460a0f8c9a9f4a7b8f534fb3ceaefec15a432b0bde058cb7514dc91313` |
+| `tests/test_peer.py` | `ce70009429a5ee3169b03c7752b3ca4200cbdcfe3ea5bdfc30ec9519bfde896d` |
+| `build/digits/peer-mode95.log` | `0e32efef16adf77d14e6bb7f37def657a8db07b80f835f3f725ed7c0beb630fe` |
+| `build/digits/restore-mode95.log` | `00dc706b3ddce091d2e0b182463b0a747ecf6c1a49a66476ce760d6e89b71959` |
+| `build/delivery-tx1tqnef/install.zip` | `76e0327aca0cd2ba8c48a97ecc7b552a562fe9d275e01c520dbec0cb13d3d397` |
+| `build/delivery-tx1tqnef/receipts.json` | `b6c2cd2c2d063e434551debc50d3c9b87a8d3fe70e0ccd878eba44954ae2a62b` |
+| `evidence-private/run-irq-restore-cb2g7k0l/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-irq-restore-cb2g7k0l/identity.out` | `e6f39bf442f054771b3f7c5bddd982c0aad1aee71a054a7df4330e52da434915` |
+| `evidence-private/run-irq-restore-cb2g7k0l/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-irq-restore-cb2g7k0l/outcome.json` | `e62f3549093316e1ae190e23b4177e3c37f4d6413a8e06c212f81572da4cd4eb` |
+| `evidence-private/run-irq-restore-cb2g7k0l/revision` | `5acfa8684f16bf17434d05a3377ea2b916c282079f1c8655b7ca37745cc3a450` |
+| `evidence-private/run-irq-restore-cb2g7k0l/send.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-irq-restore-cb2g7k0l/send.out` | `056e2dfc86131f7ecd91a7f132cd4b73712c8cee0865e5f08aec9fdeda1c5f6a` |
+| `evidence-private/run-irq-restore-cb2g7k0l/send.py` | `fcfc56b98a77a78b34ee24636aabff714d6bafed405fc48dcc731d96646c72da` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/request.json` | `811280689c1d5583e3b96da3ad49a4ab61955f6223159ca4e1d65544b8791307` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/result.json` | `9081ffc1ee5869999a7604d6710b28ca9c2591c34bbde83222fa95eb584d1eb4` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/start-ns` | `77a57e3ce17393e321c05ebb7be25502f564a9f03fed6d7bcd7ca9edddfb31e0` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/stdout` | `9b66e4daddfe7fe09ec2fc026d05f134ecde9bd3c21d5746bf729f3d938bc8f9` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/target.py` | `396a388d3dd579fc04dd190faaa11e65c587e045b91bad86567e241ae4e676b9` |
+| `evidence-private/dvs-digit-install-f_5t1qj1/transport.ps1` | `9e110627186aa09509fea1a7d466fe23ab1fd3766aaa42a4f106bca28f280f5f` |
