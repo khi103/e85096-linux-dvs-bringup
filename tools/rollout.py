@@ -44,7 +44,8 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'continue-review','observe-off','sensor-report','diagnose','offline-status','standby-span',*STANDBY,*field.VIEWS)
+         'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
+         'standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -366,6 +367,16 @@ def checkall():
 
 
 def run(action,out):
+    if action=='listen-only':
+        options(False,network=True)
+        with (out.parent/'board.lock').open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            with trial.receive(out) as data:
+                print('PASSIVE_RX_ONLY',flush=True)
+                time.sleep(10)
+        print('DIAGNOSTIC_ONLY',len(data),'bad',bool(shutdown_observer.BAD.search(data)),
+              'down',bool(shutdown_observer.MARKERS[-1].search(data)),flush=True)
+        return
     if action=='offline-status':
         options(False)
         release=PINS['install'][1]

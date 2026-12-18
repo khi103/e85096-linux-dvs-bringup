@@ -639,3 +639,19 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-observe-off-nl1cbmue/revision` | `9d5d0c120ea16ddf6ae4e5d41ab746972bc9b521e1309089f232a960bb26c568` |
 | `evidence-private/run-diagnose-wanesmdb/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
 | `evidence-private/run-diagnose-wanesmdb/identity.err` | `44883fa47da4ab3d887ff33a1e4d8f4c3233544b6814f2f53d4c77f7a5e977d6` |
+
+## 2026-12-18 10:07~10:10 KST · COM12 무응답과 UART 수신 전용 진단
+
+- 43e7881의 USB 진단 1회에서 Windows 장치 수만 반환되고 명령별 응답이 하나도 없었다. 전송 시간 초과 후 재전송하지 않았다. 센서, 서비스와 보호 상태는 미확인이다.
+- 별도 `--listen-only`는 기존 독점 J5 읽기 전용 코드로 10초만 수신하며 전원 승인과 성공 기록을 만들지 않는다. 원문은 비공개다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `ed1ecce7e70e967699893bec3632213c67a9a568e7e4a969cd3496bf5ee8142f` |
+| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
+| `evidence-private/dvs-offline-7e0jymf9/err.partial` | `3e2f777239e8875796a6a61feebd144090ede865f96db1df16a9bbcefd597d90` |
+| `evidence-private/dvs-offline-7e0jymf9/out.partial` | `5dafae60c0b37fece8b404c423334843404a203138ebbdef2a9b04c38d18934a` |
+| `evidence-private/dvs-offline-7e0jymf9/request.json` | `250c7badd2f4acf931b04662a27d924359e817ea6102484851e7410fe8859d5f` |
+| `evidence-private/dvs-offline-7e0jymf9/start-ns` | `9dc9426f93aeef037d7055190990e6acba76c0dd5888dc563f8100e62ff3c3aa` |
+| `evidence-private/dvs-offline-7e0jymf9/target.py` | `e5bc109e1bd3829f03dd8b78d43af2effa451e1201e133dee9d50d5d9e06b652` |
+| `evidence-private/dvs-offline-7e0jymf9/transport.ps1` | `b8eaf4d96c5bd37b3421b5dd04b7300c11687578816676bc4dc901cb5c1f041c` |
