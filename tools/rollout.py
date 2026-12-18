@@ -46,7 +46,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'listen-boot','history','fault-log','blocked','recover-passive','standby-span',*STANDBY,*field.VIEWS)
+         'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -397,6 +397,7 @@ def checkall():
     offline(boot,release,True)
     recovery.probe(release,True)
     recovery.blocked(True)
+    recovery.orderly(None,release,True)
     for mode in ('replay','prepare','withdraw'):
         transfer(mode,None,None,boot,True)
     trial.receiver_test(None,boot,True)
@@ -417,6 +418,10 @@ def checkall():
 
 
 def run(action,out):
+    if action=='orderly':
+        options(False)
+        recovery.orderly(out,PINS['install'][1],False)
+        return
     if action=='blocked':
         options(False)
         record=recovery.blocked(False)

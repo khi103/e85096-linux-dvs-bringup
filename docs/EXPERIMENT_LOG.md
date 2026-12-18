@@ -766,3 +766,15 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-fault-log-45opc682/fault.py` | `f9af07db9c49c04672a067b31da4ec05328e4e2ca2032e6c432b7a34f6154aa1` |
 | `tools/recovery.py` | `9c7805f25f2086d33348e279084e71942ebf7f0f4715b6fab206cd7468e9d88e` |
 | `tools/rollout.py` | `8ef9552489d1d6df0632eeba6088f5f700fe2dfba07ca028de37ca6fc51eb487` |
+
+## 2026-12-18 10:30~10:33 KST · VC0 대기 오류 재현과 정상 재시작 1회 준비
+
+- 마지막 저장 순번 2478에서 is_ssxvc0_video_dqbuf의 -11에 일반 VC0 오류 패턴이 일치함을 원본으로 재현했다. 첫 EAGAIN은 정상적인 비차단 대기였다. 이후 is_sensor_close → is_devicemgr_close → is_group_close → is_group_task_stop → kthread_stop에서 종료가 진행되지 않았다.
+- 현재 장애의 부팅과 중단 위치, 전송 정지, 보호와 원본 저장 상태 및 다음 HOLD를 확인하고 파일시스템을 동기화한 때에만 사용자 승인에 따른 표준 재시작 요청을 한 번 보낸다. 강제 옵션과 자동 반복은 없다. 정적 22행 검사와 기존 경고 한 건을 대조했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `618ed8749e3d51217f27b8bd543e55464055a052a51fb77aed3d171e9a12a39c` |
+| `tools/recovery.py` | `892f76df49fa05cf9c177081c2d0c58faf2fa167fac8fb04cb4c7b23327e003c` |
+| `evidence-private/dvs-blocked-z30kk86x/target.py` | `960504938ea50317828cb15393acd18c751de4499b8e184dac8fde1e16cd5ec1` |
+| `evidence-private/dvs-blocked-z30kk86x/result.json` | `c8cabc45e36fe214d71be9e915ebb67428aab29df829955b894b09c748107ddf` |

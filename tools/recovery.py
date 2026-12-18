@@ -1,6 +1,9 @@
 """One attended, passive registration after the reviewed WLBT stall."""
 import acm
 import baseline
+import fcntl
+import secrets
+import time
 import hardware_trial as trial
 from profile_dtb import need
 from staging import values
@@ -146,3 +149,75 @@ run_checked(snapshot,EXPECTED_BOOT)
 
 def blocked(check):
     return acm.console(trial.telemetry()+BLOCKED,FAULT_BOOT,'dvs-blocked',check=check,timeout=24)
+
+
+ORDERLY=r'''
+def check_stall():
+    need(boot_id()==EXPECTED_BOOT and digest(read('/proc/cmdline').encode())==OV_ARGS
+         and read('/proc/sys/kernel/tainted')=='12800' and read('/sys/devices/system/cpu/online')=='0-7',
+         'changed incident')
+    thermal()
+    irq()
+    csi()
+    need(read('/sys/kernel/debug/exynos-thermal/emul_call')=='0' and
+         all((MODULE/n).is_dir() for n in PROTECTION),'TMU or protection')
+    for n in ('policy0','policy4'):
+        need(read(CPU/n/'scaling_governor')=='schedutil' and
+             tuple(map(int,read(CPU/n/'scaling_available_frequencies').split()))==FREQUENCIES,'DVFS')
+    need(all(read(MODULE/'ems/parameters'/n)==v for n,v in
+             [('scheduler_ready','Y'),('tables_ready','Y'),('provider_ready','Y'),('policy_failed','N')]),
+         'EMS')
+    need(read('/sys/fs/ext4/mmcblk0p24/errors_count')=='0' and
+         read('/sys/block/mmcblk0boot1/force_ro')=='1' and cis()==5 and
+         read('/sys/class/udc/13600000.dwc3/state')=='configured','storage, stream or console')
+    rail(rail_path(),True)
+    need(command('systemctl','show','e850-dvs','-p','MainPID','--value')=='1183' and
+         read('/proc/1183/wchan')=='kthread_stop' and
+         'is_group_task_stop' in read('/proc/1183/stack'),'stall changed')
+    need(not any(os.readlink(p).startswith('/dev/video') for p in Path('/proc/1183/fd').iterdir()),
+         'open video descriptor')
+
+
+try:
+    check_stall()
+    app=trusted_application()
+    need(app.installed(RELEASE)==dict(boot=EXPECTED_BOOT,generation=13,phase='STARTING',release=RELEASE)
+         and app.selector.choose(app.selector.load(),'0'*64,RELEASE)=='HOLD','no new capture allowed')
+    app.original(app.ROOT)
+    app.no_sessions()
+    app.units(True,False)
+    storage()
+    log=command('dmesg','--color=never')
+    need(log.count('WARNING: CPU:')==1 and 'videobuf2-core.c:1956 __vb2_queue_cancel' in log
+         and 'E850_DVS_CIS op=4 state=5' in log and
+         not re.search(r'EXT4-fs error|I/O error|Kernel panic|Oops:|CSIS_ERR_|ITMON Report|DTP detected',log,re.I),
+         'new fault')
+    os.sync()
+    check_stall()
+    report(PERMIT)
+except Exception as exc:
+    report(dict(boot=boot_id(),ok=False,error=str(exc)[:180]))
+    raise SystemExit(74)
+'''
+
+def orderly(out,release,check):
+    permit=dict(boot=FAULT_BOOT,ok=True,release=release,action='stop-blocked-stream',nonce=secrets.token_hex(10))
+    script=trial.telemetry()+values(RELEASE=release,PERMIT=permit)+trial.TRUST+ORDERLY
+    if check:
+        return trial.serial_console(FAULT_BOOT,permit,script,None,True)
+    with (out.parent/'board.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        need(not list(out.parent.glob('run-orderly-*/commands.json')),'prior reboot attempt')
+        with trial.receive(out) as data:
+            trial.serial_console(FAULT_BOOT,permit,script,out,False)
+            print('ORDERLY_REQUEST_SENT',flush=True)
+            deadline=time.monotonic()+220
+            seen=False
+            while time.monotonic()<deadline:
+                if not seen and b'U-Boot 2026.01-dirty' in data:
+                    seen=True
+                    deadline=time.monotonic()+53
+                    print('BOOT_OBSERVED',flush=True)
+                time.sleep(.25)
+    trial.uart_proof(bytes(data))
+    print('BOOT_UART_VERIFIED',flush=True)
