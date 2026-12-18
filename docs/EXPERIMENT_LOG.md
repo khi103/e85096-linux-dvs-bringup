@@ -2590,3 +2590,31 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-history-qi55xys2/previous.out` | `2abe67f804fabad855adeac30fed1d8c0d91177c06b88f330efc3220dd98acf0` |
 | `evidence-private/run-history-qi55xys2/previous.py` | `f6bd0820e86b0b941ec4cccf3e0a86feb70a5bf0e3364108834196ad5551dcb3` |
 | `evidence-private/run-history-qi55xys2/revision` | `d5ff0e6ef63c62727c117e0582ed615a016cdb90bc5125f47540da51e4f2f105` |
+
+## 2026-12-18 15:01~15:04 KST · 직전 처리 지연과 현 부팅의 별도 저장장치 경고
+
+- b25365d의 `--hold-review`가 영구 저널의 -1 부팅 지문 일치, `analysis backlog, device queue drained`, 서비스 실패, 사용자 전원 종료 확인을 순서대로 확인했다. 이 경우 GPU IPC 종료도 기록된다. 대기열 검사가 실패한 사실과 GPU 고장을 구별한다. 버퍼별 결과는 소실돼 무손실 판정을 내리지 않는다.
+- 현 부팅의 검사는 커널 1217에서 중단됐다. UART 11.872932초의 dwmmc0 경고와 14.717411초 루트 재마운트를 확인했다. 커널 `drivers/mmc/host/dw_mmc.c`의 `dw_mci_cto_timer`가 완료 또는 오류 인터럽트 대기를 보고하는 분기다. 기존 무선 서비스의 초기 이력 판정과 대조한다. 보드의 I/O 상태와 실제 기록을 재확인하기 전에는 센서 시험으로 진행하지 않는다.
+- 호스트에서 기동기 보존 원문의 우선순위 4 단일 행, 재마운트 순서, 읽기·쓰기 루트, ext4 오류 0, 다른 저장장치 오류 없음 및 WLAN과 동일 순번·횟수인 경우만 분류하도록 변경했다. 새 경고와 운용 중 오류는 계속 차단한다. `test_guard.py` 11건, `test_protection.py` 및 고정 COM12 전송문 생성을 확인했다. 다음 실행에서 실측한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/hold_review.py` | `c577c534e21672229a8f4c456bc2e6ed87206ba21499dd6f97097d9231b958df` |
+| `tools/device_health.py` | `6f99cba223fd444525e7e3aebbd2aee9355cb886954153754d086d679ec66aeb` |
+| `tools/runtime/protection.py` | `8b4dee82b3dceb65a2e0bc51b090f38849cb39d902571ed3dd1857f80a6e0860` |
+| `tests/test_guard.py` | `7ff95dc1942c05c26a2c4331a56428ab68e51ff3543c546c59e6ab9f9a9011dd` |
+| `build/hold/guard.log` | `3c4546d50591d7d5a1cbab25e6594ac67d09d6805af2912fa404d95a69217349` |
+| `build/hold/protection.log` | `1c48616f8d8935ddfd7e90fc627eca48af0bfd8f3a39e71b9d4431b0e25e2d5e` |
+| `evidence-private/run-hold-review-hkyspq04/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-hold-review-hkyspq04/identity.out` | `7565dbf08daa2b06101ae1a893699d231d1f89b6f98717d33a53bff954d88761` |
+| `evidence-private/run-hold-review-hkyspq04/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-hold-review-hkyspq04/outcome.json` | `f072cd36e206abb3a092f0316ad60c7e05235cf33eab5944a3483730c9d6de31` |
+| `evidence-private/run-hold-review-hkyspq04/revision` | `5d2ec52b41c5e7e2ff03907f515c338272068d2a7ff7d7a4bfc5fe6a58a0a091` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/request.json` | `3d21c8c7f0b7562e7d3127c0d933c5f2428da557534551b16cf0a00677c9215c` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/result.json` | `cea158c6cf98a9bc9a72a522fdbdb20c1fa82c287753ef94ecc574a001ef2bfb` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/start-ns` | `d9704fb783c669f2fa4e63aa1bb7dffe13c420370d8014d579c3647161da13d0` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/stdout` | `279399f9d94e4e458e7bac275c2514632a07aab4752df223e593d6eab7c593f7` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/target.py` | `5e5d3ccc32ac9868b48645bf8ecd184272c5d42535270e72b74d0b9d4c7b145e` |
+| `evidence-private/dvs-hold-review-mxj4t9ik/transport.ps1` | `e52585e37ca9f0bc284c1a9d6129b242b5708ea4c192e2271313f9df530f2c9f` |

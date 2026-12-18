@@ -59,7 +59,9 @@ def review(result):
     app.selector.safe(app.RUN,0o700)
     need(not list(app.RUN.iterdir()),'unexpected service data')
     app.no_sessions()
-    result['kernel']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
+    trace={}
+    result['trace']=trace
+    result['kernel']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),trace)
     need(result['kernel'][3]==4,'hardware protection markers')
     rail(rail_path(),False)
     result['end']=state(EXPECTED_BOOT)

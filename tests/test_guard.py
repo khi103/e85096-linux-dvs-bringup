@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import acm
 from device_health import APM, EXTRA, archived_rows, irq_counts, join_records, thermal
+from device_health import early_mmc, verify_wifi_summary
 import isolated_guard as guard
 from profile_dtb import ISOLATED
 import ram_profile as ram
@@ -47,6 +48,40 @@ class KernelTests(unittest.TestCase):
         self.assertTrue(APM.fullmatch(row))
         for other in (row+" error", row.lower(), row.replace("10", "99"), row.replace("VALID", "INVALID")):
             self.assertIsNone(APM.fullmatch(other))
+
+    def test_pending_irq(self):
+        mounts='/dev/mmcblk0p24 / ext4 rw,noatime 0 0'
+        latency=b'4,1,1100,-;dwmmc_exynos 12100000.dwmmc0: Unexpected interrupt latency\n'
+        tail=b' SUBSYSTEM=platform\n DEVICE=+platform:12100000.dwmmc0\n'
+        mounted=b'6,2,1300,-;EXT4-fs (mmcblk0p24): re-mounted. Opts: (null)\n'
+        def check(row=latency,after=mounted,root=mounts,errors='0',first=self.rows[0]):
+            return early_mmc([first,row,after],root,errors)
+        self.assertEqual(check(),1)
+        self.assertEqual(check(latency+tail),1)
+        for row in (latency+tail+b' unknown\n',latency.replace(b'4,1',b'3,1'),
+                    latency.replace(b'4,1',b'4,2'),latency.replace(b'dwmmc0',b'dwmmc2')):
+            self.assertIsNone(check(row))
+        for bad in (b'',latency,mounted+b'JBD2: abort\n',mounted+b'EXT4-fs warning\n',
+                    mounted+b'mmc0: error -110\n',mounted+b'I/O error, dev mmcblk0\n'):
+            self.assertIsNone(check(after=bad))
+        self.assertIsNone(check(first=mounted))
+        self.assertIsNone(check(errors='1'))
+        self.assertIsNone(check(root=mounts.replace('rw','ro')))
+        self.assertIsNone(check(root=mounts.replace('p24','p22')))
+        self.assertIsNone(early_mmc(self.rows,mounts,'0'))
+
+    def test_pending_corroboration(self):
+        ok=('WLAN_KMSG_EARLY_MMC_REVIEW seq=1217\nWLAN_KMSG_REVIEW seq=1217 priority=4\n'
+            'WLAN_KMSG_SUMMARY apm_progress=7 review=1\nWLAN_DRIVER_READY channel=1')
+        verify_wifi_summary(ok,7,1217)
+        verify_wifi_summary(ok.split('\n',2)[2].replace('review=1','review=0'),7,None)
+        for line in (ok.replace('1217','1218'),ok.replace('priority=4','priority=3'),
+                     ok.replace('review=1','review=0'),ok+'\nWLAN_MMC_PENDING seq=1400',
+                     ok.split('\n',1)[1],ok+'\n'+ok,ok.replace('channel=1','channel=2')):
+            with self.assertRaises(RuntimeError):
+                verify_wifi_summary(line,7,1217)
+        with self.assertRaises(RuntimeError):
+            verify_wifi_summary(ok,7,None)
 
     def test_faults(self):
         for line in ("BUCK[2] OCP IRQ", "CSIS_ERR_VRESOL_MISMATCH", "CSIS_ERR_CRC_XXX",

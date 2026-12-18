@@ -30,6 +30,10 @@ EXTRA = re.compile(r'EXT4-fs error|Buffer I/O error|CSIS_ERR_|DTP detected|firmw
 APM = re.compile(r'wlbt: [0-9A-F]{8} (?:\*{13}DONE apm_ipc_protocol_setup\(void\) \\x0a|'
                  r'\*{13}\\x0a|BUCK10_LDOS Command sequence completed|APM IPC apm_proto_check_valid_ack\(\)|'
                  r'APM IPC -- CMD (?:[89]|1[0-9]|20|2[2-9]|3[0-4]) VALID !)')
+EARLY_MMC = re.compile(rb'4,\d+,\d+,-;dwmmc_exynos 12100000\.dwmmc0: Unexpected interrupt latency\n'
+                       rb'(?: SUBSYSTEM=platform\n DEVICE=\+platform:12100000\.dwmmc0\n)?')
+STORAGE_FAULT = re.compile(r'I/O error|EXT4-fs (?:error|warning)|JBD2:.*(?:error|abort)|'
+                           r'(?:mmc0:|mmcblk0:|12100000\.dwmmc0:).*(?:timeout|timed out|crc error|error -\d+)',re.I)
 
 
 def need(ok, why):
@@ -151,6 +155,33 @@ def join_records(rows, pull, trace, limit=20000):
     raise RuntimeError('kernel log limit')
 
 
+def early_mmc(rows, mounts, errors):
+    """Only one pending command IRQ *before* the archived, successful root remount."""
+    hits = [i for i, row in enumerate(rows) if b'Unexpected interrupt latency' in row]
+    if len(hits) != 1:
+        return None
+    seq = hits[0]
+    rw = [r.split() for r in mounts.splitlines() if r.split()[1:2] == ['/']]
+    if (not EARLY_MMC.fullmatch(rows[seq]) or int(rows[seq].split(b',')[1]) != seq or
+            errors != '0' or len(rw) != 1 or rw[0][:3] != ['/dev/mmcblk0p24','/','ext4'] or
+            'rw' not in rw[0][3].split(',') or
+            any(STORAGE_FAULT.search(row.decode(errors='replace')) for row in rows)):
+        return None
+    remount = [i for i,row in enumerate(rows) if re.match(
+        rb'\d+,\d+,\d+,-;EXT4-fs \(mmcblk0p24\): re-mounted\. Opts: ',row)]
+    return seq if remount and seq < remount[0] else None
+
+
+def verify_wifi_summary(summary, apm, early):
+    entries = re.findall(r'(?m)^WLAN_KMSG_SUMMARY apm_progress=(\d+) review=(\d+)$', summary)
+    reviewed = re.findall(r'(?m)^WLAN_KMSG_EARLY_MMC_REVIEW seq=(\d+)$', summary)
+    notes = re.findall(r'(?m)^WLAN_KMSG_REVIEW seq=(\d+) priority=(\d+)$', summary)
+    expected = [] if early is None else [str(early)]
+    need(entries == [(str(apm),str(len(expected)))] and reviewed == expected and
+         notes == [(n,'4') for n in expected] and 'WLAN_MMC_PENDING' not in summary and
+         'WLAN_DRIVER_READY channel=1' in summary,'WLAN progress count')
+
+
 def kmsg(fault, benign, trace, *, diagnose=False):
     unit = 'e850-wifi.service'
     begin, end = (int(command('systemctl','show',unit,'-p','ExecMain' + phase + 'TimestampMonotonic',
@@ -163,6 +194,9 @@ def kmsg(fault, benign, trace, *, diagnose=False):
          not path.stat().st_mode & 0o022 and 0 < path.stat().st_size < 8388608, 'log metadata')
     data = path.read_bytes()
     rows = archived_rows(data)
+    early = early_mmc(rows, read('/proc/mounts'), read('/sys/fs/ext4/mmcblk0p24/errors_count'))
+    if early is not None:
+        trace['early_mmc'] = dict(seq=early, sha256=digest(rows[early]))
     trace.update(archived=len(rows), startup_sha=digest(data), rotated=[])
     flags = set()
     count = 0
@@ -181,8 +215,8 @@ def kmsg(fault, benign, trace, *, diagnose=False):
         known = int(match[1]) == 0 and begin <= time_us <= end and APM.fullmatch(msg)
         if known:
             trace['apm'] += 1
-        if ((int(match[1]) % 8 <= 2 and not known)
-                or fault.search(msg) and not benign.search(msg) or EXTRA.search(msg)):
+        if ((int(match[1]) % 8 <= 2 and not known) or STORAGE_FAULT.search(msg)
+                or fault.search(msg) and not benign.search(msg) or EXTRA.search(msg) and seq != early):
             need(diagnose, 'kernel fault record ' + str(seq))
             trace['matches'] = trace.get('matches', 0) + 1
             if sum(map(len,trace.setdefault('raw', []))) + len(line) * 2 < 2400:
@@ -207,8 +241,7 @@ def kmsg(fault, benign, trace, *, diagnose=False):
     entries = re.findall(r'(?m)^WLAN_KMSG_SUMMARY apm_progress=(\d+) review=(\d+)$', summary)
     trace['driver_count'] = entries
     if not diagnose:
-        need(entries == [(str(trace['apm']), '0')] and 'WLAN_DRIVER_READY channel=1' in summary,
-             'WLAN progress count')
+        verify_wifi_summary(summary,trace['apm'],early)
     return [0, last, count, len(flags)]
 
 

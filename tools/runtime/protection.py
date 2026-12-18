@@ -354,7 +354,8 @@ class Records:
                   self.format==1 and self.settle and self.group and self.power==[1] and
                   self.transitions==[[0,1],[1,2],[2,3],[3,4]] and
                   len(self.dma)==1 and self.dma[0][1]=='on')
-        need(int(m[1])%8>2 and not device.EXTRA.search(text) and (early or combined or not BAD.search(text)) and
+        need(int(m[1])%8>2 and not device.EXTRA.search(text) and not device.STORAGE_FAULT.search(text) and
+             (early or combined or not BAD.search(text)) and
              not (self.fault.search(text) and not self.benign.search(text)),
              'kernel stop at '+str(seq))
         if combined:
