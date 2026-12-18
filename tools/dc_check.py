@@ -82,6 +82,27 @@ def validate(d,boot,release,generation,dc):
                    'power' if dc else 'icon')
 
 
+def current_session(data,boot,release):
+    """Document a cable-free observation. It alone cannot establish how the board booted."""
+    s=data['counters']
+    need(data['route']==['wlan0'] and data['usb']=='not attached' and
+         type(s['generation']) is int and 97<=s['generation']<2**32 and
+         s.get('view_us')==30000 and 'card' in s,'current wireless session')
+    return session(s,boot,release,s['generation'],s['phase'],s['source'])
+
+
+def next_power(before,boot,release):
+    previous=before['counts']
+    need(before['action']=='dc-session' and before['ok'] is True and
+         before['boot']==previous['boot']!=boot and before['release']==previous['release']==release
+         and before['generation']==previous['generation'] and before['pc']['auto'] is True
+         and before['pc']['usb']==before['pc']['uart']==0 and before['pc']['acm'] is False,
+         'need an earlier wireless session')
+    current_session(dict(counters=previous,route=before['route'],usb=before['usb']),before['boot'],release)
+    # An active session must first stop. Then ARMED, STARTING and LIVE.
+    return before['generation']+3+int(previous['phase']=='LIVE')
+
+
 def session(s,boot,release,generation,phase,source):
     need(phase in ('LIVE','STOPPED') and source in ('power','icon'),'stream type')
     need(s['boot']==boot and s['release']==release and s['generation']==generation and

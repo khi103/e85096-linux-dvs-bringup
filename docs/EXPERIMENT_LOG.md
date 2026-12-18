@@ -2467,3 +2467,23 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-icon-sample-4jdypef1/success.json` | `0be51898da27016fb922b1a78262d6d17d0f1b0d3ec281c17d6c38113f902fea` |
 | `evidence-private/run-icon-sample-6zu1uxud/success.json` | `6eda396315810d63500b4e176c55a4f6ed9aef9702acc158d05d16ed9b5ff9bb` |
 | `evidence-private/run-icon-sample-pt3ttldx/success.json` | `123da9bc4a5167251efaabb0f6c7138c0cd0277021631d0c85ae3ba9614e371a` |
+
+## 2026-12-18 14:47~14:49 KST · 무선 아이콘 재개 100과 다음 DC 검사 준비
+
+- 4baf0b9에서 PC USB 콘솔 0, 뷰어 1, 65.855210초 1266쌍, 표시 1580회, GPU 대조 105회, 숫자와 방향 동시 판독 327구간을 읽었다. 보호 최고치는 같은 서비스의 이전 촬영과 공유되므로 순간 온도에 사용하지 않는다. PC 제어기의 기존 DC 최초 시험은 UART 관찰을 전제했다. 일상 점검에서는 승인된 SSH와 기존 PC 등록만으로 현재 케이블과 연결을 검사하고 향후 다른 부팅의 세대·기동 이유·카운터 증가 검사를 구분한다. 이전 열세 가지 부적합 입력과 현재 기동의 두 기준을 포함한 모의 검사를 통과했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `df4d3669717b907bafb986c52b9f43620ca39956410afe9cea9fc1b221796a64` |
+| `tools/dc_check.py` | `d90450bc37e2f7f8c6ba7b70c5165e5a47368ec24382370efa8793f5f3ebbda2` |
+| `tests/test_dc.py` | `28337e427d985ea74c66169b5c4a750f9ee023ddae19c550cdeac54affadcb53` |
+| `build/digits/dc-current.log` | `74abd14b6980e2eef66e5f857f831a09061d2f6603cea89bf9e67992a01ac3f7` |
+| `build/digits/dc-check.log` | `72f588b01122bb3623308d27aa362dd042773ed8367678a898b93a8840ce9ca0` |
+| `evidence-private/run-icon-sample-er3xv1do/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-er3xv1do/control.out` | `9baed20943f05a19ac5e97e098ff61a828e73c8c33a04cedf41adeda7b9fd8d2` |
+| `evidence-private/run-icon-sample-er3xv1do/control.py` | `583506be31070c93b9bf2f1435fe1dd38162bfae60f2b35d2e46492d2d2825a9` |
+| `evidence-private/run-icon-sample-er3xv1do/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-er3xv1do/identity.out` | `35bdb358a30827239c2eea5be4a577ce4bef0d12054718ef67deb193859e1fc4` |
+| `evidence-private/run-icon-sample-er3xv1do/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-sample-er3xv1do/revision` | `02340df4001a4c78cd52987e0e5461040cc4ec1c43568e1e096d31b202378ff6` |
+| `evidence-private/run-icon-sample-er3xv1do/success.json` | `f29ee2d1b367e697100679777739bc0e8151811fd745671285e187c8800bec4b` |

@@ -51,7 +51,7 @@ LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26b
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
+         'repair-stream','dc-preflight','dc-live','dc-session','dc-power','digit-ready','digit-install','digit-status','digit-panel',
          'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review','irq-restore',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
@@ -440,13 +440,25 @@ def observe(action,board,release,cfg,out):
 
 
 def wireless(action,board,release,cfg,out):
-    dc=action=='dc-live'
+    dc=action in ('dc-live','dc-session','dc-power')
     boot=board['boot']
     desktop_origin(boot,release)
     need((boot!=repair.BOOT)==dc and
          all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
          set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'power-test profile')
-    if dc:
+    if action=='dc-session':
+        pc=dc_check.host(out,True)
+        code=user_code(dc_check.READ,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=True)
+        data=json.loads(ssh(cfg,out,'wifi',code))
+        counts=dc_check.current_session(data,boot,release)
+        print('WIRELESS_SESSION',counts['source'],counts['phase'],counts['generation'],
+              counts['buffers'],counts['elapsed_us'],counts['peak'],flush=True)
+        return dict(boot=boot,ok=True,release=release,generation=counts['generation'],pc=pc,
+                    route=data['route'],usb=data['usb'],counts=counts)
+    if action=='dc-power':
+        before=receipt('dc-session',release=release)
+        generation=dc_check.next_power(before,boot,release)
+    elif dc:
         shutdown=receipt('observe-off',release=release)
         if shutdown['boot']==recovery.COLD:
             before=receipt('confirm',recovery.COLD,release)
@@ -470,6 +482,8 @@ def wireless(action,board,release,cfg,out):
     code=user_code(dc_check.READ,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=dc)
     def sample(stem):
         data=json.loads(ssh(cfg,out,stem,code))
+        if action=='dc-power':
+            dc_check.current_session(data,boot,release)
         return dc_check.validate(data,boot,release,generation,dc)
     counts=sample('wifi')
     if dc:
@@ -967,7 +981,7 @@ def run(action,out):
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
-                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live',
+                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live','dc-session','dc-power',
                                    'digit-ready','digit-install','digit-status','digit-panel','digit-correct','digit-heat','digit-cool','irq-restore'))
     board=current(cfg,out,ov)
     if action=='history':
@@ -1098,7 +1112,7 @@ def run(action,out):
         print(result,flush=True)
         need(result['ok'] and result['phase']=='TESTED','passive recovery incomplete')
         result['release']=release
-    elif action in ('dc-live','dc-preflight'):
+    elif action in ('dc-live','dc-preflight','dc-session','dc-power'):
         result=wireless(action,board,release,cfg,out)
     elif action=='observe-off' and boot==recovery.COLD:
         ready=receipt('confirm',boot,release)

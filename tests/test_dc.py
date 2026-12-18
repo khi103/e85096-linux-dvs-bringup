@@ -81,6 +81,59 @@ def ready_recovery():
 
 
 ready_recovery()
+
+
+def current_cycle():
+    previous=r.irq_review.BOOT
+    release=r.PINS['install'][1]
+    current=s['boot']
+    board=dict(boot=previous,active={'e850-dvs':'active','serial-getty@ttyGS0':'inactive'},
+               modules=['fimc_is','is_cis_s5krc1s','e850_dvs_ports'])
+    origin=dict(phase='STOPPED',generation=95,prior=r.irq_review.OLD)
+    oldpc=dict(pc,acm=False,usb=0,uart=0)
+    newpc=dict(oldpc,view='4',tunnel='5')
+    cold=dict(s,release=release,generation=104,start=103,view_us=30000,
+              card=dict(located=0,digits=[0]*10,paired=0,recent=[]))
+    prior=dict(cold,boot=previous,source='icon',generation=100,start=99)
+    last=dict(cold,buffers=33,rows=4224,on=9900,off=14600,elapsed_us=2430000,shown=40,compared=10,gpu=10)
+    def data(row):
+        return dict(route=['wlan0'],usb='not attached',counters=row)
+    def read(cfg,out,stem,code):
+        assert b"panel.control('counters')" in code
+        return json.dumps(data(prior if board['boot']==previous else {'wifi':cold,'wifi-end':last}[stem]))
+    def receipt(action,boot=None,release=None):
+        assert release==cold['release']
+        if action=='irq-restore':
+            assert boot==previous
+            return origin
+        assert action=='dc-session'
+        return base
+    def power():
+        return r.wireless('dc-power',board,release,None,None)
+    with patch.object(r,'receipt',receipt),patch.object(r,'ssh',read),\
+         patch.object(r,'observe',return_value={'summary':dict(mode='LIVE_VIEW')}),\
+         patch.object(dc,'host',side_effect=lambda *_:oldpc if board['boot']==previous else newpc),\
+         redirect_stdout(io.StringIO()):
+        base=dict(r.wireless('dc-session',board,release,None,None),action='dc-session')
+        assert base['counts']==prior
+        reject(power)
+        board['boot']=current
+        assert power()['counts']==last
+        base['generation']=101
+        base['counts']=dict(prior,generation=101,phase='STOPPED')
+        assert power()['counts']==last
+        for row,key,value in [(oldpc,'acm',True),(oldpc,'uart',1),(newpc,'start','7'),
+                             (base,'usb','configured'),(base,'route',['eth0']),(cold,'source','icon'),
+                             (last,'generation',105),(last,'shown',39),(cold,'view_us',60000),
+                             (base,'ok',False),(base,'generation',103),(origin,'generation',94)]:
+            good=row[key]
+            row[key]=value
+            reject(power)
+            row[key]=good
+    print('DC_CURRENT_MOCK_PASS reference=2 cold=1 rejected=13 no_hardware=1')
+
+
+current_cycle()
 for mode in r.ICON_ACTIONS:
     code=r.icon_code(s['boot'],mode)
     compile(code,mode,'exec')
