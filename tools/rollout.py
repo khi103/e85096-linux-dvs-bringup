@@ -475,9 +475,11 @@ def wireless(action,board,release,cfg,out):
         generation=dc_check.next_power(before,boot,release)
     elif dc:
         shutdown=receipt('observe-off',release=release)
-        if shutdown['boot']==recovery.COLD:
-            before=receipt('confirm',recovery.COLD,release)
-            need(before['phase']=='READY' and before['generation']==64,'invalid passive generation')
+        if shutdown['boot'] in (recovery.COLD,hold_review.BOOT):
+            expected=112 if shutdown['boot']==hold_review.BOOT else 64
+            need((expected==112)==(release==hold_review.NEW),'shutdown release')
+            before=receipt('confirm',shutdown['boot'],release)
+            need(before['phase']=='READY' and before['generation']==expected,'invalid passive generation')
             before['pc']=shutdown['pc']
         else:
             need(shutdown['boot']==repair.BOOT,'unknown shutdown origin')
@@ -1146,11 +1148,13 @@ def run(action,out):
         result['release']=release
     elif action in ('dc-live','dc-preflight','dc-session','wifi-reference','dc-power'):
         result=wireless(action,board,release,cfg,out)
-    elif action=='observe-off' and boot==recovery.COLD:
+    elif action=='observe-off' and boot in (recovery.COLD,hold_review.BOOT):
+        expected=112 if boot==hold_review.BOOT else 64
+        need((expected==112)==(release==hold_review.NEW),'prepared shutdown release')
         ready=receipt('confirm',boot,release)
         display=receipt('view-ready',boot,release)
         need(display['at_ns']>ready['at_ns'] and display['summary']['mode']=='READY_VIEW' and
-             ready['phase']=='READY' and ready['generation']==64 and
+             ready['phase']=='READY' and ready['generation']==expected and
              all(v=='active' for v in board['active'].values()) and
              set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'passive recovery')
         result['pc']=dc_check.host(out,False)

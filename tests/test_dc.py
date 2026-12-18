@@ -46,31 +46,31 @@ dc.progress(s,dict(s,buffers=33,elapsed_us=2700000,on=12000,off=15000,shown=45,c
 reject(dc.progress,s,s)
 
 
-def ready_recovery():
+def ready_recovery(previous=r.recovery.COLD,generation=64,release=s["release"]):
     board=dict(boot=s['boot'],active={'e850-dvs':'active','serial-getty@ttyGS0':'inactive'},
                modules=['fimc_is','is_cis_s5krc1s','e850_dvs_ports'])
-    previous=r.recovery.COLD
-    ready=dict(phase='READY',boot=previous,generation=64,at_ns=11)
-    down=dict(boot=previous,generation=64,pc=pc,at_ns=12,shutdown=dict(markers=7))
+    ready=dict(phase='READY',boot=previous,generation=generation,at_ns=11)
+    down=dict(boot=previous,generation=generation,pc=pc,at_ns=12,shutdown=dict(markers=7))
     records={'confirm':ready,'observe-off':down,
              'gpu-repair':dict(boot=previous,prior=r.grepair.PRIOR,phase='TESTED',generation=63)}
+    revision=release
     def receipt(key,boot=None,release=None):
-        assert release==s['release'] and (boot is None or boot==previous)
+        assert release==revision and (boot is None or boot==previous)
         return records[key].copy()
-    first=dict(s,generation=67,start=66)
+    first=dict(s,generation=generation+3,start=generation+2,release=release)
     last=dict(first,buffers=33,rows=4224,on=9900,off=14600,elapsed_us=2430000,shown=40,compared=10,gpu=10)
     def read(cfg,out,stem,code):
         assert b"panel.control('counters')" in code
         row={'wifi':first,'wifi-end':last}[stem]
         return json.dumps(dict(route=['wlan0'],usb='not attached',counters=row))
     def run():
-        return r.wireless('dc-live',board,s['release'],None,None)
+        return r.wireless('dc-live',board,release,None,None)
     with patch.object(r,'receipt',receipt),patch.object(r,'ssh',read),\
          patch.object(r,'observe',return_value={'summary':dict(mode='LIVE_VIEW')}),\
          patch.object(dc,'host',return_value=dict(pc,view='4',tunnel='5',usb=0,uart=0)):
         with redirect_stdout(io.StringIO()):
             assert run()['counts']==last
-        reject(r.wireless,'dc-live',dict(board,boot=previous),s['release'],None,None)
+        reject(r.wireless,'dc-live',dict(board,boot=previous),release,None,None)
         for row,key,bad in [(ready,'generation',63),(down,'generation',65),
                             (down['shutdown'],'markers',6),(ready,'at_ns',13),
                             (first,'start',65),(last,'source','icon')]:
@@ -81,11 +81,12 @@ def ready_recovery():
 
 
 ready_recovery()
+ready_recovery(r.hold_review.BOOT,112,r.hold_review.NEW)
 
 
 def current_cycle():
     previous=r.irq_review.BOOT
-    release=r.PINS['install'][1]
+    release=r.hold_review.OLD
     current=s['boot']
     board=dict(boot=previous,active={'e850-dvs':'active','serial-getty@ttyGS0':'inactive'},
                modules=['fimc_is','is_cis_s5krc1s','e850_dvs_ports'])
