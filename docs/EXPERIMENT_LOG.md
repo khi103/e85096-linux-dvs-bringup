@@ -2962,3 +2962,45 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/uart_receive.py` | `74f1417fdc7797254b4659f97b561f74aa62aaaa452602fe35d7595961bfdb89` |
 | `tests/test_uart_stream.py` | `5d60cf962b583b53c713a6a2bfa7ffff5b924a5bbbafcd1d495c1bd856471ef2` |
 | `docs/SCRIPT_ENGINEERING_KO.md` | `25c4661c77a5e7fb571faf80738c91a6c03e5cc1f3a3ef11aaf134bbc9abc52d` |
+
+## 2026-12-18 16:01~16:19 KST · 전원 기동 123, 종료 124, J5 원문만 2,563줄 발췌
+
+- 사용자가 J1과 J5를 연결하고 POWER로 시작했다. 7de0781의 수신기는 입력 대기 상태에서 U-Boot를 받았다. 영상이 잘 보인다는 답을 종료 동의로 잘못 판단해 첫 수신을 닫았다. FTDI 수신기는 두 구간 모두 종료 코드 0, 오류 0바이트다. 두 외부 제어기 판정은 각각 J5 DMA 표식 부재와 종료 구간의 U-Boot 부재 때문에 실패했다. 두 파일을 하나의 연속 수신으로 인정하지 않는다.
+- 동일 부팅 e7f6efa8의 독립 dmesg 두 기록은 1,971줄이 겹쳤다. 첫 기록과 J5의 시각·내용 비교에서 공백을 정규화하면 1,826줄이 일치했다. 이 비교는 읽기용 분석이다. 수신 원본에는 다른 자료를 추가하지 않는다. 센서의 콘솔 레벨 조정은 8→5→8이며 보드의 커널 기록과 보호 감시는 유지된다. 별도 USB 보고의 LIVE 123, STOPPED 124, CSI CRC 0, 마지막 1,971쌍과 클록, 포트, 보호, Mali 348회, 대기 검사와 시스템 종료는 [별도 기록](evidence/dvs-session-20261218.md)에 구분했다.
+- 정상 정지 이후 사용자가 Power Off를 선택했다. 이전의 독립 가동 시간과 실제 시각 범위를 대조해 동기화부터 Power down까지 일곱 종료 표식을 확인했다. J1 소실 이후에도 PC 수신기 읽은 바이트 수가 3회 연속 일정할 때까지 J5를 유지했다. 454.199222초 전원 칩 출력은 상태값 앞의 NUL에서 끊겼다. 이 줄을 완성하지 않았다. 보조 CPU 정지 지연과 오프라인 CPU 배정 경고를 남겼다. 읽기 전용 커널 트리에서 확인한 smp.c SHA-256 2e7b6c068ecb83c2efc950b7ef3d652bcda07b28fb87e55ab36181c87b796054, sched/core.c 6d63340a039889b6e32b92cfed41de32efe4ab72847743bd1b1569d6106feeb8, exynos-reboot.c ad86713711baf863e5460e44641614944490e701a1a0c1e67cdf100706647870, s2mpu12-regulator.c 2b4b6bd4ca26b8050e995169c44dbddaa555f65afce7910e0ba23bc31c52d87c.
+- 사용자가 요청한 J5 원문 발췌는 `UART.txt` 하나다. 245,917바이트에서 온전한 240,507바이트를 선택했다. `uart_extract.py --check`와 `test_uart_extract.py --private`로 모든 출력 줄이 원문 바이트와 순서까지 같은지 대조했다. `test_uart_stream.py --private`, `test_shutdown_observer.py`, `test_rollout.py`, `rollout.py --check`도 통과했다. 이후 현장 수신기가 전원 칩 표식 전의 finish를 거부하고 cancel을 실패로 보존하게 했다. 두 원본을 붙여 경계만 검사한 모의 시험은 새 실측이 아니다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/uart_extract.py` | `7404bc008128827ca84ac3a633682002fc0446d116c9c8be1827704abf927013` |
+| `tests/test_uart_extract.py` | `b5feacccbd37a2545c9fdfc87a6bcdddc59b211dc21dbbda3f26ae165b449e09` |
+| `tools/uart_receive.py` | `74f1417fdc7797254b4659f97b561f74aa62aaaa452602fe35d7595961bfdb89` |
+| `tools/hardware_trial.py` | `0fc25de96ca848f15c623e2a6256d7cbba0a8a96a38aa5c07f34ebeb7481cb08` |
+| `tools/rollout.py` | `45c0b595124354cf10162de9228509dfe4532aff8ed07c0c459ef32467720899` |
+| `tools/shutdown_observer.py` | `d0cdd231378fe1be5396de87af8d5dbfd6bffd89a0d0bc5ad472fdb63329daa8` |
+| `tools/field_check.py` | `1cf9c5d4be03760ea63f606e9b26861386aa40c556e69ffc97216dda223620da` |
+| `tools/sensor_report.py` | `459490f02ecf4b60640d7be15b71144019b286f52adc5b83755cf87ea3992d7b` |
+| `tools/runtime/capture.py` | `e2e6c7e3b7c1ea02629081d6c50eb56a5d42539833357c899a35a6cdc2dff779` |
+| `docs/evidence/dvs-session-20261218.md` | `c9c0ea4f2c93046f32202568f7bbfcd8f031a80f05994cccfc09cfc2bc3f718c` |
+| `evidence-private/run-listen-boot-saybnapi/serial.uart` | `6e168dde3ed62b14ad8c55dcd8b861dc3adfc2fe81345109eaeb04e3832244b6` |
+| `evidence-private/run-listen-boot-saybnapi/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-listen-boot-b2gaevag/serial.uart` | `8c14e0da846a526500a88eba83ee9743b4ef6e2e3c414de1c6081873ac01a771` |
+| `evidence-private/run-listen-boot-b2gaevag/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-fault-log-l4eqc6gg/fault.out` | `fbc838b7f42ba6891a38dd0769a46ec20eb1d0240ebc3a4cad3b5854b85209d3` |
+| `evidence-private/run-fault-log-l4eqc6gg/fault.py` | `f9af07db9c49c04672a067b31da4ec05328e4e2ca2032e6c432b7a34f6154aa1` |
+| `evidence-private/run-fault-log-h6h6d4ko/fault.out` | `b9dc646494a57f33d9889427d9ddee85917f934eb2bf9cbfa461649f1f8cd426` |
+| `evidence-private/run-fault-log-h6h6d4ko/fault.py` | `f9af07db9c49c04672a067b31da4ec05328e4e2ca2032e6c432b7a34f6154aa1` |
+| `evidence-private/run-sensor-report-8stsyt78/status.json` | `1c9129cb81f6bcf6d400198a57b9b48137efcbd5dc2614d1c8f0401fa9947a81` |
+| `evidence-private/run-sensor-report-8stsyt78/success.json` | `d11e34c8f538312f28aa5f9e50199252be9c6cc7bd0a6318f7d3fc90c12f0bd5` |
+| `evidence-private/run-sensor-report-8stsyt78/identity.out` | `3e1e1e25fb0e920a15a03fd3bdd61f7c2692b5b9616693ae6d08bad620b8a4a8` |
+| `evidence-private/run-sensor-report-2wbxsczc/status.json` | `956e525ea95aacfb79e633b3012b00144dcb3e8ee3f3bd4c54e1603d58da8cb3` |
+| `evidence-private/run-sensor-report-2wbxsczc/success.json` | `48ecbf719f847d9884945c68fb1bd530ea99fca4989cc63825e4fca275c7f18f` |
+| `evidence-private/run-sensor-report-2wbxsczc/identity.out` | `4e46d183e627f64281139328c97bdf95d7bbb6d703b67d0964c73aa1602fd499` |
+| `evidence-private/dvs-report-vbwrvz85/target.py` | `0998e20ecd1e6c7d1af408c535444113ea643a65f7889001f1da2237af7dd25d` |
+| `evidence-private/dvs-report-vbwrvz85/result.json` | `e40d984ad9b1dee9edab4b330b3b04fe86433e1fedb6e20c9600149c2ee2af31` |
+| `evidence-private/dvs-report-xpj5wtjt/target.py` | `0998e20ecd1e6c7d1af408c535444113ea643a65f7889001f1da2237af7dd25d` |
+| `evidence-private/dvs-report-xpj5wtjt/result.json` | `2c7027b4b7090412e5a2c3aef2a26fb7b1d44dba1324554d8cdaa1cd0e2b8d60` |
+| `evidence-private/run-view-stopped-_7uva1gr/view.out` | `030cfef941e49f2ae4146ab2afbfcaa90ca4bb8976e1e9cbb37d6cf027bc42e0` |
+| `evidence-private/run-view-stopped-_7uva1gr/success.json` | `8171799b08182478ba934a2f4ccaa9f3be8f771a74d3349d515dae9f37329b31` |
+| `evidence-private/run-view-stopped-_7uva1gr/identity.out` | `13933d20f4d415f8d19afc9b80dcf1fc1618bdd562f9b9cc064529c6e661220a` |
+| `evidence-private/UART-20261218-1602/UART.txt` | `b2a76f8b1f9a9476f23afdf4c995b11b0f34bd1ae77130ecf423569edee3262b` |

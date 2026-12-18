@@ -27,6 +27,10 @@ BAD=re.compile(rb'Kernel panic|Oops:|I/O error|EXT4-fs error|Buffer I/O|'
 
 def parse(data,uptime,elapsed):
     need(0<len(data)<=4000000 and uptime>0 and 0<elapsed<250,'serial limits')
+    return validate_shutdown(data,uptime-1,uptime+elapsed+4)
+
+
+def validate_shutdown(data,lower=0,upper=float('inf')):
     need(not BAD.search(data),'shutdown, storage or reboot fault')
     times=[]
     matches=sorted((m.start(),i,m) for i,pat in enumerate(MARKERS) for m in pat.finditer(data))
@@ -35,10 +39,22 @@ def parse(data,uptime,elapsed):
          'extra shutdown marker outside a complete line')
     for _,_,match in matches:
         now=float(match[1])
-        need(uptime-1<=now<=uptime+elapsed+4 and (not times or times[-1]<now),
+        need(lower<=now<=upper and (not times or times[-1]<now),
              'unexpected shutdown time')
         times.append(now)
     return dict(markers=len(times),sync=times[0],down=times[-1],bytes=len(data),sha256=sha(data))
+
+
+def session(data):
+    """Only the J5 boot and shutdown boundaries. Live checks stay separate."""
+    trial.uart_proof(data)
+    need(trial.power_tail(data) and data.count(b'Starting kernel ...')==1 and
+         data.count(b'reboot: Power down')==1 and len(data)<=4000000,'session boundaries')
+    first=MARKERS[0].search(data)
+    need(first and data.index(b'Starting kernel ...')<data.index(b'E850_TMU_INIT COMPLETE')<first.start(),
+         'incomplete startup or shutdown')
+    # Shutdown-only limits apply to the shutdown phase, not board uptime.
+    return validate_shutdown(data[first.start():])
 
 
 def listen(out,uptime):

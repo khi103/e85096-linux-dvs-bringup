@@ -55,7 +55,7 @@ ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm
          'repair-stream','dc-preflight','dc-live','dc-session','wifi-reference','dc-power','digit-ready','digit-install','digit-status','digit-panel',
          'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review','irq-restore','hold-prepare',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
+         'listen-boot','listen-session','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
@@ -976,7 +976,7 @@ def run(action,out):
         for row in rows[1:9]:
             print(json.loads(row))
         return
-    if action in ('listen-only','listen-boot'):
+    if action in ('listen-only','listen-boot','listen-session'):
         options(False,network=True)
         with (out.parent/'board.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -988,7 +988,15 @@ def run(action,out):
                 need(sys.stdin.isatty(),'attended local terminal required')
                 with trial.receive(out,attended=True) as (data,alive):
                     print('PASSIVE_RX_ONLY waiting for local finish',flush=True)
-                    trial.wait_for_boot(data,alive)
+                    if action=='listen-session':
+                        trial.wait_for_boot(data,alive,lambda:trial.console_finish(
+                            shutdown=not trial.power_tail(data)))
+                    else:
+                        trial.wait_for_boot(data,alive)
+        if action=='listen-session':
+            shutdown_observer.session(bytes(data))
+            print('J5_RECEIVED_THROUGH_SHUTDOWN',len(data),sha(data),flush=True)
+            return
         if action=='listen-boot':
             trial.uart_proof(bytes(data))
             times=trial.stream_stamps(bytes(data))

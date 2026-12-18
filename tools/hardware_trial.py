@@ -341,12 +341,22 @@ def stream_stamps(capture):
     return found if len(found)==len(STREAM_MARKERS)+1 else []
 
 
-def console_finish():
+def console_finish(*,shutdown=False):
     if not select.select([sys.stdin],[],[],.25)[0]:
         return False
     line=sys.stdin.readline()
     need(line,'local terminal disconnected')
+    need(line.strip()!='cancel','user cancelled recording')
+    if line.strip()=='finish' and shutdown:
+        print('KEEP_RECEIVING waiting for power-off tail or local cancel',flush=True)
+        return False
     return line.strip()=='finish'
+
+
+def power_tail(data):
+    pos=data.find(b'reboot: Power down')
+    return pos>=0 and any(marker in data[pos:] for marker in
+                         (b's2mpu12_read_pwron_status :',b'exynos-reboot 11860000.reboot: Power off('))
 
 
 def wait_for_boot(data,alive,finish=console_finish):
@@ -368,6 +378,9 @@ def wait_for_boot(data,alive,finish=console_finish):
                 if tag not in announced and needle in capture:
                     announced.add(tag)
                     print('RX_SEEN',tag,previous,flush=True)
+            if 'POWER_TAIL' not in announced and power_tail(capture):
+                announced.add('POWER_TAIL')
+                print('RX_SEEN POWER_TAIL',previous,flush=True)
             if 'DMA' in announced and 'ORDER' not in announced:
                 stamps=stream_stamps(capture)
                 if stamps:
