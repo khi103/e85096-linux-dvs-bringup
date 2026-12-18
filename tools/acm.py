@@ -126,7 +126,7 @@ def parse(result, count):
     return json.loads(base64.b64decode(prefixed[9:], validate=True))
 
 
-def console(payload, boot, label, *, check, timeout=20):
+def console(payload, boot, label, *, check, timeout=20, j1_only=False):
     need(type(check) is bool, "explicit mode")
     body = (f"EXPECTED_BOOT={boot!r}\n" + payload).encode()
     ps = ps_transport(timeout)
@@ -147,12 +147,20 @@ def console(payload, boot, label, *, check, timeout=20):
     save(out, "start-ns", str(time.time_ns()).encode())
     with (out.parent / "board.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        need(Path("/dev/ttyUSB0").is_char_device(), "no WSL FTDI")
-        serial = Path("/sys/class/tty/ttyUSB0/device").resolve(strict=True)
-        usb = next(x for x in serial.parents if (x / "idVendor").is_file())
-        need((usb / "idVendor").read_text().strip() == "0403" and
-             (usb / "idProduct").read_text().strip() == "6001" and
-             (serial / "driver").resolve(strict=True).name == "ftdi_sio", "FTDI identity")
+        if j1_only:
+            # Only an attended application update. No power or boot commands.
+            devices=subprocess.check_output(['usbipd.exe','list'],timeout=12).split(b'Persisted:')[0]
+            ids=re.findall(rb'(?mi)^\s*\d+-[\d.]+\s+([0-9a-f]{4}:[0-9a-f]{4})\s+',devices.lower())
+            need(label in ('dvs-digit-ready','dvs-digit-install','dvs-digit-status') and
+                 ids.count(b'1d6b:0104')==1 and b'0403:6001' not in ids and
+                 not Path('/dev/ttyUSB0').exists(),'J1-only update')
+        else:
+            need(Path("/dev/ttyUSB0").is_char_device(), "no WSL FTDI")
+            serial = Path("/sys/class/tty/ttyUSB0/device").resolve(strict=True)
+            usb = next(x for x in serial.parents if (x / "idVendor").is_file())
+            need((usb / "idVendor").read_text().strip() == "0403" and
+                 (usb / "idProduct").read_text().strip() == "6001" and
+                 (serial / "driver").resolve(strict=True).name == "ftdi_sio", "FTDI identity")
         try:
             result = subprocess.run(argv, input=data, capture_output=True,
                                     timeout=timeout + len(lines) * 2 + 28)

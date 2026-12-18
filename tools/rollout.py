@@ -25,6 +25,7 @@ import decoder
 import dc_check
 import desktop_evidence as desktop
 import device_health
+import digit_update
 import field_check as field
 import field_repair as repair
 import hardware_trial as trial
@@ -49,7 +50,7 @@ LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'repair-stream','dc-preflight','dc-live',*ICON_ACTIONS,
+         'repair-stream','dc-preflight','dc-live','digit-ready',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -579,6 +580,7 @@ def checkall():
     recovery.probe(release,True)
     recovery.blocked(True)
     grepair.inspect(True)
+    digit_update.ready(True)
     grepair.deploy(None,package,receipt,True,user_code,ssh,remote)
     compile(user_code(dc_check.READY,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=False),'ready','exec')
     recovery_trial(recovery.COLD,release,True)
@@ -735,7 +737,7 @@ def run(action,out):
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
-                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live'))
+                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live','digit-ready'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -763,7 +765,17 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('boot','files','protection')},flush=True)
         need(result['ok'],'review GPU diagnostic')
         return
-    if action=='gpu-repair':
+    if action=='digit-ready':
+        need(boot==digit_update.BOOT and all(v=='active' for v in board['active'].values())
+             and set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'}
+             and receipt('icon-off',boot,digit_update.OLD)['generation']==71
+             and receipt('view-stopped',boot,digit_update.OLD)['summary']['mode']=='IDLE_AFTER_STREAM',
+             'expected stopped desktop')
+        result=digit_update.ready()
+        print('DIGIT_PRECHECK',result,flush=True)
+        need(result['ok'],'incomplete desktop review')
+        result['release']=digit_update.OLD
+    elif action=='gpu-repair':
         result=grepair.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print('PASSIVE_REPAIR',result,flush=True)

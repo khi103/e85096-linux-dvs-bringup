@@ -1673,3 +1673,14 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `docs/dvs-digits-slow.gif` | `bb8220e978423926546c6c6c60beb743978c0e0e05d677dd6b8acc4a9108adee` |
 | `docs/dvs-digits.gif` | `49679527c0efdb2f07ad7a62bc59dcb5f7a28109d53ec6520ff21f00f38ce417` |
 | `build/phone/video-all.log` | `02ce70915573cf0f03b9d145fffda804825f716f86eb6bc8d1bb66df7137d323` |
+
+## 2026-12-18 13:46 KST · J1 전용 앱 점검 준비
+
+- 배포 전 구문 검사를 통과했다. 앱 전용 진입점은 보드 USB 한 개와 FTDI 없음, 등록된 COM12 한 개만 허용한다. 기존 부팅·종료 작업은 UART 조건을 유지한다. 기존 설치 66f96960과 정상 정지, 센서 전원·CSI·커널 이력을 읽어 확인한다. 이 시점까지 실제 관리자 점검은 하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/acm.py` | `6e347ee55c914ca3de00e28e3b8523a85fcb409dedf23c394dba15bd0b5c8325` |
+| `tools/digit_update.py` | `10a5728e7fa0edfb8eb85ee1a177adf4153c8009368360d33931516580d9f25a` |
+| `tools/rollout.py` | `6d494a2dc93c9f88f25929ce1bd57cc96e06239895b95ab37abfc30a3f43bcfc` |
+| `build/digits/precheck.log` | `ca866d706c6f5b631100897d750155b69167b41921dc65d57bca5c2f1ee3b546` |
