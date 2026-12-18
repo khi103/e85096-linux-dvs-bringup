@@ -11,6 +11,32 @@ LABELS = ('walk','sit_down','stand_up','bend','lie_down','fast_down','wave','oth
 WIDTH = 12
 DIM = 19
 MODEL = Path(__file__).resolve().with_name('motion.json')
+DIRECTIONS = ('left','right','up','down')
+
+
+def direction(history):
+    """Require three consecutive displacements along one axis in display coordinates."""
+    if len(history)<4:
+        return 'waiting'
+    points=[p[:2] for p in list(history)[-4:]]
+    dx,dy=(points[-1][i]-points[0][i] for i in (0,1))
+    axis=int(abs(dy)>abs(dx))
+    main,cross=(dy,dx) if axis else (dx,dy)
+    if abs(main)<3 or abs(main)<1.6*abs(cross):
+        return 'unclear'
+    steps=[b[axis]-a[axis] for a,b in zip(points,points[1:])]
+    if any(v*main<0 for v in steps) or sum(abs(v)>=.5 for v in steps)<2:
+        return 'unclear'
+    return DIRECTIONS[2*axis+int(main>0)]
+
+
+def polarity(on,off):
+    total=on+off
+    if total<100:
+        return 'low'
+    if 5*max(on,off)<3*total:
+        return 'mixed'
+    return 'on' if on>off else 'off'
 
 
 class Spatial:
@@ -96,6 +122,7 @@ class Motion:
         self.previous_us=frame.us
         status,obs=self.spatial.read(frame.grid)
         result=dict(label='quiet' if not status else 'multiple' if status==2 else 'tracking',
+                    direction='none',zone=None,polarity=polarity(frame.on,frame.off),
                     gap=0,box=[],background=int(obs[8]),training='synthetic',inferences=self.count)
         if status!=1:
             self.history.clear()
@@ -110,6 +137,8 @@ class Motion:
                 self.candidates.clear()
         self.last=obs
         self.history.append(obs)
+        result['zone']=int(obs[1]*3/120)*3+int(obs[0]*3/160)
+        result['direction']=direction(self.history)
         if len(self.history)==WIDTH:
             label,margin=predict(self.model,features(self.history))
             self.count+=1

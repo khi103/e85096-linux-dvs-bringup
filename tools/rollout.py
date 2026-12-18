@@ -37,17 +37,17 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('a13d6b3f0ef59545359c238b82028f070bcd7a38f800754eb8a4ce6fc997619b',
-              'b8acf8f9fb02f4936d8f30eb1be881caedf6e78b39d00b2e341c1c8fb5f348eb'),
-    'install':('2ee07928c95356f45d3bb465d5f30e1a4e55617c8a110f4c4651160118bf5c7a',
-               'd4eef9696fe5980367a381a0210d13de111326b87f512b79a9fc4ae83db9d79b'),
+    'replay':('c222e1cfd4e311d89292e98e7b993b3199b847524ff20f5b132717ee44f69180',
+              'aaabcf0d59407057ad0fec367dc0190aab0491e087b10583d89667fc5dd3093e'),
+    'install':('3ef81cc9459b74ff6d16d4b5a5c4caec14bedd757412b110366fbdd3f5546b00',
+               '7b0b7978155b31000bbf9d9270888ebc36fcad87e7f53651eb669f26418a66be'),
 }
 LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'repair-icon',*ICON_ACTIONS,
+         'repair-stream',*ICON_ACTIONS,
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -259,11 +259,16 @@ if ACTION=='preview':
         for i,(x,y) in enumerate(dots):
             offset=3*(y*panel.W+x)
             rgb[offset:offset+3]=bytes((249,109,90) if i==1 else (37,233,222))
-        d=dict(mode='LIVE',hint='',link='fixture',buffers_s=0,fps=0,on=0,off=0,kept=0,label='',
+        d=dict(mode='LIVE',hint='',link='fixture',buffers_s=0,fps=0,on=0,off=0,kept=100,label='',
+               direction='right',zone=5,polarity='off',on_percent=40,
                hw=dict(load=[None]*8,khz=[546000]*2,gpu=None,gpu_khz=0,
                        temps=dict(LITTLE0=40000,LITTLE1=40000,G3D=40000)),
                renderer=dict(backend='test',gpu=0,kernel_us=0,gpu_us=0))
         v.draw(d,bytes(rgb))
+        need(v.canvas.itemcget(v.items['direction'],'text')=='Move   Right' and
+             v.canvas.itemcget(v.zones[5],'fill')==panel.GOLD and
+             v.canvas.bbox(v.items['direction'])[2]<370 and v.canvas.bbox(v.items['kept'])[0]>290 and
+             v.canvas.itemcget(v.items['kept'],'text').startswith('OFF+'),'classification panel')
         for choice in (0,2,1):
             v.choose(choice)
             v.draw(d,bytes(rgb))
@@ -285,7 +290,7 @@ if ACTION=='preview':
         window.destroy()
 if ACTION in ('on','off'):
     start=ACTION=='on'
-    need(phase==('STOPPED' if start else 'LIVE') and generation>=39,'wrong start state')
+    need(phase==('STOPPED' if start else 'LIVE') and generation>=52,'wrong start state')
     expected=('LIVE',generation+2) if start else ('STOPPED',generation+1)
     response=subprocess.check_output(['/usr/bin/python3','-IB',str(path),'--'+ACTION],
                                       timeout=6,text=True).strip()
@@ -311,8 +316,8 @@ def icon_code(boot,action):
 
 
 def desktop_origin(boot,release):
-    origin=receipt('repair-icon',repair.BOOT,release)
-    need(origin.get('prior')==repair.FIRST_UI and origin['phase']=='STOPPED' and origin['generation']==39,
+    origin=receipt('repair-stream',repair.BOOT,release)
+    need(origin.get('prior')==repair.ICON_RELEASE and origin['phase']=='STOPPED' and origin['generation']==52,
          'new boot and desktop deployment required')
     return recovery.FAULT_BOOT if boot==repair.BOOT else repair.BOOT
 
@@ -369,10 +374,10 @@ def read_report(board,release,out):
     row=sensor_report.probe(boot,previous,release,False)
     if not row['ok']:
         print('SENSOR_REPORT_STOP',row.get('phase'),row.get('error'),flush=True)
-    raw,summary=sensor_report.verify(row,boot,previous,release,dtb,ready_generation=39)
+    raw,summary=sensor_report.verify(row,boot,previous,release,dtb,ready_generation=52)
     if boot==repair.BOOT:
         need(summary['source']=='icon' and
-             (summary['generation']-41)%3==int(summary['state']=='STOPPED'),'desktop sequence')
+             (summary['generation']-54)%3==int(summary['state']=='STOPPED'),'desktop sequence')
     acm.save(out,'status.json',raw)
     print('SENSOR_REPORT',summary,flush=True)
     return dict(boot=boot,ok=True,release=release,summary=summary,sha256=sha(raw))
@@ -639,11 +644,11 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('files','boot','selection')},flush=True)
         need(result['ok'],'stopped-state audit incomplete')
         return
-    if action=='repair-icon':
+    if action=='repair-stream':
         result=repair.desktop_upgrade(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print(result,flush=True)
-        need(result['ok'] and result['phase']=='STOPPED' and result['generation']==39 and
+        need(result['ok'] and result['phase']=='STOPPED' and result['generation']==52 and
              result['release']==release,'desktop repair incomplete')
     elif action in ICON_ACTIONS:
         desktop_origin(boot,release)

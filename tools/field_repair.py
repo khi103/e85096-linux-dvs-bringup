@@ -474,6 +474,8 @@ def queue_step(mode,board,package,receipt,check,user_code,ssh,remote,cfg=None,ou
 BANDS='2c5df0e597462229b5fec88f53ba5bb04502de8fd47b5928b68e7bca87cae798'
 FIRST_UI='88de9d832cc52c857bb8f295c2171270d5fe053ebc1cc61d8bdedd3872e71022'
 STOPPED='79939a7599167e210312dceabc3789bdab0e73ecb063777b4408cd19c6ece4a9'
+ICON_RELEASE='d4eef9696fe5980367a381a0210d13de111326b87f512b79a9fc4ae83db9d79b'
+AUDIT_51='29e2cb689e6d9f59b9bcf15f1cbd0b35102b45104eaa185feccb89836ff61c7f'
 
 DESKTOP=r'''
 def desktop_upgrade(result):
@@ -488,7 +490,7 @@ def desktop_upgrade(result):
     app=trusted_application()
     sel=app.selector
     root,base,run=app.ROOT,app.STATE,app.RUN
-    current=dict(boot=EXPECTED_BOOT,release=RELEASE,generation=38,phase='FAILED')
+    current=dict(boot=EXPECTED_BOOT,release=RELEASE,generation=51,phase='FAILED')
     need(EXPECTED_BOOT==FIELD_BOOT and app.installed(RELEASE)==current,'unexpected selection')
     app.original(root)
     storage()
@@ -501,18 +503,39 @@ def desktop_upgrade(result):
          not command('systemctl','list-jobs','--no-legend','--no-pager') and
          [l.split()[0] for l in command('systemctl','--failed','--plain','--no-legend',
          '--no-pager').splitlines()]==[app.SERVICE],'foreign jobs or failures')
-    for name in ('failure.json','protection.json','events.kmsg','last.kmsg','heartbeat.json'):
-        sel.trusted(run/name)
+    dirs={'stopped-39','stopped-42','stopped-45','stopped-48'}
+    def inventory():
+        found={}
+        for path in run.iterdir():
+            if path.name in dirs:
+                sel.safe(path,0o700)
+                for child in path.iterdir():
+                    sel.trusted(child)
+                    found[path.name+'/'+child.name]=actual(child)
+            else:
+                sel.trusted(path)
+                found[path.name]=actual(path)
+        need(found==FILES,'changed capture archive')
+    inventory()
     prior=json.loads((run/'failure.json').read_bytes())
     observed=json.loads((run/'protection.json').read_bytes())
     record=observed['kernel']
     result.update(previous_error=prior['first'],previous_power=record['power'],
                   previous_cis=record['cis'],previous_dma=record['dma'],prior_phase=prior['at'])
-    need(prior['at']=='STARTING' and prior['boot']==EXPECTED_BOOT and
-         prior['first']=='RuntimeError: frequency or utilization range' and not record['power'] and
-         not record['cis'] and not record['dma'] and observed['states']==[5] and
-         not (run/'status.json').exists() and actual(base/'stopped-35/status.json')==STATUS,
-         'unreviewed failure or sensor activity')
+    snapshot=json.loads((run/'status.json').read_bytes())
+    need(prior['at']=='LIVE' and prior['boot']==EXPECTED_BOOT and
+         prior['first']=='RuntimeError: kernel stop at 3559' and prior['reason']=='kernel stop at 3560'
+         and record['last']==3560 and record['power']==[1] and record['dma']==[[2,'on']]
+         and record['cis']==[[i,i+1] for i in range(5)] and not observed['done']
+         and max(observed['peak'].values())<76000 and observed['max_gap_ms']<800
+         and snapshot['source']=='icon' and snapshot['start']==49 and snapshot['state']=='LIVE'
+         and snapshot['stats']['counters']['buffers']==808 and snapshot['stats']['verified']
+         and actual(base/'stopped-35/status.json')==STATUS,'unreviewed failure or sensor activity')
+    rows=(run/'last.kmsg').read_bytes().splitlines()
+    for n,marker in enumerate((b'Sensor Stream Off',b'E850_DVS_CIS op=4 state=5',
+              b'is_sensor_front_stop():0',b'queued buffer is not empty',b'NDONE(5, EF)'),3556):
+        need(b','+str(n).encode()+b',' in rows[n-3561] and marker in rows[n-3561],
+             'unexpected stop sequence')
     flags=[]
     for _ in range(6):
         check()
@@ -531,10 +554,10 @@ def desktop_upgrade(result):
     need(command('systemctl','show',app.SERVICE,'-p','Restart','--value')=='no' and
          command('systemctl','show',app.SERVICE,'-p','SendSIGKILL','--value')=='no','stop policy')
     candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
-    archived=run.with_name('.e850-dvs-failure-38')
-    approval=base/'desktop-review-39.json'
-    prev=base/'failure-38'
-    for path in (candidate,archived,approval,base/'desktop-consumed-39.json',prev):
+    archived=run.with_name('.e850-dvs-failure-51')
+    approval=base/'desktop-review-52.json'
+    prev=base/'failure-51'
+    for path in (candidate,archived,approval,base/'desktop-consumed-52.json',prev):
         need(not os.path.lexists(path),'prior desktop update')
 '''+READ+r'''
     temp=run.parent/('e850-dvs-desktop-'+TOKEN)
@@ -543,7 +566,7 @@ def desktop_upgrade(result):
     old=json.loads((root/'manifest.json').read_bytes())['files']
     new=json.loads((temp/'manifest.json').read_bytes())['files']
     need(old.keys()==new.keys() and {n for n in old if new[n]!=old[n]}==
-         {'boot.py','panel.py','protection.py'},
+         {'boot.py','panel.py','protection.py','capture.py','motion.py','pipeline.py'},
          'desktop change boundary')
     space=os.statvfs(root.parent)
     need(space.f_frsize*space.f_bavail>96*1024*1024,'disk space')
@@ -555,20 +578,23 @@ def desktop_upgrade(result):
         if name.endswith('.py'):
             compile(blob,name,'exec')
         app.create(candidate/name,blob,0o644 if name in app.PUBLIC else 0o600)
-    pending=dict(current,phase='STOPPED',generation=39,release=NEW)
+    pending=dict(current,phase='STOPPED',generation=52,release=NEW)
     with app.capture.exclusive(),sel.locked():
         check()
         unowned()
         need(app.installed(RELEASE)==current and app.props(app.SERVICE)['ActiveState']=='failed'
              and app.props(app.SERVICE)['MainPID']=='0','failed service changed')
         result['phase']='archiving'
+        inventory()
         app.new_directory(prev,0o700)
         sel.atomic(prev/'selection.json',current)
-        for name in ('failure.json','last.kmsg','heartbeat.json','events.kmsg','protection.json'):
+        for name in sorted(dirs):
+            app.new_directory(prev/name,0o700)
+        for name,want in FILES.items():
             check()
             sel.trusted(run/name)
             app.create(prev/name,(run/name).read_bytes(),0o600)
-            need(actual(run/name)==actual(prev/name),'prior record')
+            need(actual(run/name)==actual(prev/name)==want,'prior record')
         sel.atomic(approval,dict(selection=pending,retained=actual(log)))
         check()
         swap(candidate,root)
@@ -593,11 +619,13 @@ def desktop_upgrade(result):
     preview=json.loads((run/'display.json').read_bytes())
     need(preview['screen']['renderer']['compared']==6 and preview['screen']['shown']==1 and
          not preview['protection']['kernel']['power'],'passive desktop check')
-    result.update(missing=preview['protection']['missing_gpu'],pairs=6)
+    need(preview['queue']['words']==8388608 and preview['queue']['bands']==4 and
+         preview['queue']['peak']<56 and not preview['protection']['kernel']['dma'],'queue proof')
+    result.update(missing=preview['protection']['missing_gpu'],pairs=6,queue=preview['queue'])
     app.original(root)
     modules(notes,True)
     unowned()
-    result.update(end=state(EXPECTED_BOOT),phase='STOPPED',generation=39)
+    result.update(end=state(EXPECTED_BOOT),phase='STOPPED',generation=52)
 
 
 run_checked(desktop_upgrade,EXPECTED_BOOT)
@@ -609,21 +637,22 @@ def desktop_upgrade(board,package,receipt,check,user_code,ssh,remote,cfg=None,ou
     token=secrets.token_hex(8)
     send=user_code(RETAIN_SEND,BOOT,TOKEN=token,SIZE=len(data),SHA=digest)
     remote(send)
+    files={'entry'+str(i):'0'*64 for i in range(14)}
     if not check:
-        installed=receipt('install-icon',BOOT,FIRST_UI)
+        audit=json.loads(baseline.check_file(acm.ROOT/'evidence-private/dvs-field-audit-4__zonxr/result.json',
+                                            AUDIT_51))
+        files=audit['files']
+        installed=receipt('repair-icon',BOOT,ICON_RELEASE)
         failed=receipt('status',BOOT)
-        need(installed['generation']==36 and installed['prior']==BANDS and
-             (failed['phase'],failed['generation'],failed['recorded_release'])==('FAILED',38,FIRST_UI)
-             and failed['failure']['first']=='RuntimeError: frequency or utilization range',
-             'failed startup report')
-        prior=receipt('sensor-report',BOOT,BANDS)
-        idle=receipt('view-stopped',BOOT,BANDS)
-        need(prior['summary']['state']=='STOPPED' and prior['summary']['generation']==35 and
-             prior['sha256']==STOPPED and idle['summary']['mode']=='IDLE_AFTER_STREAM' and
-             idle['at_ns']>prior['at_ns'] and board['boot']==BOOT and release!=BANDS and
+        need(installed['generation']==39 and installed['prior']==FIRST_UI and
+             (failed['phase'],failed['generation'],failed['recorded_release'])==('FAILED',51,ICON_RELEASE)
+             and failed['failure']==audit['failure'] and failed['rail']==['disabled','0'] and
+             audit['ok'] and len(files)==14 and audit['selection']==dict(boot=BOOT,phase='FAILED',
+             generation=51,release=ICON_RELEASE),'failed stream report')
+        need(board['boot']==BOOT and release!=ICON_RELEASE and
              set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'} and
              board['active']['e850-dvs']=='failed' and all(v=='active' for k,v in board['active'].items() if k!='e850-dvs'),'unverified idle')
         need(ssh(cfg,out,'send',send,base64.b64encode(data)).strip()==digest.encode(),'transfer')
-    code=(trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=FIRST_UI,NEW=release,
+    code=(trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=ICON_RELEASE,NEW=release,FILES=files,
          TOKEN=token,SIZE=len(data),SHA=digest,STATUS=STOPPED)+trial.TRUST+staging.UNPACK+SWAP+DESKTOP)
-    return acm.console(code,BOOT,'dvs-repair-icon',check=check,timeout=110)
+    return acm.console(code,BOOT,'dvs-repair-stream',check=check,timeout=110)

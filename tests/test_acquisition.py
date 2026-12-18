@@ -439,6 +439,7 @@ def main():
     packet=bytes(decoder.DMA)
     for i in range(64):
         fifo.submit(packet,i,False)
+        assert fifo.stopping()==(i>=55)
     reject(lambda:fifo.submit(packet,64,False),'queue full')
     reject(lambda:fifo.submit(bytearray(packet),33,False),'independent DMA copy')
     data,_,release=rollout.package('install')

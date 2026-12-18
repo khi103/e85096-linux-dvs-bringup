@@ -1,5 +1,6 @@
 """Local fixture for same-boot DVS control. Never accesses real X11 or hardware."""
 import os
+import json
 from pathlib import Path
 import io
 import sys
@@ -49,8 +50,25 @@ def exercise(base):
         assert sel.choose(start,'3'*64,start['release'])=='HOLD'
         reject(lambda:sel.manual_start(stopped,(stopped,time.monotonic())),'invalid desktop')
         live=sel.update(start,'LIVE',guard.boot)
+        assert switch.request(b'counters')=='UNAVAILABLE'
+        doc=dict(state='LIVE',release=live['release'],boot=guard.boot,source='icon',start=37,
+                 stats=dict(verified=True,windows=3,directions={'right':3},zones=[0,0,0,0,0,3,0,0,0],
+                            polarities={'on':3},counters=dict(buffers=16,rows=2048,on=1000,off=20,
+                                                           elapsed_us=185000,error=0)),
+                 screen=dict(shown=3,renderer=dict(preferred='CPU',gpu=7,compared=7)),
+                 protection=dict(done=False,kernel=dict(power=[1],dma=[[2,'on']]),
+                                 peak={'CPU':43000},max_gap_ms=106),queue=dict(peak=1))
+        sel.atomic(sel.RUN/'status.json',doc)
+        msg=switch.request(b'counters')
+        assert len(msg)<2048 and json.loads(msg)['directions']=={'right':3}
+        with patch.object(time,'time',return_value=time.time()+16):
+            assert switch.request(b'counters')=='UNAVAILABLE'
+        sel.atomic(sel.RUN/'status.json',dict(doc,start=34))
+        assert switch.request(b'counters')=='UNAVAILABLE'
+        sel.atomic(sel.RUN/'status.json',doc)
         assert switch.request(b'on')=='BUSY' and not stop.is_set()
         assert switch.request(b'off')=='STOPPING' and stop.is_set()
+        assert switch.request(b'counters')=='UNAVAILABLE'
         assert switch.request(b'off')=='BUSY'
         stopped=sel.update(live,'STOPPED',guard.boot)
         reject(lambda:switch.request(b'on'),'heartbeat')
@@ -78,6 +96,11 @@ def exercise(base):
     assert watch.records.binding==list(range(5)) and not watch.records.transitions
     assert (sel.RUN/'stopped-39/events.kmsg').read_bytes()==b'old fixture'
     watch.out.close()
+    watch.remember('analysis',RuntimeError('first'),tag=981)
+    watch.remember('watchdog',RuntimeError('cleanup'))
+    watch.remember('acquisition',RuntimeError('close'),vc0=982)
+    assert watch.incident['error']=='RuntimeError: first' and watch.incident['tag']==981
+    assert watch.incident['context']['acquisition']['vc0']==982
 
 
 def display(base):

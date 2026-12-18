@@ -338,6 +338,8 @@ class Guard:
         self.lock=threading.Lock()
         self.done=threading.Event()
         self.error=None
+        self.incident=None
+        self.incident_lock=threading.Lock()
         self.peak={}
         self.phase='idle'
         self.samples=0
@@ -466,11 +468,21 @@ class Guard:
             self.last_at=now
             self.samples+=1
 
+    def remember(self,stage,error,**detail):
+        # This must run before STREAMOFF and worker cleanup can raise other errors.
+        with self.incident_lock:
+            if self.incident is None:
+                self.incident=dict(stage=stage,phase=self.phase,at_ns=time.monotonic_ns(),
+                                   error=type(error).__name__+': '+str(error)[:160],**detail)
+            elif detail:
+                self.incident.setdefault('context',{}).setdefault(stage,detail)
+
     def watchdog(self):
         try:
             while not self.done.wait(.09):
                 self.sample()
         except BaseException as e:
+            self.remember('watchdog',e)
             self.error=e
 
     def check(self):
@@ -594,6 +606,8 @@ class Guard:
                     missing_gpu=getattr(self.meter,'missing_gpu',0))
 
     def __exit__(self,typ,value,tb):
+        if value is not None:
+            self.remember('service',value)
         self.done.set()
         self.watch.join(3)
         try:

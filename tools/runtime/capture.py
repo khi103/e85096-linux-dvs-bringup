@@ -249,8 +249,17 @@ def run(guard, lib, consume, stopping):
     # Keep the common exclusion lock through final PM and regulator validation.
     with exclusive():
         guard.start_capture()
+        leader=vc=None
+        @contextmanager
+        def before_cleanup():
+            try:
+                yield
+            except BaseException as error:
+                guard.remember('acquisition',error,ss1=leader.frames if leader else None,
+                               vc0=vc.frames if vc else None,tag=vc.previous if vc else None)
+                raise
         try:
-            with console(), ExitStack() as buffers, ExitStack() as devices:
+            with console(), ExitStack() as buffers, ExitStack() as devices, before_cleanup():
                 uncached, cached = (descriptor(buffers, '/dev/dma_heap/'+name, os.O_RDWR,
                                     '/sys/class/dma_heap/'+name+'/dev')
                                     for name in ('system-uncached','system'))

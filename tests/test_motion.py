@@ -14,6 +14,34 @@ import motion
 import scene
 
 
+def directions(lib):
+    def sample(m,points):
+        a=array('I',[0])*(2*decoder.GRID)
+        for x,y in points:
+            for dy in range(6):
+                for dx in range(6):
+                    a[(y+dy)*160+x+dx]=8
+        return m.step(decoder.Slice(m.previous_us+60000,b'',a.tobytes(),sum(a),0,sum(a)))
+    for label,dx,dy in [('left',-2,0),('right',2,0),('up',0,-2),('down',0,2),
+                        ('unclear',0,0),('unclear',2,2)]:
+        m=motion.Motion(lib)
+        frames=[sample(m,[(76+i*dx,56+i*dy)]) for i in range(4)]
+        assert all(f['direction']=='waiting' and f['zone']==4 for f in frames[:3])
+        assert frames[-1]['direction']==label and frames[-1]['polarity']=='on'
+        ambiguous=sample(m,[(16,32),(80,56)])
+        assert ambiguous['zone'] is None and ambiguous['direction']=='none'
+        assert sample(m,[(78,56)])['direction']=='waiting'
+        assert sample(m,[])['zone'] is None
+    m=motion.Motion(lib)
+    for i in range(9):
+        f=sample(m,[(12+i%3*58,12+i//3*40)])
+        assert f['zone']==i and f['direction']=='waiting'
+    assert motion.direction([(10,8),(14,8),(12,8),(15,8)])=='unclear'
+    assert [motion.polarity(*x) for x in [(0,0),(99,0),(60,40),(40,60),(59,41),(41,59)]]==[
+        'low','low','on','off','mixed','mixed']
+    print('DIRECTION_MOCK_PASS axes=4 zones=9 polarity=6 diagonal=1 reversal=1 loss=1')
+
+
 def stressed(spatial,model,seed):
     rng=Random(seed)
     report={}
@@ -56,6 +84,7 @@ def stressed(spatial,model,seed):
 
 def main():
     lib=decoder.native(ROOT/'build/exercises/host.so')
+    directions(lib)
     m=motion.Motion(lib)
     assert motion.predict(m.model,[20]*motion.DIM)==('uncertain',0.)
     for n in range(1,17):

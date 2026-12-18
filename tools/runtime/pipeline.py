@@ -32,6 +32,9 @@ class Engine:
         self.guard=guard
         self.simulated=simulated
         self.seen=Counter()
+        self.directions=Counter()
+        self.polarities=Counter()
+        self.zones=[0]*9
         self.last_action=None
         self.verified=False
         self.first_tag=None
@@ -72,6 +75,10 @@ class Engine:
             action=self.classifier.step(frame)
             label=action['label']
             self.seen[label]+=1
+            self.directions[action['direction']]+=1
+            self.polarities[action['polarity']]+=1
+            if action['zone'] is not None:
+                self.zones[action['zone']]+=1
             if label in motion.LABELS:
                 self.last_action=(frame.us,label)
             events=frame.on+frame.off
@@ -91,6 +98,8 @@ class Engine:
             if draining:
                 hint='Returning buffers'
             d=dict(mode=mode,hint=hint,link=link,label=label,box=action['box'],
+                   direction=action['direction'],zone=action['zone'],polarity=action['polarity'],
+                   on_percent=round(100*frame.on/max(1,events)),
                    on=round(frame.on/.06),off=round(frame.off/.06),
                    kept=round(100*frame.kept/max(1,events)),buffers_s=round(self.rate,1),
                    us=frame.us)
@@ -100,6 +109,7 @@ class Engine:
 
     def summary(self):
         return dict(counters=self.decoder.metrics(),windows=self.decoder.windows,
+                    directions=dict(self.directions),polarities=dict(self.polarities),zones=self.zones[:],
                     inferences=self.classifier.count,labels=dict(self.seen),first=self.first_tag,
                     last=self.previous,first_live=self.first_live,verified=self.verified,
                     events_range=[self.minimum,self.maximum],max_decode_us=self.decoder.maximum_ns//1000)
@@ -258,6 +268,7 @@ class Analysis:
         self.process=process
         self.stop=stop
         self.queue=queue.Queue(64)
+        self.pressure=False
         self.error=None
         self.cancel=threading.Event()
         self.worker=threading.Thread(target=self.run,name='DVS decode',daemon=True)
@@ -279,7 +290,7 @@ class Analysis:
     def stopping(self):
         if self.error is not None:
             raise self.error
-        return self.stop.is_set()
+        return self.stop.is_set() or self.pressure
 
     def submit(self,payload,tag,drain):
         self.stopping()
@@ -293,6 +304,10 @@ class Analysis:
         except queue.Full as exc:
             raise RuntimeError('analysis queue full') from exc
         self.peak=max(self.peak,self.queue.qsize())
+        # Reserve space for every outstanding device pair. Do not recycle a
+        # ninth pair under pressure or silently discard a submitted payload.
+        if self.peak>=self.queue.maxsize-capture.COUNT:
+            self.pressure=True
 
     def stats(self):
         return dict(peak=self.peak,delay_us=self.delay//1000,interval_us=self.interval//1000,
@@ -363,8 +378,19 @@ def physical(guard,lib,screen,stop,save):
                           protection=guard.summary(),display_skips=latest.skipped,queue=analysis.stats(),
                           preview=engine.decoder.mode))
         need(not stop.is_set(),'cancelled before capture')
-        with Analysis(consume,stop) as analysis:
-            n=capture.run(guard,lib,analysis.submit,analysis.stopping)
+        def checked(payload,tag,draining):
+            try:
+                consume(payload,tag,draining)
+            except BaseException as error:
+                guard.remember('analysis',error,tag=tag,completed=analysis.count,queue=analysis.stats())
+                raise
+        with Analysis(checked,stop) as analysis:
+            try:
+                n=capture.run(guard,lib,analysis.submit,analysis.stopping)
+            except BaseException as error:
+                guard.remember('stream',error,completed=analysis.count,queue=analysis.stats())
+                raise
+        need(not analysis.pressure,'analysis backlog, device queue drained')
     need(n==analysis.count==engine.decoder.metrics()['buffers'] and engine.verified,'physical completion')
     return dict(state='STOPPED',stats=engine.summary(),screen=screen.summary(),
                 display_skips=latest.skipped,protection=guard.summary(),queue=analysis.stats(),

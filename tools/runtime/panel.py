@@ -91,15 +91,16 @@ def install():
 
 def control(command):
     launcher()
-    need(command in ('toggle','on','off','status'),'control action')
+    need(command in ('toggle','on','off','status','counters'),'control action')
     with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as client:
         client.settimeout(3)
         client.connect(ENDPOINT)
         need(struct.unpack('3i',client.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))[1]==0,
              'control peer')
         client.sendall(command.encode())
-        response=client.recv(128).decode('ascii')
-        need(response and len(response)<128,'control response')
+        limit=2048 if command=='counters' else 128
+        response=client.recv(limit).decode('ascii')
+        need(response and len(response)<limit,'control response')
         return response
 
 
@@ -262,7 +263,11 @@ class View:
         c=self.canvas
         self.label('',15,25,'DVS',CYAN,23,'bold')
         self.label('',77,26,'E850-96',INK,17,'bold')
-        self.label('',173,27,'S5KRC1S   /   960 × 720',DIM,12)
+        self.label('direction',211,27,'',DIM,13,'bold')
+        self.zones=[]
+        for i in range(9):
+            x,y=174+10*(i%3),13+10*(i//3)
+            self.zones.append(c.create_rectangle(x,y,x+7,y+7,outline='',fill=LINE))
         self.label('mode',484,26,'',GOLD,15,'bold','e')
         self.label('time',520,26,'',DIM,13)
         c.create_rectangle(679,10,750,42,fill=LINE,outline='#49667b',tags='stop')
@@ -344,13 +349,23 @@ class View:
             else:
                 self.update('span','')
         self.update('mode',status,color)
+        for i,cell in enumerate(self.zones):
+            self.canvas.itemconfigure(cell,fill=GOLD if live and i==d.get('zone') else LINE)
+        direction=d.get('direction','none')
+        title={'none':'No track','waiting':'Tracking','unclear':'Unclear'}.get(direction,direction.title())
+        self.update('direction','Move   '+title if live else 'S5KRC1S',
+                    GOLD if live and direction in ('left','right','up','down') else DIM)
         self.update('time',time.strftime('%H:%M:%S'))
         self.update('hint',clean(d['hint']),color)
         self.update('link',d['link'])
         self.update('rate',f"{d['buffers_s']:.1f} buf/s     {d['fps']:.1f} view/s")
         self.update('on',number(d['on'])+' /s')
         self.update('off',number(d['off'])+' /s')
-        self.update('kept',f"{d['kept']}% supported")
+        bias=d.get('polarity','low')
+        label={'on':'ON+','off':'OFF+','mixed':'Mix','low':'Low'}[bias]
+        signal=f"{label}   ON {d['on_percent']}%   ·   " if live and 'on_percent' in d else ''
+        self.update('kept',signal+f"{d['kept']}% kept",
+                    CYAN if bias=='on' else ORANGE if bias=='off' else DIM)
         self.update('action',LABELS.get(d['label'],'—'))
         previous=d.get('previous')
         self.update('method','Synthetic  /  Last '+LABELS[previous] if previous and

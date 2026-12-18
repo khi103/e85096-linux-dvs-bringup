@@ -1124,3 +1124,38 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-status-993k2106/result.json` | `b1221c0c4837a824ecd2f467f5a9a77c0a5e2a2a510fcce99670069fcc3b796a` |
 | `tools/field_repair.py` | `99b319191073199c793aa1877da01a7ae7c585eb3c21b9dc47b437bf60922cd1` |
 | `build/status51-check.log` | `3ad91203034e554244bafa0b9eb6188b83eab10b50e7768bbe66434e3601797c` |
+
+## 2026-12-18 12:13~12:23 KST · 앱 종료 증거와 방향·구역·극성 모의 검사
+
+- 192e7f50에서 기존 수동 정지 42·45·48의 891, 10,437, 368쌍과 최종 LIVE 50의 71.793302초 808쌍을 확인했다. ON 83,357,469건, OFF 73,276,942건, 1,196구간 중 여러 지점 782, 조용함 412, 단일 추적 2였다. 화면 표시 1,167회, 대기열 최대 1, 누적 최고 68°C다. 정상 정지 완료 전 앱이 종료됐다.
+- 직전 정상 표본 이후의 최초 예외는 복원하지 못했다. 커널 3556~3558은 센서 정지, 3559~3560은 남은 버퍼와 NDONE이다. 온도 초과·수신부 과부하 등은 확정할 수 없다. 원본 14개의 해시, 이전 기록과 센서 정지를 확인한 뒤에만 동일 부팅에서 대기 서비스로 교체한다. 이전 프로그램·실패 기록을 남기며 모듈 재적재는 없다.
+- PC에서 합성 격자 네 방향, 아홉 구역, 극성 경계 6종과 방향 반전·대각선·추적 소실을 점검했다. 183쌍 모의 수신, 고장 5종, 잘못된 보고 74종, 기동 모의, 제어와 만료 통계 검사 통과. 실제 사진과 실물 분류 정답은 쓰지 않았다. 배치 전이다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/dvs-field-audit-4__zonxr/target.py` | `6563728db7ad11c42eb82a87895f4ba293c65fba1685f5b576ccea8991afdb41` |
+| `evidence-private/dvs-field-audit-4__zonxr/result.json` | `29e2cb689e6d9f59b9bcf15f1cbd0b35102b45104eaa185feccb89836ff61c7f` |
+| `evidence-private/run-field-audit-00lmgyjx/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-field-audit-00lmgyjx/identity.out` | `8f43ef9adf9a92f7e4be6b97bc542ac7255ad5c0bf61b01cdff73f6d67019f81` |
+| `evidence-private/run-field-audit-00lmgyjx/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-field-audit-00lmgyjx/revision` | `c8d8c44ada128f934ca9a4cb4dc5f4ef920a469e796996b5a97c5c74c3f1ed97` |
+| `tools/field_repair.py` | `f21cfe916031a4558bef93a65b8d97ca4d8ebf35f2a172f8a9e8aa0729116795` |
+| `tools/rollout.py` | `0da782b33e3070f9fb570096e65cc82066aa020b63af15f2d24aa616783b10e7` |
+| `tools/runtime/boot.py` | `6ae4b784eb35b7078bf05b4bf39c3eaa025c16e878a5256d25c6aa411cdcc06c` |
+| `tools/runtime/capture.py` | `e2e6c7e3b7c1ea02629081d6c50eb56a5d42539833357c899a35a6cdc2dff779` |
+| `tools/runtime/motion.py` | `bf3a0908fe36c4b6d11322fe4d9b3fff58e3401cc95122000817db784c24abe1` |
+| `tools/runtime/panel.py` | `d5f876863ea7051bae1e95185c60590dbb8207f28781e85a1e1d5e783e3df12b` |
+| `tools/runtime/pipeline.py` | `c73c49d78f7d1d6a91bad114358525ef16fd26a1ce6563e1d886c5b7bb630e8b` |
+| `tools/runtime/protection.py` | `19eeebb44fa1ba3b1c4328995c398cb48e0f9ba60ac2364229ab49ab67f9d7fe` |
+| `tools/sensor_report.py` | `4387638d9f34d7836d76761b163e3978eb25852e3e058068a2afba675334eba2` |
+| `tests/test_acquisition.py` | `c40356117f61b6d348e8d7949a7b748ebe431df50e17d9baef19b4ba61bb9e25` |
+| `tests/test_icon.py` | `9002a8edfe1057ff22b5000638ed78e433326649f35c04135ac3b6ba734c63b7` |
+| `tests/test_motion.py` | `438aed787bd55d604f6a3927405d04ccdc0b2f01b3c86671fd3a6b4dfa39fd40` |
+| `build/r52-boundary.log` | `cab99d8dfe05cb6c8065cb34b3baa188fa2dfb4147b7330472568a96218be967` |
+| `build/r52-check.log` | `7044fdbc7c495413339a350b736a0bfff13a028607c2e0231f5b3a2da0de3a95` |
+| `build/r52-direction.log` | `1f19ea48af41524d7c6e9de41004a0567c9f8f76f54119261f6a5dbdf722906e` |
+| `build/r52-mock.log` | `ac2507e271e3fca475664be0e467404bb6f1a12b679f4c9018f199223ae54493` |
+| `build/r52-power.log` | `393fbaf2d9ccb06739f4f62151b05af292cb122be41db5309dcf29773675594b` |
+| `build/delivery-53150inw/install.zip` | `3ef81cc9459b74ff6d16d4b5a5c4caec14bedd757412b110366fbdd3f5546b00` |
+| `build/delivery-53150inw/receipts.json` | `32772628747cd4adf69a5d5d4f763b6aeb78992d23f24ad36df5ba25c796234b` |
+| `build/delivery-53150inw/replay.zip` | `c222e1cfd4e311d89292e98e7b993b3199b847524ff20f5b132717ee44f69180` |

@@ -180,6 +180,36 @@ class Switch:
         self.pending=None
         self.last=-10.
 
+    def counters(self,data):
+        """Read only aggregate counters from one atomic sample. No scene data."""
+        path=RUN/'status.json'
+        if (data['phase'] not in ('LIVE','STOPPED') or self.pending or
+                not path.exists() or (RUN/'failure.json').exists()):
+            return 'UNAVAILABLE'
+        selector.trusted(path)
+        with path.open('rb') as src:
+            st=os.fstat(src.fileno())
+            need(0<st.st_size<=32768,'counter size')
+            doc=json.loads(src.read(32769))
+        live=data['phase']=='LIVE'
+        if (doc['state']!=data['phase'] or doc['boot']!=data['boot'] or
+                doc['release']!=data['release'] or doc['start']+(1 if live else 2)!=data['generation'] or
+                live and (self.stop.is_set() or not 0<=time.time()-st.st_mtime<=15)):
+            return 'UNAVAILABLE'
+        stats,view,g=doc['stats'],doc['screen'],doc['protection']
+        r,k,c=view['renderer'],g['kernel'],stats['counters']
+        need(stats['verified'] and not c['error'] and g['done'] is (not live) and
+             k['power']==([1] if live else [1,0]) and len(k['dma'])==(1 if live else 2),
+             'incomplete stream counters')
+        answer=dict(data,source=doc['source'],start=doc['start'],buffers=c['buffers'],rows=c['rows'],
+                    elapsed_us=c['elapsed_us'],on=c['on'],off=c['off'],windows=stats['windows'],
+                    directions=stats['directions'],polarities=stats['polarities'],zones=stats['zones'],
+                    shown=view['shown'],preferred=r['preferred'],gpu=r['gpu'],compared=r['compared'],
+                    peak=max(g['peak'].values()),gap=g['max_gap_ms'],queue=doc['queue']['peak'])
+        self.guard.check()
+        need(selector.load()==data,'changed counters')
+        return json.dumps(answer,separators=(',',':'))
+
     def request(self,op):
         with self.lock:
             self.guard.check()
@@ -189,6 +219,8 @@ class Switch:
                 return 'UNAVAILABLE'
             if op==b'status':
                 return phase+' '+str(data['generation'])
+            if op==b'counters':
+                return self.counters(data)
             if op not in (b'on',b'off',b'toggle'):
                 return 'UNKNOWN'
             now=time.monotonic()
@@ -222,7 +254,7 @@ class Switch:
                     peer=struct.unpack('3i',conn.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
                     if peer[1]==1000:
                         conn.sendall(self.request(conn.recv(32)).encode())
-                except (OSError,RuntimeError,ValueError) as exc:
+                except (OSError,RuntimeError,ValueError,KeyError,TypeError) as exc:
                     print('E850_DVS_CONTROL',str(exc)[:120],flush=True)
 
     def __enter__(self):
@@ -315,7 +347,7 @@ def main():
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
         used=STATE/('desktop-consumed-'+suffix+'.json')
-        need(data['generation']==39 and data['release']==release and review['selection']==data
+        need(data['generation']==52 and data['release']==release and review['selection']==data
              and review['retained'] and not os.path.lexists(used),'invalid desktop upgrade')
         proof.rename(used)
         selector.directory_sync(STATE)
@@ -355,6 +387,7 @@ def main():
         nonlocal current
         current=selector.update(current,phase,boot)
 
+    monitor=None
     try:
         device.hardware(boot,device.OV_ARGS)
         protect.irq()
@@ -402,12 +435,14 @@ def main():
                 with capture.exclusive(),pipeline.ready(guard,RUN,lib) as screen:
                     screen.message('STANDBY','Checking display   /   Sensor off')
                     guard.checkpoint()
+                queue_test=pipeline.test_queue(guard,lib,stop)
                 guard.checkpoint()
                 protect.idle(guard.rail)
                 protect.unowned()
                 need(not guard.records.power and not guard.records.transitions and
                      not guard.records.dma and protect.cis()==5,'desktop preflight sensor activity')
-                selector.atomic(RUN/'display.json',dict(screen=screen.summary(),protection=guard.summary()))
+                selector.atomic(RUN/'display.json',dict(screen=screen.summary(),protection=guard.summary(),
+                                                        queue=queue_test))
             with Switch(guard,stop,shutdown):
                 source='field' if trial else 'power'
                 while True:
@@ -446,8 +481,10 @@ def main():
             while first is not None and len(chain)<20:
                 chain.append(type(first).__name__+': '+str(first)[:160])
                 first=first.__cause__ or first.__context__
+            incident=monitor.incident if monitor else None
             selector.atomic(RUN/'failure.json',dict(boot=boot,at=current['phase'],reason=str(e)[:240],
-                                                    first=chain[-1],chain=chain))
+                                                    first=incident['error'] if incident else chain[-1],
+                                                    incident=incident,chain=chain))
         raise
 
 
