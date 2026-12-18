@@ -1614,3 +1614,23 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tests/test_dc.py` | `e6e7b1e301bfb98166fc15bcbfdf87a1e9296c4d83e81ca2ce020471af9df4ef` |
 | `build/dc70-archive.log` | `029bec6206ec95b4fa90d50c0220a08f68daec95ddb7b458f24f3b9bc0f5e629` |
 | `build/dc70-static.log` | `dda83538ac3b5ced494db8fcdd7b1436306a43365b5f563cf0e560b8bf5dcd72` |
+
+## 2026-12-18 13:41 KST · 휴대전화 숫자 실험용 표적
+
+- 네 모서리와 왼쪽 위 기준점을 공통으로 둔다. 숫자 정보는 가운데 일곱 획에만 있고 페이지 번호를 인식기에 보내지 않는다. 도형 기반 PDF를 생성해 Poppler pdftoppm으로 200×320 RGB에 렌더링했다. 페이지 10개, 기준점 50개와 독립적인 7비트 숫자 표 10개가 모두 일치했다. 실제 카메라 판정은 아직 시험하지 않았다.
+- [N-MNIST 원저자 자료](https://www.garrickorchard.com/datasets/n-mnist)의 화면과 센서 사이 상대 이동 원리를 참고했다. 해당 데이터, 모델이나 판정률을 사용하지 않는다. 강의의 CIS와 DVS 차이, 참고 포크의 표시율 분리 방식을 대조했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/phone_cards.py` | `b8fc47e635779532c452e5b6685788d1ddc63a1e942441603be1af34b7ffde96` |
+| `docs/dvs-digits.pdf` | `92b4dc8262467d9d6adcf0996831e5589df25bc3316c360fe3efb1abc13acec9` |
+| `build/phone/page-01.ppm` | `a9e8c1018eff7f3fdbf215b61ba096bb172632c8dc797900a73d4a58dc8c6efb` |
+| `build/phone/page-02.ppm` | `080224f4919dbde7df6701e829c3b85ba9b338e4f1a98329086abb415a6e8976` |
+| `build/phone/page-03.ppm` | `4e687f6a3d5ea7abd2b6b12e36d965e5ec1e861ef5f6265a147235c8961dbc76` |
+| `build/phone/page-04.ppm` | `d11756501e4ffb127e990bbfc357b12cf432ffbd9bf6531062812a53c2982af2` |
+| `build/phone/page-05.ppm` | `b9ef1f7cfb52af008f3a5c4775f3ac26d43d679766660c64ebdb88e354925f89` |
+| `build/phone/page-06.ppm` | `7a39a4a0ebfe4de0c277b7b8aae0e4eeeaffcf3cb9653183687f1825a52d9530` |
+| `build/phone/page-07.ppm` | `3de3fa40464fe6ab52b6e8d3c383f6a785b7a9d60ad4cb91b36b01525bfb2118` |
+| `build/phone/page-08.ppm` | `11b150d70781263ae9133ecfa21ca9556058fc4cc7ec09c80934d48d27e10334` |
+| `build/phone/page-09.ppm` | `40d83125da8183363e27db12eeb5a875c6affcf5a2e04d131bb5c1c1bac53f43` |
+| `build/phone/page-10.ppm` | `6283b3230b95560f6180e3d2c6cef74b612e7893441503ea4a333daff204a06a` |
