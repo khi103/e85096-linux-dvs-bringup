@@ -149,3 +149,66 @@ class Motion:
                 result['label']=label
                 result['gap']=round(100*min(c[1] for c in self.candidates))
         return result
+
+
+class Card:
+    """Track one printed or displayed seven-segment target. No expected sequence."""
+    def __init__(self,lib):
+        self.fn=lib.dvs_digit
+        self.fn.restype=C.c_int
+        self.fn.argtypes=[C.c_void_p,C.c_size_t,C.POINTER(C.c_float)]
+        self.buf=(C.c_float*12)()
+        self.track=deque(maxlen=5)
+        self.last=0
+        self.counts=[0]*10
+        self.locations=0
+        self.matches=0
+        self.readings=deque(maxlen=16)
+        self.committed=None
+
+    def step(self,us,grid):
+        need(type(grid) is bytes and len(grid)==153600 and us==self.last+60000,'digit input')
+        self.last=us
+        status=self.fn(grid,len(grid),self.buf)
+        need(status in (0,1),'card search')
+        if not status:
+            if self.track and us-self.track[-1][0]>=120000:
+                self.track.clear()
+                self.committed=None
+            return None
+        x,y,h,n,key=self.buf[:5]
+        need(0<x<160 and 0<y<120 and 23<=h<=99 and -1<=n<=9 and 0<=key<=3,'card bounds')
+        self.locations+=1
+        if self.track:
+            old=self.track[-1]
+            if (key!=old[5] or abs(h-old[3])>.27*h or
+                math.hypot(x-old[1],y-old[2])>.23*h*(us-old[0])/60000):
+                self.track.clear()
+                self.committed=None
+        self.track.append((us,x,y,h,int(n),int(key)))
+        votes=[p[4] for p in self.track if p[4]>=0]
+        digit=next((v for v in votes if votes.count(v)>=3 and
+                    all(k in (-1,v) for k in [self.track[-1][4],self.track[-2][4]])),None)
+        turn=None
+        if len(self.track)>=3:
+            recent=list(self.track)[-4:]
+            dx,dy=x-recent[0][1],y-recent[0][2]
+            axis=int(abs(dy)>abs(dx))
+            main,cross=(dy,dx) if axis else (dx,dy)
+            path=[p[axis+1] for p in recent]
+            changes=[(b-a)*(1 if main>0 else -1) for a,b in zip(path,path[1:])]
+            if (abs(main)>=max(1.4,h*.049,1.8*abs(cross)) and min(changes)>=-.45
+                    and sum(v>.25 for v in changes)>=2):
+                turn=DIRECTIONS[axis*2+int(main>0)]
+        if digit is not None:
+            self.counts[digit]+=1
+            if turn is not None:
+                self.matches+=1
+                pair=(digit,turn)
+                if pair!=self.committed:
+                    self.readings.append((us//60000,digit,DIRECTIONS.index(turn)))
+                    self.committed=pair
+        return dict(number=digit,move=turn,position=[round(x),round(y),int(h)])
+
+    def summary(self):
+        return dict(located=self.locations,digits=self.counts[:],paired=self.matches,recent=list(self.readings))

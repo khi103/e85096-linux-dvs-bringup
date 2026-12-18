@@ -21,7 +21,7 @@ import selector
 import pipeline
 
 DRIVER='feb0e73dfd8586ca43abc7e3e6f1fb5f64f5240640bc65d470472a5024ba2e8e'
-NATIVE='80655847c485432ccba8a3d6b362f532d256b969dfa9e921dc8f9f32e7ffdcd6'
+NATIVE='1216dbda785151326d9d1c1cb9587b2f1e823238aef65dd5cc751e060f13fa82'
 AUTH='eadd3962ab87ac9a3b4b70cd18880d9ba3e3557169e40f99b2a0cdf818a0d632'
 OV_POWER='/opt/e850-power/e850-power.py'
 COMMON=('capture.py','decoder.py','events.cl','gpu.py','motion.json','motion.py','panel.py',

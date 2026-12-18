@@ -210,8 +210,8 @@ def main():
     startup = Cold(reg.archive(raw))
     package, _, release = acq.rollout.package('install')
     for name, wanted in acq.rollout.LIBS.items():
-        acq.rollout.baseline.check_file(ROOT/'build/exercises'/name, wanted)
-    lib = acq.decoder.native(ROOT/'build/exercises/host.so')
+        acq.rollout.baseline.check_file(ROOT/'build/digits'/name, wanted)
+    lib = acq.decoder.native(ROOT/'build/digits/host.so')
     with tempfile.TemporaryDirectory(dir=ROOT/'build') as tmp, \
          patch.object(boot.subprocess, 'Popen', side_effect=AssertionError('unexpected process')):
         rows, dtb = acq.exercise(Path(tmp), package, release, lib, None, startup=startup)

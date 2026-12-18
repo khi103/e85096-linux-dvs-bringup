@@ -30,6 +30,7 @@ def native(path=HERE/'events.so'):
         ('scrub',C.c_int,[P,C.c_size_t,C.c_int]),
         ('band',C.c_int,[P,C.c_uint]),('collect',C.c_int,[C.c_uint,P,P,P,P]),
         ('preview',C.c_int,[P,C.c_uint]),
+        ('fast_view',C.c_int,[P]),
     ):
         f=getattr(lib,'dvs_'+name)
         f.restype,f.argtypes=ret,args
@@ -60,12 +61,15 @@ class Slice:
 
 
 class Decoder:
-    def __init__(self,lib):
+    def __init__(self,lib,fast=False):
         self.lib=lib
         self.storage=C.create_string_buffer(lib.dvs_size())
         self.ptr=C.addressof(self.storage)
         self.callback=SINK(self.slice)
         self.lib.dvs_init(self.ptr)
+        self.step=30000 if fast else 60000
+        if fast:
+            need(self.lib.dvs_fast_view(self.ptr)==0,'preview timing')
         self.lib.dvs_bind(self.ptr,self.callback,None)
         self.fault=None
         self.previous=(0,0,0)
@@ -82,13 +86,14 @@ class Decoder:
 
     def slice(self,p,us,arg):
         try:
-            need(self.ptr==p and arg is None and us==self.last_edge+60000
-                 and len(self.ready)<32,'60 ms window order/overload')
+            need(self.ptr==p and arg is None and us==self.last_edge+self.step
+                 and len(self.ready)<32,'window order/overload')
             a=self.lib.dvs_metrics(p)[3:6]
             delta=tuple(i-j for i,j in zip(a,self.previous))
             self.ready.append(Slice(us,C.string_at(self.lib.dvs_map(p),PIXELS),
                                     C.string_at(self.lib.dvs_grid(p),8*GRID),*delta))
-            self.previous=a
+            if us%60000==0:
+                self.previous=a
             self.last_edge=us
             return 0
         except BaseException as e:
@@ -111,7 +116,7 @@ class Decoder:
         need(self.gap<3,'sensor clock or frame number stalled')
         self.elapsed,self.last_ends=stats['elapsed_us'],stats['ends']
         frames,self.ready=self.ready,[]
-        self.windows+=len(frames)
+        self.windows+=sum(f.us%60000==0 for f in frames)
         return frames
 
     def verified(self):
@@ -124,9 +129,9 @@ class Decoder:
 
 class Parallel:
     """Four independent column bands see the same packet headers and scan boundaries."""
-    def __init__(self,lib):
+    def __init__(self,lib,fast=False):
         self.lib=lib
-        self.bands=[Decoder(lib) for _ in range(4)]
+        self.bands=[Decoder(lib,fast) for _ in range(4)]
         for i,part in enumerate(self.bands):
             need(lib.dvs_band(part.ptr,i)==0,'column range')
         self.pool=ThreadPoolExecutor(max_workers=3,thread_name_prefix='DVS columns')
@@ -174,7 +179,7 @@ class Parallel:
                      'band time or geometry')
             out.append(Slice(edge,self.map.raw,self.grid.raw,sum(f.on for f in group),
                              sum(f.off for f in group),sum(f.kept for f in group)))
-        self.windows+=len(out)
+        self.windows+=sum(f.us%60000==0 for f in out)
         self.maximum_ns=max(self.maximum_ns,time.monotonic_ns()-start)
         return out
 

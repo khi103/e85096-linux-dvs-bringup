@@ -8,11 +8,13 @@ import tempfile
 import threading
 import time
 from types import SimpleNamespace
+from unittest import TestCase
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'tests'),str(ROOT/'tools'),str(ROOT/'tools/runtime')]
 import boot
+import sensor_report
 import panel
 import protection as p
 from test_selector import fake_files,reject
@@ -61,6 +63,15 @@ def exercise(base):
         sel.atomic(sel.RUN/'status.json',doc)
         msg=switch.request(b'counters')
         assert len(msg)<2048 and json.loads(msg)['directions']=={'right':3}
+        row=json.loads(msg)
+        row.update(view_us=30000,card=dict(located=3,digits=[0]*7+[2,0,0],paired=2,
+                                            recent=[[2,7,1],[3,7,2]]))
+        sensor_report.classifications(row)
+        for readings in ([[3,7,1],[2,7,2]],[[2,7,4]],[[2,8,0]],[[0,7,0]],[[1,True,0]]):
+            with TestCase().assertRaisesRegex(ValueError,'digit history'):
+                sensor_report.classifications(dict(row,card=dict(row['card'],recent=readings)))
+        with TestCase().assertRaisesRegex(ValueError,'digit totals'):
+            sensor_report.classifications(dict(row,card=dict(row['card'],paired=3)))
         with patch.object(time,'time',return_value=time.time()+16):
             assert switch.request(b'counters')=='UNAVAILABLE'
         sel.atomic(sel.RUN/'status.json',dict(doc,start=34))

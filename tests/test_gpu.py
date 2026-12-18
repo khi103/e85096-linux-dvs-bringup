@@ -51,9 +51,9 @@ def fragmented():
 
 
 def test(endpoints):
-    mock=ROOT/'build/exercises/mock.so'
+    mock=ROOT/'build/digits/mock.so'
     api=C.CDLL(str(mock))
-    lib=decoder.native(ROOT/'build/exercises/host.so')
+    lib=decoder.native(ROOT/'build/digits/host.so')
     decoder.scrub_check(lib)
     with patch.object(gpu,'OPENCL',str(mock)), patch.object(gpu,'mapped'):
         for code,expected in enumerate(('','unique ARM','kernel build','EnqueueNDRangeKernel',

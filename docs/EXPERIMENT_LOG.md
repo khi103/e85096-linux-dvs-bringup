@@ -1706,3 +1706,70 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-digit-ready-73gl687_/success.json` | `ba2c0acb74811b4eb7d5fae064c046dca278b69c87d8144bb254bb184d707f07` |
 | `evidence-private/dvs-digit-ready-cn1cngw6/target.py` | `ef20d9b10a8e6075137bf2bd435d617dcf7707841f2be65e36c9ae46a9ae9db7` |
 | `evidence-private/dvs-digit-ready-cn1cngw6/result.json` | `c5973935f5ad0ad92aec6236a1bd0e849dd9885b09ff6be1cae4747fb3c6d03b` |
+
+## 2026-12-18 13:49~14:03 KST · 숫자·방향 판독, 30ms 표시와 세대 72 앱 준비
+
+- 실물용 처리기는 30ms에 극성 지도를 만들고 60ms에 이웃 필터 격자와 계수를 계산한다. Raw의 잔상을 줄이고 Focus는 전체 화면으로 열어 Z로 확대한다. 숫자는 공통 모서리·반전 기준·7개 획을 CPU에서 읽고 최근 5회 중 3회 투표와 주축 변위로 숫자·방향을 판정한다. M으로 합성 동작 후보를 선택한다. 보드에는 폰 영상의 정답을 제공하지 않는다.
+- 빠른 GIF 15fps의 모의 판독에서 6개 보류가 발생했다. 30fps 변경 후 FFmpeg로 영상 네 개의 총 6,240장을 다시 읽었다. MP4 크기·기울기·반전·잡음 4조건, GIF 기본과 MP4 느린 각 40개 조합에서 2회 이상 최빈 판독이 40/40이고 잘못된 동시 판독 구간은 0이다. 실제 광학 정확도는 미측정이다. 동영상 파일과 재현은 [분석 문서](ANALYSIS_KO.md#숫자와-이동-방향)를 따른다.
+- AArch64와 호스트용 C를 빌드했다. ARM 해석, 4분할, OpenCL 메모리 모의, 상태 전이·전원 모의, 동작 회귀와 큐 시험을 통과했다. 모의 표시 횟수의 옛 기대값 184를 175묶음의 시간으로 계산한 367로 수정하고 총 183묶음의 통계와 오류 주입 74건을 대조했다. 카운터 예외 시험에서 대상 오류 유형이 달라 ValueError를 직접 대조했다. 임시 설치로 세대 71→72와 5개 오류를 검증했다. 제어기 --check로 생성 코드와 명령 길이를 검사했다. 보드 변경은 아직 없다.
+- 전달본의 드라이버, DTB, 부팅·서비스 설정은 이전과 동일하다. 설치 ID afa54b8c5cd0ff42b3a9eb56536f96b42638893de30a604974fbd4c862148a0f. J1 전용 설치에 앞서 이전 상태와 등록 근거, 서비스 설정, 카메라 단독 소유를 다시 검사한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tests/digit_scene.c` | `bf86d6bc825fece44bcf9d4e0a28866d91a4b5c9852d984cf8b8f9cbc693aba8` |
+| `tests/test_digit_update.py` | `dc8a0a968fd2e593db2ad01a4c10e13ddb04e75a9401888e2d3e66a64f52ddd2` |
+| `tests/test_digits.py` | `5069ca6ea5d58d07c4791d1ab7e00dcf64c32714cab3489f900e2869ca01ea86` |
+| `tools/runtime/digits.c` | `62eedca18db6b2aabf529dcc57ecb81f75f41ebc971d06180ef7f1eaee627cb9` |
+| `tests/test_acquisition.py` | `075ae6cef4f789b245fdc3809f21fbe0dc06969711034b73c828b54993d39c2d` |
+| `tests/test_digit_video.py` | `7bea720940963dc4330599fa15884a14cbf7b623aa2d13d6ae996a98129e93e2` |
+| `tests/test_gpu.py` | `8f1a8f8617b41d7d4e30ee421be9e37ed808275f8f18e855120269479adf5109` |
+| `tests/test_icon.py` | `44b0db8c462f89330fbcd2bac2d8c5fa7e844ac9f154c5644efb4f08b6259b54` |
+| `tests/test_motion.py` | `64c5340271becc7c179ed51bbafdf36c6384290cc8bb2d20c18c6f5b785cb3e9` |
+| `tests/test_pipeline.py` | `533e605230ac3f9fdb6350e64572c4411cd19570061e9494c219579969731339` |
+| `tests/test_power_cycle.py` | `7ca10a7a96cda965eabbb4d957e92876b5552302951b1f0a34697fe9bee0df32` |
+| `tests/test_stream.py` | `8a5c850a88549e70ad4b5cb653ba177de1206460e594e211174d6a2a380df08f` |
+| `tools/bundle.py` | `ed38f650203044fa4cae7018c3d72374525cd979066b458c14058dc7f2e6a4aa` |
+| `tools/dc_check.py` | `0b3c1724270267cb718103a092a1b162db8b65d036ccd12b6e4dcdb626ffcf76` |
+| `tools/digit_update.py` | `061ed35cb15aa42482f6a23bb486b8cd38bf0fae8cf4690fc2eebe1201ce4039` |
+| `tools/digit_video.py` | `f19fc469a3b4e948dd826ff322d281199728fa83ac767555560ba9a68969c4c0` |
+| `tools/rollout.py` | `dc0900512ae6f932af6a334985a5d4a75495c2d5e5bf76ae17216109f1312dc3` |
+| `tools/runtime/boot.py` | `cc8d3e6b202f06566a693ef73b34e53e570fcfb6cf3d9e626c10343622b67322` |
+| `tools/runtime/decoder.py` | `070a2bdfd77d0e4b6592dd36aefd79778d8c12fd01b0f3f85de723a2358900dc` |
+| `tools/runtime/events.c` | `23a77f644cd70c4275c8340cd585543a37aeb9f1ce0efd180b0d359061d3062c` |
+| `tools/runtime/events.h` | `883993d10c91371032ae0dafd177f9b084a0e0bf2d5c3fd90ecc35c6d8d21f1d` |
+| `tools/runtime/motion.py` | `f047c12a5a9ba5a0b5c2a4722567980a31f85e6d821f495600136ce14b6c0075` |
+| `tools/runtime/panel.py` | `eff990a2f371fa9fcaf116503a7525ece8ad513ae1d859b90b8b8febf60987b3` |
+| `tools/runtime/pipeline.py` | `f18ca4d8ec7510d0347a7406e4a7eb9031ef8c938bedb20451e126741416cac5` |
+| `tools/sensor_report.py` | `1012e064c48a175440ecbc2e9eaae68b99dd1b4d7c4a34f2adc9bb4acc617dbb` |
+| `tools/train_motion.py` | `22c825727ecd5c6c24150a0f179e524801de0da045e42d01ab3fef0db5314de6` |
+| `docs/dvs-digits-slow.gif` | `172cbd7dfa0a88f0cc8c8b211875c770ea84707d1f337d96b872fa192f1fae7d` |
+| `docs/dvs-digits.gif` | `66c1f1a328a1bbd05b60bb62b2d40dbc9b12daba314269f99e6b2fb426df08b0` |
+| `docs/dvs-digits-slow.mp4` | `454cc81d4ee3b3a56276d1736baa25831cd1af7a6cd8bb3f43f49a52892a1320` |
+| `docs/dvs-digits.mp4` | `28fd2e2ab72596b67e22fefebf88f863fa1345fc1150d525083d949536377dff` |
+| `build/delivery-f47joshd/install.zip` | `85eda96486b98a3206fdeda1d2464ee113ad6cca8c07040bee2172fbd36bdcdf` |
+| `build/delivery-f47joshd/receipts.json` | `dffdac4e30f48e10cd1ecca7a152d12546e9d3af6595136fd6a35a90decb2e5c` |
+| `build/delivery-f47joshd/replay.zip` | `1708cd9de6d231435558e54ea76734c86a32836ba0918fa9f2cef46ece0ce891` |
+| `build/digits/arm.so` | `1216dbda785151326d9d1c1cb9587b2f1e823238aef65dd5cc751e060f13fa82` |
+| `build/digits/digits.so` | `f75aa065906c829c1a14de78cdb7c1c30526ceb0ccb46e7014d4e2f7d896620e` |
+| `build/digits/host.so` | `c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26bf` |
+| `build/digits/mock.so` | `5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760` |
+| `build/digits/sim.so` | `e32f22fd4719e40f841f08bfab35deae4b8533c1bd5e226f5ddbf36d0895fb06` |
+| `build/digits/check-dc_--private.log` | `029bec6206ec95b4fa90d50c0220a08f68daec95ddb7b458f24f3b9bc0f5e629` |
+| `build/digits/check-gpu_--memory.log` | `315787f648230151ef56e8a8476e2b83725a20885e00dd2314ceef583167ea29` |
+| `build/digits/check-motion.log` | `5097bb23d239107499bdd3e2777af9150c364cf403b81ea0b25a01656259c8df` |
+| `build/digits/check-pipeline_build_learning-2_samples.gz.log` | `c00773c60c3c3a44c16583de162d2bafc4fb10036d6c6cc1faa7e6ab338af046` |
+| `build/digits/check-selector_build_delivery-f47joshd.log` | `752cfe16dab9c6ca6fd33dd3952bd0e0681e1e194d05d97dd10354492136e849` |
+| `build/digits/check-stream.log` | `0225f0114c589198dc981ecb4efdcc0d6b216032f162ad94f2bf2b598b9f5ed1` |
+| `build/digits/check-stream_--arm.log` | `f761027604977292e786ac430854b407304a2caeb9404305ea66b6d909d0fd69` |
+| `build/digits/sim.log` | `7c319a885fb3eca264dcecb6f4505632f6571c61ae72470aa8d181547d0ebce3` |
+| `build/digits/sim30.log` | `cd8d671977377a54150cea1fb817fbba528646363060855177dc38704cfb578b` |
+| `build/digits/video30.log` | `0bc13110767dd087e9e63932177781971874463e0c636e691603a3f863f4a8fd` |
+| `build/digits/field.log` | `203e36a0065edb0ed2269540a5cc046bb8644cb17a7e50dc46c5925a8d73945c` |
+| `build/digits/icon-card.log` | `835d72ff0b5dd91c292c8131b1d6df1ea1a109d529ff1ad8b57cd5c7461659a8` |
+| `build/digits/icon-final.log` | `d17ba39b8e6e3610d5c6152641b74b6514fa690c1e8202aa38fdf815452e2f85` |
+| `build/digits/icon.log` | `d17ba39b8e6e3610d5c6152641b74b6514fa690c1e8202aa38fdf815452e2f85` |
+| `build/digits/acquisition.log` | `3c5ec849c4671cd6708a312a086f6f3b44b4c15988eed9056d8c05a8cb711de6` |
+| `build/digits/power_cycle.log` | `948e2003b2d1e64b9977be10b4e84a3c53ff444830edad866017eb46f9a6b976` |
+| `build/digit72-mock.log` | `b7be3965a431ab93732330a5ae1de490f6d876af1cd062747389944e74bdce03` |
+| `build/digits/install.log` | `a953856e74a970f14715ba57c64704d833373d1a526bd2ce0c35b14d8a7da9d4` |
+| `build/digits/finalcontrol.log` | `4a1585e889634d155ad15fb3314b0e0049282000bcc34d4c36982d40f5c921bb` |

@@ -101,6 +101,22 @@ def unpack(result):
 
 def classifications(s):
     n=s['windows']
+    if 'card' in s or 'view_us' in s:
+        a=s.get('card')
+        need(s.get('view_us')==30000 and isinstance(a,dict) and
+             set(a)=={'located','digits','paired','recent'},'digit counters')
+        counts,history=a['digits'],a['recent']
+        need(type(counts) is list and len(counts)==10 and
+             all(type(x) is int and 0<=x<=n for x in [*counts,a['located'],a['paired']]) and
+             type(history) is list and len(history)<=16 and
+             len(history)<=a['paired']<=sum(counts)<=a['located']<=n and
+             bool(history)==bool(a['paired']),'digit totals')
+        before=0
+        for row in history:
+            need(type(row) is list and len(row)==3 and all(type(x) is int for x in row) and
+                 before<row[0]<=n and 0<=row[1]<10 and counts[row[1]] and 0<=row[2]<4,
+                 'digit history')
+            before=row[0]
     d,p,z=s['directions'],s['polarities'],s['zones']
     need(set(d)<=set(motion.DIRECTIONS)|{'none','waiting','unclear'} and
          set(p)<={'on','off','mixed','low'} and len(z)==9 and
@@ -167,7 +183,9 @@ def screen(d,stopped):
     view=d['screen']
     shown=view['shown']
     skipped=d['display_skips']
-    windows=d['stats']['windows']
+    interval=d['stats'].get('view_us',60000)
+    need(interval in (30000,60000),'display interval')
+    windows=d['stats']['counters']['elapsed_us']//interval
     need(view['image'] is None and not view['proofs'] and 0<shown<=windows and
          0<=skipped<=windows-shown,'display or simulated input')
     b=view['benchmark']

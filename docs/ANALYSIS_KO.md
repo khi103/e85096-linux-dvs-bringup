@@ -38,7 +38,7 @@ ARM GPU 강의 자료 중 CPU·GPU 작업 분리와 전송 비용 비교 부분�
 
 ```bash
 umask 077
-mkdir -p build/exercises
+mkdir -p build/exercises build/digits
 "$LLVM/clang" -target aarch64-linux-gnu -cl-std=CL1.2 -x cl -fsyntax-only \
   -Werror -Wall -Wextra tools/runtime/events.cl
 set -e
@@ -46,11 +46,11 @@ umask 077
 for machine in host arm; do
     if [ "$machine" = host ]; then compiler=gcc; else compiler=aarch64-linux-gnu-gcc; fi
     "$compiler" -fPIC -shared -std=c11 -O3 -Wl,-z,relro,-z,now -Wall -Wextra -Werror \
-      tools/runtime/events.c tools/runtime/planes.c tools/runtime/track.c -o "build/exercises/$machine.so"
+      tools/runtime/events.c tools/runtime/planes.c tools/runtime/track.c tools/runtime/digits.c -o "build/digits/$machine.so"
 done
-aarch64-linux-gnu-readelf --version-info build/exercises/arm.so | grep 'Name: GLIBC'
+aarch64-linux-gnu-readelf --version-info build/digits/arm.so | grep 'Name: GLIBC'
 mkdir -p build/exercises
-gcc -std=c11 -O3 -fPIC -shared -Wl,-z,relro,-z,now -Wall -Wextra -Werror tests/opencl.c -o build/exercises/mock.so
+gcc -std=c11 -O3 -fPIC -shared -Wl,-z,relro,-z,now -Wall -Wextra -Werror tests/opencl.c -o build/digits/mock.so
 python3 -IB tests/test_gpu.py --memory
 ```
 
@@ -121,12 +121,27 @@ python3 -IB tests/test_pipeline.py build/my-training/samples.gz
 
 [캡처 코드](../tools/runtime/capture.py)가 SS1과 VC0의 같은 번호를 확인하고 동기화한 뒤 해석용 사본을 만든다. 영상 장치와 DMA의 소유자는 한 곳이다. [분석 스레드](../tools/runtime/pipeline.py)가 사본을 순서대로 처리하는 동안 수신 스레드는 다음 버퍼를 돌려준다. 사본 64개가 모두 대기 중이면 수신을 중단한다. 표시가 밀릴 때는 이전 표시 요청을 최신 것으로 바꿀 수 있으므로 수신 묶음, 분석 구간, 실제 표시 횟수를 구분한다.
 
-[해석기](../tools/runtime/decoder.py)는 960열을 240열씩 네 구역으로 나눈다. 구역마다 양옆 한 열의 원래 신호 이력을 사용해 경계에서도 3×3 이웃 검사를 유지한다. 소유한 열의 이벤트만 합산한다. 센서 시각과 행, 프레임 순서가 네 구역에서 모두 일치해야 한다. 60 ms 경계마다 480×360 극성 지도와 160×120 두 채널 격자를 복원한다. [독립 기준과 비교하는 시험](../tests/test_stream.py)은 구역 결합 결과와 단일 해석의 모든 구간 및 계수를 대조한다.
+[해석기](../tools/runtime/decoder.py)는 960열을 240열씩 네 구역으로 나눈다. 구역마다 양옆 한 열의 원래 신호 이력을 사용해 경계에서도 3×3 이웃 검사를 유지한다. 소유한 열의 이벤트만 합산한다. 센서 시각과 행, 프레임 순서가 네 구역에서 모두 일치해야 한다. 실물 경로는 30ms마다 480×360 극성 지도를 만들고, 60ms마다 160×120 두 채널 격자를 복원한다. [독립 기준과 비교하는 시험](../tests/test_stream.py)은 구역 결합 결과와 단일 해석의 모든 구간 및 계수를 대조한다.
 
 GPU는 이벤트 지도의 색상을 계산하며 CPU 결과와 주기적으로 비교한다. 보정에서 전송까지 포함한 시간이 짧은 장치를 기본으로 선택한다. 동작 모델은 CPU에서 추론한다. 분류 결과가 Quiet, Tracking, Multiple에 머물면 분류기의 실제 추론 횟수도 별도로 확인한다.
 
 ## 보기별로 무엇이 달라지는가
 
-60ms 동안의 원시 이벤트 수, 동작 분석용 2채널 격자와 성능 측정은 보기 선택과 무관하다. 기본 Clean은 마지막 6ms 중 이웃이 있는 신호만 그린다. Raw는 60ms 전체의 극성을 표시하며 이웃 검사를 통과하지 못한 점은 흐리게 보인다. Focus는 3ms 필터 결과의 가운데 240×180을 480×360으로 확대하고 두 극성을 흰색으로 통일한다. 창 전환 순간에는 앞서 모아 둔 데이터가 한 구간에 섞일 수 있다. 해석기와 표시 사이에는 최대 한 장의 표시 대기가 있다.
+60ms 동안의 원시 이벤트 수, 동작 분석용 2채널 격자와 성능 측정은 보기 선택과 무관하다. 기본 Clean은 마지막 6ms 중 이웃이 있는 신호만 그린다. Raw는 30ms 전체의 극성을 표시하며 이웃 검사를 통과하지 못한 점은 흐리게 보인다. Focus는 3ms 필터 결과의 두 극성을 흰색으로 통일한다. 전체 화면으로 시작하며 Z를 눌러 가운데 240×180을 480×360으로 확대하거나 원래대로 복귀한다. 창 전환 순간에는 앞서 모아 둔 데이터가 한 구간에 섞일 수 있다. 해석기와 표시 사이에는 최대 두 장의 표시 대기가 있다. 실제 갱신율은 view/s에서 확인한다.
 
 [직접 만든 초점표 원본](dvs-focus.svg)과 [출력용 PDF](dvs-focus.pdf)는 36쌍 방사형 무늬, 선폭 4·2·1·0.5mm의 평행선과 인쇄 축척 확인용 50mm 선을 포함한다. 초점 위치를 시각적으로 비교하는 용도다. `--icon-preview`는 현재 앱을 조작하지 않고 보드 계정으로 별도의 숨은 Tk 창에서 합성 흑백 점과 색상, 확대 범위 및 모드 신호만 검사한다. 실물 영상은 읽지 않는다.
+
+## 숫자와 이동 방향
+
+[판독기](../tools/runtime/digits.c)는 60ms 동안 두 극성의 이웃 검사를 통과한 이벤트를 합쳐 네 모서리와 비대칭 점을 찾는다. 점을 기준으로 상하·좌우 반전을 보정한 뒤 일곱 획의 신호를 대조한다. [추적기](../tools/runtime/motion.py)는 최근 5개 관측에 같은 숫자가 3회 이상 있고 마지막 두 관측에 모순이 없을 때 숫자를 표시한다. 이동 방향은 최근 최대 4개 중심 위치에서 주축의 변위를 비교한다. 고정된 영상 재생 순서나 정답은 보드에 들어가지 않는다.
+
+두 판정은 보드 CPU에서 실행한다. 별도 합성 동작 분류기는 M으로 전환해 본다. GPU는 표시 색 변환과 CPU 비교에 쓴다. 숫자별 카운터와 함께 판독한 구간 수는 60ms 단위다. 최근 16개 전환은 구간 번호, 숫자, 방향 번호(좌 0, 우 1, 상 2, 하 3)만 보관한다. 정답 비교 시 연속한 여러 구간을 독립적인 카드 여러 장으로 세지 않는다.
+
+FFmpeg를 사용할 수 있는 PC에서 아래처럼 [부호화 검사](../tests/test_digit_video.py)와 [모의 판독](../tests/test_digits.py)을 재현한다. 두 번째 시험은 영상 차분으로 [가상 이벤트](../tests/digit_scene.c)를 만든다. 실제 휴대전화 디스플레이의 주사, PWM, 렌즈와 센서 잡음의 영향은 실물로 따로 평가한다.
+
+```bash
+mkdir -p build/digits
+gcc -O3 -std=c11 -Wall -Wextra -Werror -fPIC -shared tests/digit_scene.c tools/runtime/digits.c -o build/digits/sim.so
+python3 -IB tests/test_digit_video.py
+python3 -IB tests/test_digits.py
+```

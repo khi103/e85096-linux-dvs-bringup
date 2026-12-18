@@ -130,7 +130,10 @@ def links(guard):
 def retained_links(guard,review):
     # Recover registration evidence from this same boot. The new live log
     # contains only the events after the application was replaced.
-    prior=STATE/('failure-60' if guard.rest==0 else 'failure-21')
+    if review.get('selection',{}).get('generation')==72:
+        prior=STATE/'desktop-71'/'stopped-68'
+    else:
+        prior=STATE/('failure-60' if guard.rest==0 else 'failure-21')
     selector.safe(prior,0o700)
     path=prior/'events.kmsg'
     selector.trusted(path)
@@ -206,6 +209,8 @@ class Switch:
                     directions=stats['directions'],polarities=stats['polarities'],zones=stats['zones'],
                     shown=view['shown'],preferred=r['preferred'],gpu=r['gpu'],compared=r['compared'],
                     peak=max(g['peak'].values()),gap=g['max_gap_ms'],queue=doc['queue']['peak'])
+        if 'card' in stats:
+            answer.update(view_us=stats['view_us'],card=stats['card'])
         self.guard.check()
         need(selector.load()==data,'changed counters')
         return json.dumps(answer,separators=(',',':'))
@@ -347,7 +352,7 @@ def main():
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
         used=STATE/('desktop-consumed-'+suffix+'.json')
-        need(data['generation']==52 and data['release']==release and review['selection']==data
+        need(data['generation'] in (52,72) and data['release']==release and review['selection']==data
              and review['retained'] and not os.path.lexists(used),'invalid desktop upgrade')
         proof.rename(used)
         selector.directory_sync(STATE)
@@ -397,7 +402,8 @@ def main():
         policy=json.loads((ROOT/'policy.json').read_bytes())
         lib=decoder.native()
         trial=phase=='TESTING'
-        continuity=(STATE/'failure-51',review['files']) if phase=='STOPPED' else None
+        continuity=((STATE/'failure-51',review['files']) if phase=='STOPPED' and
+                    data['generation']==52 else None)
         monitor=(protect.Guard(boot,policy,RUN,'RETAINED',continuity=continuity) if retained else
                  protect.Guard(boot,policy,RUN,'REGISTER',review))
         if retained and trial and data['generation']==61:

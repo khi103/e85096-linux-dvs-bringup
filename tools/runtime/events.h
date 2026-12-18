@@ -24,6 +24,7 @@ size_t dvs_size(void);
 void dvs_init(struct stream *);
 int dvs_band(struct stream *, unsigned);
 int dvs_preview(struct stream *, unsigned);
+int dvs_fast_view(struct stream *);
 int dvs_collect(unsigned, const unsigned char *, const unsigned char *, unsigned char *, unsigned char *);
 void dvs_bind(struct stream *, dvs_sink, void *);
 void dvs_clear(struct stream *);

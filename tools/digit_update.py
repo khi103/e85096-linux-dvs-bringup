@@ -1,10 +1,17 @@
 """Attended desktop-only update for the fitted DVS, without a boot transition."""
+import base64
+import secrets
+
 import acm
+import field_repair as repair
 import hardware_trial as trial
+import staging
+from profile_dtb import need
 from staging import values
 
 BOOT='5846fb9593cd5f75bed80fa57ccb73693cb5380b6f438ce3852bd0783e65ba39'
 OLD='66f96960fa07ffc2efb5816a7a895449d11e86895ed0f9e1e88ff3b932d4af61'
+STATUS='72d90cc557cb2dbeec3659fa3866fa48032eb2556925468354d8045cee36bbd8'
 
 CHECK=r'''
 def passive():
@@ -58,3 +65,164 @@ def stopped(result):
 def ready(check=False):
     code=trial.telemetry()+values(RELEASE=OLD)+trial.TRUST+CHECK+'\nrun_checked(stopped,EXPECTED_BOOT)\n'
     return acm.console(code,BOOT,'dvs-digit-ready',check=check,timeout=42,j1_only=True)
+
+
+INSTALL=r'''
+def install(result):
+    os.umask(0o077)
+    app=stopped(result)
+    sel=app.selector
+    root,base,run=app.ROOT,app.STATE,app.RUN
+    current=app.installed(RELEASE)
+    need(result['status']==STATUS and result['inventory']==
+         ['events.kmsg','heartbeat.json','status.json','stopped-68'],'unreviewed desktop')
+    app.units(True,False)
+    app.no_sessions()
+    def prop(name):
+        return command('systemctl','show',app.SERVICE,'-p',name,'--value')
+    need(all(prop(k)=='no' for k in ('Restart','SendSIGKILL')) and
+         prop('RuntimeDirectoryPreserve')=='yes' and prop('Result')=='success','service policy')
+    notes=json.loads((root/'policy.json').read_bytes())['notes']
+    before=run/'stopped-68'
+    sel.safe(before,0o700)
+    need({p.name for p in before.iterdir()}=={'events.kmsg','status.json'},'earlier files')
+    for p in before.iterdir():
+        sel.trusted(p)
+    first=json.loads((before/'status.json').read_bytes())
+    k=first['protection']['kernel']
+    raw=(before/'events.kmsg').read_bytes()
+    need(first['state']=='STOPPED' and first['start']==66 and first['source']=='power'
+         and first['boot']==EXPECTED_BOOT and first['release']==RELEASE and first['stats']['verified']
+         and first['stats']['counters']['buffers']==1920 and first['protection']['done']
+         and k['power']==[1,0] and len(k['binding'])==5 and
+         len(raw)>=k['saved']==k['bytes']>0 and digest(raw[:k['saved']])==k['hash'] and
+         [m for row in raw.splitlines() for m in k['binding'] if row.endswith(m.encode())]==k['binding'],
+         'earlier binding and shutdown')
+    retained=digest(raw)
+    candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
+    prev=base/'desktop-71'
+    archived=run.with_name('.e850-dvs-desktop-71')
+    approval=base/'desktop-review-72.json'
+    for path in (candidate,prev,archived,approval,base/'desktop-consumed-72.json'):
+        need(not os.path.lexists(path),'prior deployment')
+'''+repair.READ+r'''
+    temp=run.parent/('e850-dvs-digits-'+TOKEN)
+    unpack(data,temp,'install',NEW)
+    need(sel.manifest(temp)==NEW,'unpack verification')
+    old=json.loads((root/'manifest.json').read_bytes())['files']
+    new=json.loads((temp/'manifest.json').read_bytes())['files']
+    need(old.keys()==new.keys() and {name for name in new if old[name]!=new[name]}==
+         {'boot.py','decoder.py','events.so','motion.py','panel.py','pipeline.py'},'change boundary')
+    for path in (root.parent,base,run):
+        space=os.statvfs(path)
+        need(space.f_frsize*space.f_bavail>96*1024*1024,'disk space')
+    passive()
+    app.new_directory(candidate,0o755)
+    for name,want in dict(new,**{'manifest.json':NEW}).items():
+        passive()
+        blob=(temp/name).read_bytes()
+        need(digest(blob)==want,'payload digest')
+        if name.endswith('.py'):
+            compile(blob,name,'exec')
+        app.create(candidate/name,blob,0o644 if name in app.PUBLIC else 0o600)
+    pending=dict(current,generation=72,release=NEW)
+    with app.capture.exclusive():
+        passive()
+        unowned()
+        sel.check_heartbeat(current)
+        need(app.installed(RELEASE)==current and actual(run/'status.json')==STATUS and
+             prop('ActiveState')=='active','desktop changed')
+        result['phase']='stopping service'
+        subprocess.run(['/usr/bin/systemctl','stop',app.SERVICE],timeout=35,check=True)
+        passive()
+        need(prop('ActiveState')=='inactive' and prop('Result')=='success' and prop('MainPID')=='0'
+             and {p.name for p in run.iterdir()}==set(result['inventory'])|{'protection.json'},
+             'service shutdown')
+        with sel.locked():
+            need(app.installed(RELEASE)==current and actual(run/'status.json')==STATUS,'selection race')
+            result['phase']='archive'
+            app.new_directory(prev,0o700)
+            app.new_directory(prev/before.name,0o700)
+            sel.atomic(prev/'selection.json',current)
+            files={}
+            for p in [*before.iterdir(),*(p for p in run.iterdir() if p!=before)]:
+                passive()
+                sel.trusted(p)
+                name=str(p.relative_to(run))
+                files[name]=actual(p)
+                app.create(prev/name,p.read_bytes(),0o600)
+                need(actual(prev/name)==files[name],'archive changed')
+            g=json.loads((prev/'protection.json').read_bytes())
+            final=g['kernel']
+            need(g['done'] and g['states'][-1]==5 and max(g['peak'].values())<76000 and
+                 g['max_gap_ms']<800 and final['binding']==k['binding'] and final['power']==[1,0]
+                 and final['cis']==[[i,i+1] for i in range(5)] and len(final['dma'])==2
+                 and final['hash']==files['events.kmsg'] and files['stopped-68/events.kmsg']==retained,
+                 'shutdown records')
+            modules(notes,True)
+            passive()
+            unowned()
+            sel.atomic(approval,dict(selection=pending,retained=retained,files=files))
+            result['phase']='exchange'
+            swap(candidate,root)
+            sel.directory_sync(root.parent)
+            need(sel.manifest()==NEW and actual(candidate/'manifest.json')==RELEASE,'exchange')
+            os.rename(run,archived)
+            sel.directory_sync(run.parent)
+            sel.atomic(base/'selection.json',pending)
+            need(app.installed(NEW)==pending,'new selection')
+    passive()
+    result.update(prior=RELEASE,release=NEW,phase='standby',archive=files)
+    subprocess.run(['/usr/bin/systemctl','start',app.SERVICE],timeout=15,check=True)
+    deadline=time.monotonic()+45
+    while not (run/'heartbeat.json').is_file():
+        passive()
+        need(time.monotonic()<deadline and sel.load()==pending and prop('ActiveState')=='active',
+             'new standby did not return')
+        time.sleep(.2)
+    app.units(True,False)
+    app.original(root)
+    app.check_shutdown(root)
+    sel.check_heartbeat(pending)
+    passive()
+    modules(notes,True)
+    unowned()
+    sel.trusted(run/'display.json')
+    preview=json.loads((run/'display.json').read_bytes())
+    g=preview['protection']
+    kernel=g['kernel']
+    q=preview['queue']
+    need(sel.load()==pending and not (run/'failure.json').exists() and g['done'] and
+         g['states']==[5] and max(g['peak'].values())<76000 and g['max_gap_ms']<800 and
+         g['history'][3]==4 and kernel['binding']==k['binding'] and not
+         (kernel['power'] or kernel['cis'] or kernel['dma']),'passive sensor check')
+    need(preview['screen']['renderer']['compared']==6 and preview['screen']['shown']==1 and
+         q['words']==8388608 and q['bands']==4 and q['peak']<56,'passive display and queue')
+    result.update(phase='STOPPED',generation=72,display=actual(run/'display.json'),pairs=6,
+                  queue=q,standby_peak=max(g['peak'].values()),end=state(EXPECTED_BOOT))
+
+
+run_checked(install,EXPECTED_BOOT)
+'''
+
+
+def deploy(board,package,receipt,check,user_code,ssh,remote,cfg=None,out=None):
+    data,digest,release=package('install')
+    token=secrets.token_hex(8)
+    send=user_code(repair.RETAIN_SEND,BOOT,TOKEN=token,SIZE=len(data),SHA=digest)
+    remote(send)
+    if not check:
+        prior=receipt('digit-ready',BOOT,OLD)
+        need(board['boot']==BOOT and all(v=='active' for v in board['active'].values()) and
+             set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'} and
+             prior['phase']=='STOPPED' and prior['generation']==71 and prior['status']==STATUS and
+             prior['buffers']==10650 and release!=OLD,'wrong update source')
+        need(ssh(cfg,out,'send',send,base64.b64encode(data)).strip()==digest.encode(),'transfer')
+    code=(trial.telemetry()+values(RELEASE=OLD,NEW=release,STATUS=STATUS,TOKEN=token,
+          SIZE=len(data),SHA=digest)+trial.TRUST+CHECK+staging.UNPACK+repair.SWAP+INSTALL)
+    return acm.console(code,BOOT,'dvs-digit-install',check=check,timeout=110,j1_only=True)
+
+
+def status(release,check=False):
+    code=trial.telemetry()+values(RELEASE=release,CONFIRM=False)+trial.TRUST+trial.POSTBOOT
+    return acm.console(code,BOOT,'dvs-digit-status',check=check,timeout=42,j1_only=True)

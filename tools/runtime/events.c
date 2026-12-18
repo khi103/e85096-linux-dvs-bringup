@@ -16,7 +16,7 @@ _Static_assert(SENSOR_X % (6*BANDS)==0, "both output planes must align at band b
 struct stream {
     uint64_t m[METRICS];
     uint32_t ref, col, slot;
-    unsigned begin, end, preview_us;
+    unsigned begin, end, preview_us, interval;
     uint64_t boundary;
     dvs_sink sink;
     void *user;
@@ -35,6 +35,7 @@ void dvs_init(struct stream *s)
 {
     memset(s, 0, sizeof *s);
     s->boundary = WINDOW_US;
+    s->interval = WINDOW_US;
     s->end = SENSOR_X;
 }
 
@@ -50,6 +51,13 @@ int dvs_preview(struct stream *s, unsigned us)
 {
     if (!s || (us!=0 && us!=6000 && us!=3000)) return -1;
     s->preview_us=us;
+    return 0;
+}
+
+int dvs_fast_view(struct stream *s)
+{
+    if (!s || s->m[BUFFERS] || s->m[ERROR] || s->have_time) return -1;
+    s->boundary = s->interval = WINDOW_US/2;
     return 0;
 }
 
@@ -180,8 +188,12 @@ static int sub_time(struct stream *s, uint32_t sub)
         if (s->sink && s->m[ELAPSED_US] >= s->boundary) {
             if (s->sink(s, s->boundary, s->user))
                 return SINK_FAILED;
-            dvs_clear(s);
-            s->boundary += WINDOW_US;
+            /* Keep the 60 ms analysis histogram intact across the display midpoint. */
+            if (s->boundary % WINDOW_US)
+                memset(s->view, 0, sizeof s->view);
+            else
+                dvs_clear(s);
+            s->boundary += s->interval;
         }
     } else {
         s->m[FIRST_US] = t;

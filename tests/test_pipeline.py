@@ -60,9 +60,9 @@ class Driver:
 
 def main():
     fixture=Path(sys.argv[1]).absolute()
-    lib=decoder.native(ROOT/'build/exercises/host.so')
+    lib=decoder.native(ROOT/'build/digits/host.so')
     clock=Clock()
-    with patch.object(gpu,'OPENCL',str(ROOT/'build/exercises/mock.so')), \
+    with patch.object(gpu,'OPENCL',str(ROOT/'build/digits/mock.so')), \
             patch.object(gpu,'mapped'),patch.object(pipeline,'time',clock),ExitStack() as stack:
         hardware=Pretend()
         renderer=decoder.Renderer(lib,Driver(stack),hardware)

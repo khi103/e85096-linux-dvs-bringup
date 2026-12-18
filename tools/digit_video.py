@@ -71,14 +71,19 @@ def render(exe,slow,folder=DOC):
         process.stdin.close()
         if process.wait(timeout=20):
             raise RuntimeError('MP4 generation')
+    encode_loop(exe,mp4,gif)
+    print('DVS_TARGET_VIDEO',len(SEQUENCE),'steps',len(SEQUENCE)*(move+gap)/FPS,'seconds',
+          mp4.stat().st_size,gif.stat().st_size)
+
+
+def encode_loop(exe,mp4,gif):
+    cmd=[exe,'-hide_banner','-loglevel','error','-nostdin','-n']
     # Threshold after reducing size, so the loop contains only two colors.
-    filters=('fps=15,scale=360:640:flags=neighbor,format=gray,lut=y=if(gt(val\\,127)\\,244\\,0),'
+    filters=('fps=30,scale=360:640:flags=neighbor,format=gray,lut=y=if(gt(val\\,127)\\,244\\,0),'
              'split[a][b];[a]palettegen=max_colors=4:reserve_transparent=1[p];'
              '[b][p]paletteuse=dither=none')
     subprocess.run(cmd+['-i',str(mp4),'-filter_complex',filters,'-loop','0',str(gif)],
                    check=True,timeout=100)
-    print('DVS_TARGET_VIDEO',len(SEQUENCE),'steps',len(SEQUENCE)*(move+gap)/FPS,'seconds',
-          mp4.stat().st_size,gif.stat().st_size)
 
 
 if __name__=='__main__':

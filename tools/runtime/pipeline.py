@@ -29,6 +29,9 @@ class Engine:
     def __init__(self,lib,guard,simulated,parser=None):
         self.decoder=parser if parser is not None else decoder.Decoder(lib)
         self.classifier=motion.Motion(lib)
+        self.card=motion.Card(lib) if not simulated else None
+        self.previous_display=None
+        self.hold=None
         self.guard=guard
         self.simulated=simulated
         self.seen=Counter()
@@ -72,6 +75,12 @@ class Engine:
             self.rate=(metrics['buffers']-self.prior)/(now-self.span)
             self.span,self.prior=now,metrics['buffers']
         for frame in frames:
+            if frame.us%60000:
+                # Publish the intermediate 30 ms view with the last complete
+                # analysis. Missing history is left blank on the first half.
+                if self.previous_display is not None:
+                    yield dict(self.previous_display,us=frame.us),frame.pixels
+                continue
             action=self.classifier.step(frame)
             label=action['label']
             self.seen[label]+=1
@@ -105,10 +114,19 @@ class Engine:
                    us=frame.us)
             if self.last_action and frame.us-self.last_action[0]<1000000:
                 d['previous']=self.last_action[1]
+            if self.card:
+                readout=self.card.step(frame.us,frame.grid)
+                d['card']=readout
+                if readout and readout['number'] is not None and readout['move']:
+                    self.hold=(frame.us,readout)
+                if not readout and self.hold and frame.us-self.hold[0]<=240000:
+                    d['last_card']=self.hold[1]
+                self.previous_display=d
             yield d,frame.pixels
 
     def summary(self):
         return dict(counters=self.decoder.metrics(),windows=self.decoder.windows,
+                    **(dict(view_us=30000,card=self.card.summary()) if self.card else {}),
                     directions=dict(self.directions),polarities=dict(self.polarities),zones=self.zones[:],
                     inferences=self.classifier.count,labels=dict(self.seen),first=self.first_tag,
                     last=self.previous,first_live=self.first_live,verified=self.verified,
@@ -209,7 +227,7 @@ def replay(boot,policy,folder,fixture,stop,profile='OV'):
 class Latest:
     """Discard only obsolete display requests. Decode and classification run on every window."""
     def __init__(self,screen,stop):
-        self.q=queue.Queue(1)
+        self.q=queue.Queue(2)
         self.screen=screen
         self.stop=stop
         self.skipped=0
@@ -218,10 +236,17 @@ class Latest:
 
     def run(self):
         try:
+            last=0.
             while True:
                 item=self.q.get()
                 if item is None:
                     return
+                # A single DMA completion may release several slices. Do not
+                # send them back-to-back or let the screen stall the decoder.
+                delay=last+.023-time.monotonic()
+                if delay>0 and not self.stop.is_set():
+                    self.stop.wait(delay)
+                last=time.monotonic()
                 self.screen.show(*item)
                 if self.screen.link.stopped:
                     self.stop.set()
@@ -363,7 +388,7 @@ def test_queue(guard,lib,stop):
 
 
 def physical(guard,lib,screen,stop,save):
-    engine=Engine(lib,guard,False,decoder.Parallel(lib))
+    engine=Engine(lib,guard,False,decoder.Parallel(lib,fast=True))
     updated=0.
     with engine.decoder, Latest(screen,stop) as latest:
         def consume(payload,tag,draining):

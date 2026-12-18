@@ -120,9 +120,9 @@ def reject(lib, buffers, index, pos, bad, reason):
 
 
 def arm(tape, windows):
-    library = ROOT/'build/exercises/arm.so'
+    library = ROOT/'build/digits/arm.so'
     fingerprint = hashlib.sha256(library.read_bytes()).hexdigest()
-    assert fingerprint == '80655847c485432ccba8a3d6b362f532d256b969dfa9e921dc8f9f32e7ffdcd6'
+    assert fingerprint == '1216dbda785151326d9d1c1cb9587b2f1e823238aef65dd5cc751e060f13fa82'
     with tempfile.TemporaryDirectory(dir=ROOT/'build') as directory:
         executable = Path(directory)/'check-stream'
         subprocess.run(['aarch64-linux-gnu-gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
@@ -141,7 +141,7 @@ def main():
     emulated = bool(sys.argv[1:])
     tape = bytearray(struct.pack('<Q', 18))
     if not emulated:
-        lib = decoder.native(ROOT/'build/exercises/host.so')
+        lib = decoder.native(ROOT/'build/digits/host.so')
         obj = decoder.Decoder(lib)
     ref = Reference()
     packets = ref.packets()
@@ -208,6 +208,22 @@ def main():
             assert parallel.metrics()==scalar.metrics()==clean.metrics()==focus.metrics(),('band counters',i)
             assert parallel.verified()==scalar.verified()
     assert seen[0]>seen[1]>seen[2]>0
+    with decoder.Parallel(lib,fast=True) as fast,decoder.Parallel(lib) as original:
+        halves=[]
+        checks=0
+        for block in buffers:
+            halves.extend(fast.feed(block))
+            for full in original.feed(block):
+                left,right=halves[:2]
+                del halves[:2]
+                assert left.us+30000==right.us==full.us
+                assert right.grid==full.grid
+                assert (right.on,right.off,right.kept)==(full.on,full.off,full.kept)
+                assert all(a|b==c for a,b,c in zip(left.pixels,right.pixels,full.pixels))
+                checks+=1
+            assert fast.windows==original.windows and fast.metrics()==original.metrics()
+        assert checks==obj.windows and len(halves)<=1
+        print('HALF_VIEW_PASS complete=',checks)
     print('PREVIEW_ONLY raw clean focus',*seen)
     index, pos = at_last[0]
     reject(lib, buffers, index, pos, 0x088003e8, 'sub-time')

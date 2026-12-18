@@ -105,7 +105,7 @@ def stressed(spatial,model,seed):
 
 
 def main():
-    lib=decoder.native(ROOT/'build/exercises/host.so')
+    lib=decoder.native(ROOT/'build/digits/host.so')
     directions(lib)
     packet_directions(lib)
     m=motion.Motion(lib)

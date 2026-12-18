@@ -18,7 +18,7 @@ import decoder
 import motion
 from scene import actor,cloud,grid,stream
 
-LIB=ROOT/'build/exercises/host.so'
+LIB=ROOT/'build/digits/host.so'
 TRAIN_SEED,TEST_SEED=82341,19119
 
 

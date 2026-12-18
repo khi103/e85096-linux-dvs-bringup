@@ -87,9 +87,10 @@ def session(s,boot,release,generation,phase,source):
     need(s['boot']==boot and s['release']==release and s['generation']==generation and
          s['phase']==phase and s['source']==source and
          s['start']==generation-(1 if phase=='LIVE' else 2),'wrong session')
-    need(5000<=s['peak']<76000 and 0<s['gap']<800 and 0<=s['queue']<56 and
+    interval=s.get('view_us',60000)
+    need(interval in (30000,60000) and 5000<=s['peak']<76000 and 0<s['gap']<800 and 0<=s['queue']<56 and
          s['rows']==s['buffers']*128 and s['buffers']>=16 and min(s['on'],s['off'])>0 and
-         s['windows']==s['elapsed_us']//60000 and 0<s['shown']<=s['windows'] and
+         s['windows']==s['elapsed_us']//60000 and 0<s['shown']<=s['elapsed_us']//interval and
          s['preferred'] in ('CPU','Mali') and s['gpu']>=s['compared']>=7,'live counters')
     classifications(s)
     return s

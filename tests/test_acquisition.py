@@ -275,7 +275,7 @@ def exercise(folder,package,release,lib,fault,*,startup=None):
                            read=read,allocate=board.allocate,preview=lambda stack:None))
         use(patch.object(capture.fcntl,'ioctl',board.ioctl))
         use(patch.object(decoder,'native',lambda:lib))
-        use(patch.multiple(gpu,OPENCL=str(ROOT/'build/exercises/mock.so'),mapped=lambda *a:None))
+        use(patch.multiple(gpu,OPENCL=str(ROOT/'build/digits/mock.so'),mapped=lambda *a:None))
         use(patch.object(gpu,'service',lambda _:nullcontext(Driver(stack))))
         use(patch.object(panel,'window',lambda _:nullcontext(view)))
         use(patch.object(pipeline,'physical',capture_run))
@@ -392,7 +392,11 @@ def checks(rows,dtb,release):
         else:
             assert stats['buffers']==183 and stats['windows']==192 and stats['inferences']==56
             assert stats['on']+stats['off']==949704 and stats['not_presented']>=8
-            assert stats['shown']+stats['display_skips']==184
+            # 175 active buffers, then the simulated user stops on return 176.
+            # The first half-window has no completed analysis to display.
+            assert json.loads(raw)['stats']['view_us']==30000
+            slots=(175*128-1)*494//30000-1
+            assert stats['shown']+stats['display_skips']==slots,stats
         print('MOCK_REPORT',phase,'wire',len(result['packed']),'shown',stats['shown'],
               'skips',stats['display_skips'],'pairs',stats['buffers'],'matches',stats['matches'])
         for broken,reason in [('failure','failed'),('log','kernel record'),('cropped','incomplete'),
@@ -444,8 +448,8 @@ def main():
     reject(lambda:fifo.submit(bytearray(packet),33,False),'independent DMA copy')
     data,_,release=rollout.package('install')
     for name,wanted in rollout.LIBS.items():
-        rollout.baseline.check_file(ROOT/'build/exercises'/name,wanted)
-    lib=decoder.native(ROOT/'build/exercises/host.so')
+        rollout.baseline.check_file(ROOT/'build/digits'/name,wanted)
+    lib=decoder.native(ROOT/'build/digits/host.so')
     for fault in (None,'no_confirmation','signature','crc','last_row','first_tag'):
         print('SIMULATION_ONLY',fault or 'full_cycle',flush=True)
         with tempfile.TemporaryDirectory(dir=ROOT/'build') as t:

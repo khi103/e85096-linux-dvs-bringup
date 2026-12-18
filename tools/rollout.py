@@ -40,17 +40,17 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('0701234db7b30b78fdb0ed57e01e27c6622a9c436e86bfad54293343012d3b80',
-              '6e7053072e451fb624880411db4b9dcd4010ec7eecf2bf8384a85a043fe917e6'),
-    'install':('2e6b5c1e6bba5eaf2d4f0c424dfccc0ce2a87d458d7bb9d0e2593ee8c7a6f95a',
-               '66f96960fa07ffc2efb5816a7a895449d11e86895ed0f9e1e88ff3b932d4af61'),
+    'replay':('1708cd9de6d231435558e54ea76734c86a32836ba0918fa9f2cef46ece0ce891',
+              'dd12f00c58b46d0bfa21e48023ba36df01a63c88d7278b112fd591006e35afa9'),
+    'install':('85eda96486b98a3206fdeda1d2464ee113ad6cca8c07040bee2172fbd36bdcdf',
+               'afa54b8c5cd0ff42b3a9eb56536f96b42638893de30a604974fbd4c862148a0f'),
 }
-LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1',
+LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26bf',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'repair-stream','dc-preflight','dc-live','digit-ready',*ICON_ACTIONS,
+         'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -80,7 +80,7 @@ def package(kind):
 
 def preflight(out):
     for name,digest in LIBS.items():
-        baseline.check_file(ROOT/'build/exercises'/name,digest)
+        baseline.check_file(ROOT/'build/digits'/name,digest)
     p=subprocess.run(['python3','-IB','tests/test_gpu.py'],cwd=ROOT,capture_output=True,timeout=25)
     acm.save(out,'socket.out',p.stdout)
     acm.save(out,'socket.err',p.stderr)
@@ -278,6 +278,10 @@ if ACTION=='preview':
             need(not window.winfo_ismapped() and v.canvas.itemcget(v.buttons[choice][0],'fill')==panel.CYAN,
                  'hidden canvas or selected mode')
             if choice==2:
+                need(not v.zoom and all(v.picture.get(x,y)==(245,)*3 for x,y in dots)
+                     and v.canvas.itemcget(v.image,'image')==str(v.picture),'full focus')
+                v.toggle_zoom()
+                v.draw(d,bytes(rgb))
                 for x,y in dots:
                     for dx in range(2):
                         for dy in range(2):
@@ -287,8 +291,18 @@ if ACTION=='preview':
             else:
                 need(v.picture.get(225,210)==(249,109,90) and
                      v.picture.get(120,90)==(37,233,222),'color polarity')
+                if choice==0:
+                    need(v.canvas.itemcget(v.items['span'],'text').startswith('30 ms'),'raw interval')
+        d['card']=dict(number=7,move='right',position=[80,60,35])
+        v.draw(d,bytes(rgb))
+        need(v.canvas.itemcget(v.items['action'],'text')=='7     \u2192  Right' and
+             v.canvas.bbox(v.items['action'])[2]<panel.WIDTH and v.canvas.find_withtag('marker'),
+             'digit display')
+        v.toggle_task()
+        v.draw(d,bytes(rgb))
+        need(v.canvas.itemcget(v.items['task'],'text')=='MOTION CANDIDATE','motion toggle')
         need(packets==[b'0',b'2',b'1'] and (phase,generation)==read_state(),'mode protocol')
-        proof=dict(synthetic=True,zoom_pixels=12,choices=3)
+        proof=dict(synthetic=True,zoom_pixels=12,choices=3,full=True,raw_ms=30,tasks=2)
     finally:
         window.destroy()
 if ACTION in ('on','off','click-on','click-off'):
@@ -329,6 +343,11 @@ def icon_code(boot,action):
 
 
 def desktop_origin(boot,release):
+    if release==PINS['install'][1] and release not in (grepair.PRIOR,digit_update.OLD):
+        origin=receipt('digit-install',digit_update.BOOT,release)
+        need(origin.get('prior')==digit_update.OLD and origin['phase']=='STOPPED' and
+             origin['generation']==72,'missing digit update evidence')
+        return recovery.COLD if boot==digit_update.BOOT else digit_update.BOOT
     if release!=grepair.PRIOR:
         origin=receipt('gpu-repair',recovery.COLD,release)
         need(origin.get('prior')==grepair.PRIOR and origin['phase']=='TESTED' and
@@ -581,6 +600,8 @@ def checkall():
     recovery.blocked(True)
     grepair.inspect(True)
     digit_update.ready(True)
+    digit_update.deploy(None,package,receipt,True,user_code,ssh,remote)
+    digit_update.status(release,True)
     grepair.deploy(None,package,receipt,True,user_code,ssh,remote)
     compile(user_code(dc_check.READY,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=False),'ready','exec')
     recovery_trial(recovery.COLD,release,True)
@@ -737,7 +758,8 @@ def run(action,out):
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
-                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live','digit-ready'))
+                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live',
+                                   'digit-ready','digit-install','digit-status'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -765,7 +787,19 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('boot','files','protection')},flush=True)
         need(result['ok'],'review GPU diagnostic')
         return
-    if action=='digit-ready':
+    if action=='digit-status':
+        need(boot==digit_update.BOOT,'unexpected boot')
+        result=digit_update.status(release)
+        print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)
+        need(result['ok'],'review diagnostic')
+        return
+    if action=='digit-install':
+        result=digit_update.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('DIGIT_UPDATE',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)
+        need(result['ok'] and result['phase']=='STOPPED' and result['generation']==72 and
+             result['release']==release and result['prior']==digit_update.OLD,'review desktop upgrade')
+    elif action=='digit-ready':
         need(boot==digit_update.BOOT and all(v=='active' for v in board['active'].values())
              and set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'}
              and receipt('icon-off',boot,digit_update.OLD)['generation']==71

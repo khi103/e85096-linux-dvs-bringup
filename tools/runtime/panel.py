@@ -268,6 +268,8 @@ class View:
 
     def layout(self):
         c=self.canvas
+        self.zoom=False
+        self.digits=True
         self.label('',15,25,'DVS',CYAN,23,'bold')
         self.label('',77,26,'E850-96',INK,17,'bold')
         self.label('direction',211,27,'',DIM,13,'bold')
@@ -289,7 +291,7 @@ class View:
         self.label('off',191,442)
         self.label('kept',493,442,'',DIM,12,'normal','e')
         self.label('hint',15,473,'',GOLD,13,'bold')
-        for i,(key,name) in enumerate(((1,'1   Clean'),(0,'2   Raw'),(2,'3   Focus  2×'))):
+        for i,(key,name) in enumerate(((1,'1   Clean'),(0,'2   Raw'),(2,'3   Focus'))):
             x=15+i*114
             tag='choice'+str(key)
             rect=c.create_rectangle(x,457,x+106,489,outline=LINE,fill=LINE,tags=(tag,'controls'))
@@ -301,8 +303,13 @@ class View:
             c.tag_bind(tag,'<Button-1>',callback)
             self.window.bind(str(i+1),callback)
         self.label('span',491,473,'',DIM,12,'normal','e')
+        c.tag_bind(self.items['span'],'<Button-1>',self.toggle_zoom)
+        self.window.bind('z',self.toggle_zoom)
         c.itemconfigure('controls',state='hidden')
-        self.label('',524,74,'MOTION CANDIDATE',DIM,11,'bold')
+        self.label('task',524,74,'MOTION CANDIDATE',DIM,11,'bold')
+        self.label('toggle',750,74,'',CYAN,11,'bold','e')
+        c.tag_bind(self.items['toggle'],'<Button-1>',self.toggle_task)
+        self.window.bind('m',self.toggle_task)
         self.label('action',524,101,'',INK,22,'bold')
         self.label('method',524,125,'Synthetic training  /  60 ms',PURPLE,12)
         self.line(524,143,751,143)
@@ -327,16 +334,30 @@ class View:
         self.window.bind('<Control-q>',self.stop)
 
     def choose(self,key):
+        if key==2 and self.live and not self.ended:
+            self.zoom=False
+            self.tabs()
         if self.live and not self.ended and key!=self.choice:
             self.choice=key
             self.sock.sendall(str(key).encode())
             self.tabs()
 
+    def toggle_zoom(self,*_):
+        if self.live and self.choice==2 and not self.ended:
+            self.zoom=not self.zoom
+            self.tabs()
+
+    def toggle_task(self,*_):
+        if self.live and not self.ended:
+            self.digits=not self.digits
+
     def tabs(self):
         for key,(rect,label) in self.buttons.items():
             self.canvas.itemconfigure(rect,fill=CYAN if key==self.choice else LINE)
             self.canvas.itemconfigure(label,fill=BG if key==self.choice else INK)
-        self.update('span',('60 ms   /   all','6 ms   /   edges','3 ms   /   center')[self.choice])
+        self.update('span',('30 ms   /   all','6 ms   /   edges',
+                    '2×    Z  /  Full' if self.zoom else '3 ms    Z  /  2×')[self.choice],
+                    CYAN if self.choice==2 else DIM)
 
     def stop(self,*_):
         if not self.ended:
@@ -358,7 +379,9 @@ class View:
         self.update('mode',status,color)
         for i,cell in enumerate(self.zones):
             self.canvas.itemconfigure(cell,fill=GOLD if live and i==d.get('zone') else LINE)
-        direction=d.get('direction','none')
+        digits=live and self.digits and 'card' in d
+        card=d.get('card') or d.get('last_card')
+        direction=(card.get('move') or 'waiting') if digits and card else d.get('direction','none')
         title={'none':'No track','waiting':'Tracking','unclear':'Unclear'}.get(direction,direction.title())
         self.update('direction','Move   '+title if live else 'S5KRC1S',
                     GOLD if live and direction in ('left','right','up','down') else DIM)
@@ -373,10 +396,22 @@ class View:
         signal=f"{label}   ON {d['on_percent']}%   ·   " if live and 'on_percent' in d else ''
         self.update('kept',signal+f"{d['kept']}% kept",
                     CYAN if bias=='on' else ORANGE if bias=='off' else DIM)
-        self.update('action',LABELS.get(d['label'],'—'))
-        previous=d.get('previous')
-        self.update('method','Synthetic  /  Last '+LABELS[previous] if previous and
-                    previous!=d['label'] else 'Synthetic training  /  60 ms')
+        self.update('task','DIGIT   /   DIRECTION' if digits else 'MOTION CANDIDATE')
+        self.update('toggle',('M  Motion' if digits else 'M  Digits') if live else '')
+        if digits:
+            n=card['number'] if card else None
+            name=card['move'] if card else None
+            arrow={'left':'←  Left','right':'→  Right','up':'↑  Up','down':'↓  Down'}
+            text=(str(n) if n is not None else '—')+'     '+arrow.get(name,'—')
+            self.update('action',text if card else 'Find card',CYAN if d.get('card') else DIM)
+            hint=('Last reading' if 'last_card' in d else 'Seven segments   /   60 ms' if n is not None
+                  else 'Reading strokes' if card else 'Show all four corners')
+            self.update('method',hint,PURPLE)
+        else:
+            self.update('action',LABELS.get(d['label'],'—'),INK)
+            previous=d.get('previous')
+            self.update('method','Synthetic  /  Last '+LABELS[previous] if previous and
+                        previous!=d['label'] else 'Synthetic training  /  60 ms')
         hw=d['hw']
         for i,v in enumerate(hw['load']):
             self.level('b'+str(i),v or 0)
@@ -393,13 +428,17 @@ class View:
         self.update('gpu',f"Active {load}   {hw['gpu_khz']/1000:.0f} MHz")
         self.update('jobs',f"{g['backend']}    /    {g['gpu']:,} GPU jobs")
         self.update('kernel',f"Kernel {g['kernel_us']*.001:.2f}   Total {g['gpu_us']*.001:.2f} ms")
-        zoom=live and self.choice==2
-        self.picture.configure(data=b'P6\n480 360\n255\n'+(focus(rgb) if zoom else rgb),format='PPM')
+        mono=live and self.choice==2
+        zoom=mono and self.zoom
+        self.picture.configure(data=b'P6\n480 360\n255\n'+(focus(rgb) if mono else rgb),format='PPM')
         if zoom:
             self.picture.tk.call(str(self.magnified),'copy',str(self.picture),
                                  '-from',120,90,360,270,'-zoom',2,2)
         self.canvas.itemconfigure(self.image,image=self.magnified if zoom else self.picture)
         self.canvas.delete('marker')
+        if digits and d.get('card') and not zoom:
+            x,y,h=card['position']
+            self.outline((x-.42*h,y-.61*h,x+.42*h,y+.61*h))
         if d['mode'] in ('STANDBY','READY'):
             ready=d['mode']=='READY'
             self.canvas.create_text(255,188,text='Ready for shutdown' if ready else 'Checking the board',
@@ -425,7 +464,7 @@ class View:
 
     def step(self):
         if not select.select([self.sock],[],[],0)[0]:
-            self.window.after(9,self.step)
+            self.window.after(4,self.step)
             return
         op=receive(self.sock,1)
         if op==b'Q':
@@ -453,7 +492,7 @@ class View:
             need(d['verify'],'unchecked snapshot')
             shot=png(pixels(self.canvas,0,0,WIDTH,HEIGHT,own=True),WIDTH,HEIGHT)
         self.sock.sendall(b'A'+struct.pack('<I32sI',self.count,proof,len(shot))+shot)
-        self.window.after(9,self.step)
+        self.window.after(3,self.step)
 
     def run(self):
         self.sock.sendall(b'READY')

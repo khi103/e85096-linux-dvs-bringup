@@ -12,8 +12,6 @@ def verify(ffmpeg,fmt,slow,folder):
     movie=folder/('dvs-digits'+('-slow' if slow else '')+'.'+fmt)
     step,active=(54,42) if slow else (24,18)
     if fmt=='gif':
-        step,active=step//2,active//2
-    if fmt=='gif':
         assert b'NETSCAPE2.0\x03\x01\x00\x00\x00' in movie.read_bytes()
     cmd=[ffmpeg,'-v','error','-nostdin','-i',str(movie),'-vf','scale=180:320:flags=neighbor',
          '-fps_mode','passthrough','-pix_fmt','gray','-f','rawvideo','pipe:1']
