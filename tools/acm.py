@@ -184,7 +184,7 @@ def _exchange(label,check,body,ps,lines,marks,timeout,j1_only):
             devices=subprocess.check_output(['usbipd.exe','list'],timeout=12).split(b'Persisted:')[0]
             ids=re.findall(rb'(?mi)^\s*\d+-[\d.]+\s+([0-9a-f]{4}:[0-9a-f]{4})\s+',devices.lower())
             need(label in ('dvs-digit-ready','dvs-digit-install','dvs-digit-status',
-                           'dvs-link-id','dvs-link-status') and
+                           'dvs-link-id','dvs-link-status','dvs-vpn-status') and
                  ids.count(b'1d6b:0104')==1 and b'0403:6001' not in ids and
                  not Path('/dev/ttyUSB0').exists(),'J1-only update')
         else:

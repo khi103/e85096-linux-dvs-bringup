@@ -2181,3 +2181,30 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-diagnose-j28w0o7d/identity.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-diagnose-j28w0o7d/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
 | `evidence-private/run-diagnose-j28w0o7d/revision` | `b602a7f45a1694034ec2472716eb0f579d05fa7be27edf63f765e701c6c0d8bd` |
+
+## 2026-12-18 14:28~14:30 KST · 전원 기동 LIVE 84와 원격 미접속 분리
+
+- 0513d07, 가동 369초에 측정했다. J1은 기동 후 추가했다. 새 부팅과 사용자의 전원 조작 시각 차이, 79~82 경과를 이 결과로 추정하지 않는다. 자동 원격 연결까지 성공한 것으로 기록할 수 없다. 현재 설치된 Xfce 서비스는 로컬 15990을 쓴다. 기존 진단의 5900·5901은 해당 포트를 확인하지 못해 검사 대상을 바로잡았다. 같은 부팅에서 동작하는 진단에 등록된 PC 한 대와 VPN 확인, 보호 상태, 실제 카운터와 서비스 정보만 추가했다. 호스트에서 대상 구문을 검증했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/acm.py` | `5109151f88491a4a65773340018281a47cc2c862b926d2966c7b18194782f930` |
+| `tools/rollout.py` | `dbf76c55409525511c8b79c81ad9b3090e119d7a5c85706cc977a8b718409c87` |
+| `build/digits/vpn84.log` | `a04fe6c5427c05da0c2397cb609a76abace2305bd2220dfb79745c2bc9e73474` |
+| `evidence-private/run-j1-link-8n7md0je/revision` | `c6b56c1927da8ca17f890016496bd6f831c808683e197188418b2039c50e3a78` |
+| `evidence-private/dvs-link-id-yi5bvidc/request.json` | `27cc631c91c92beee87566bcc7fc458000c00f002a428aecfd51422960ec9ea8` |
+| `evidence-private/dvs-link-id-yi5bvidc/result.json` | `a167c9df2ca5d840297a267af7e5c7375149f69c7b62f84fd4c6b4e27e6fbfad` |
+| `evidence-private/dvs-link-id-yi5bvidc/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-link-id-yi5bvidc/start-ns` | `8e760c11222c35ad13372991dab5c5fa1b2b956692b460174ff30ac55a733770` |
+| `evidence-private/dvs-link-id-yi5bvidc/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-link-id-yi5bvidc/stdout` | `e6918d74dde3e04959e726a6c0bf7bd7cb2baa5dea159dacb70a1ac0b6ded0e4` |
+| `evidence-private/dvs-link-id-yi5bvidc/target.py` | `5030d1b0f4e02b8779594cb07037abdc0ceb37f7ea6ba06a547bd4f7a4d3e68f` |
+| `evidence-private/dvs-link-id-yi5bvidc/transport.ps1` | `f860fb738ff3f79d3391a0a07e81abc680955f262fc7821ceb7b86a34e8c0ebe` |
+| `evidence-private/dvs-link-status-baipmoq8/request.json` | `3ce10cf7c70b2562f5535d507405b93c97e2997dbb045efe37ed4bdf6bcc959d` |
+| `evidence-private/dvs-link-status-baipmoq8/result.json` | `cc21c30e50ead5fd1a0fd9aef4921d14c3674801d3c48cbb2724bf0e57544a1f` |
+| `evidence-private/dvs-link-status-baipmoq8/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-link-status-baipmoq8/start-ns` | `d48d1868595bb428fba88fb4e64c0b748565362ddecb456c9d9cdbe1623a0bb7` |
+| `evidence-private/dvs-link-status-baipmoq8/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-link-status-baipmoq8/stdout` | `b6e14c099a4599f1fe7a2536e44f807012ce23f0c9cc8ce4beb2fc9acd96cf44` |
+| `evidence-private/dvs-link-status-baipmoq8/target.py` | `ccfb23e20b0236700dbeb8cb2a652188ad0f1b242cb2bb017cdaa0a996a0eb86` |
+| `evidence-private/dvs-link-status-baipmoq8/transport.ps1` | `ea960d1156a7d634fabd9eee7539e5125d2664dbff9f6c226650474dfe5ccec4` |

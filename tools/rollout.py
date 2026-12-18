@@ -51,7 +51,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
-         'digit-correct','digit-heat','digit-cool','j1-link',*ICON_ACTIONS,
+         'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -661,7 +661,7 @@ def link_status(result):
                       if r.split()[1]=='00000000']
     result['ports']=sorted({int(r.split()[1].split(':')[1],16) for net in ('tcp','tcp6')
                     for r in read('/proc/net/'+net).splitlines()[1:]
-                    if r.split()[3]=='0A' and int(r.split()[1].split(':')[1],16) in (2222,5900,5901)})
+                    if r.split()[3]=='0A' and int(r.split()[1].split(':')[1],16) in (2222,15990)})
     for name in ('failure','status'):
         p=Path('/run/e850-dvs')/(name+'.json')
         if p.is_file():
@@ -687,11 +687,86 @@ def j1_link(release,check):
                        '1'*64 if check else boot,'dvs-link-status',check=check,timeout=23,j1_only=True)
 
 
+VPN_STATUS=r'''
+def vpn_status(result):
+    import ipaddress,time
+    result['temp']=thermal()
+    result['taint']=read('/proc/sys/kernel/tainted')
+    hardware(EXPECTED_BOOT,OV_ARGS)
+    state(EXPECTED_BOOT)
+    csi()
+    result['cis']=cis()
+    need(actual('/opt/e850-dvs/manifest.json')==RELEASE,'application')
+    selector=json.loads(read('/var/lib/e850-dvs/selection.json'))
+    need(selector['boot']==EXPECTED_BOOT and selector['release']==RELEASE,'state')
+    result['phase']=selector['phase']
+    result['generation']=selector['generation']
+    need(selector['phase'] in ('LIVE','STOPPED'),'check sensor status')
+    rail(rail_path(),selector['phase']=='LIVE')
+    status=json.loads(read('/run/e850-dvs/status.json'))
+    result['stream']={k:status.get(k) for k in ('state','source','start','cooling')}
+    result['stream'].update({k:status['stats']['counters'][k] for k in ('buffers','elapsed_us','on','off')})
+    result['stream']['peak']=max(status['protection']['peak'].values())
+    result['stream']['shown']=status['screen']['shown']
+    result['stream']['compared']=status['screen']['renderer']['compared']
+    result['ports']=sorted({int(r.split()[1].split(':')[1],16) for net in ('tcp','tcp6')
+                    for r in read('/proc/net/'+net).splitlines()[1:]
+                    if r.split()[3]=='0A' and int(r.split()[1].split(':')[1],16) in (2222,15990)})
+    result['utc']=int(time.time())
+    result['up']=int(time.monotonic())
+    root=Path('/opt/e850-remote')
+    ts=str(root/'tailscale')
+    need(actual(ts)=='d260234fea46a964294aa893207d5b1ad8c38e04f5a025a70487ffc3ad53967b','client')
+    local,peer=read(root/'access-pair').split()
+    need(local!=peer and all(ipaddress.ip_address(x) in ipaddress.ip_network('100.64.0.0/10')
+                             for x in (local,peer)),'enrolled pair')
+    info=json.loads(command(ts,'status','--json'))
+    result['backend']=info['BackendState']
+    result['health']=[re.sub(r'[A-Za-z0-9_.-]+\.[A-Za-z0-9_.-]+','host',s)[:115]
+                      for s in (info.get('Health') or [])[:3]]
+    peers=[p for p in (info.get('Peer') or {}).values() if peer in p.get('TailscaleIPs',[])]
+    result['pair']=len(peers)
+    for k,item in [('self',info['Self']),('pc',peers[0] if peers else {})]:
+        result[k]={v:item.get(v) for v in ('Online','Active','LastHandshake','TxBytes','RxBytes','Relay')}
+    journal=command('journalctl','-b','-u','e850-tailscaled','-n','160','--no-pager','-o','cat')
+    result['diagnostics']={s:journal.lower().count(s) for s in ('timeout','dns','x509','refused',
+             'unreachable','error','connectivity','derp','tls','reset by peer','no route','rebind')}
+    result['wlan']={k:read('/sys/class/net/wlan0/statistics/'+k)
+                    for k in ('rx_packets','tx_packets','rx_errors','tx_errors','tx_dropped','rx_dropped')}
+    state(EXPECTED_BOOT)
+    csi()
+    need(info['BackendState']=='Running' and local in info['TailscaleIPs'] and len(peers)==1 and
+         peers[0]['UserID']==info['Self']['UserID'],'enrolled endpoint')
+    p=subprocess.run([ts,'ping','--c=1','--timeout=4s','--until-direct=false',peer],
+                     capture_output=True,timeout=7)
+    result['reply']=[p.returncode,p.stdout.startswith(b'pong from '),b'DERP' in p.stdout,
+                     b'timed out' in p.stdout,len(p.stderr)]
+    result['end']=state(EXPECTED_BOOT)
+    csi()
+    cis()
+run_checked(vpn_status,EXPECTED_BOOT)
+'''
+
+
+def j1_vpn(release,check):
+    boot='1'*64
+    if not check:
+        options(False,network=True)
+        last=json.loads(baseline.check_file(ROOT/'evidence-private/dvs-link-status-baipmoq8/result.json',
+            'cc21c30e50ead5fd1a0fd9aef4921d14c3674801d3c48cbb2724bf0e57544a1f'))
+        boot=last['boot']
+        need(last['ok'] and last['selection']==dict(boot=boot,release=release,phase='LIVE',generation=84),
+             'J1 diagnosis')
+    return acm.console(trial.telemetry()+staging.values(RELEASE=release)+VPN_STATUS,
+                       boot,'dvs-vpn-status',check=check,timeout=30,j1_only=True)
+
+
 def checkall():
     boot='1'*64
     previous={'token':'0'*16,'proof':'0'*64}
     release=PINS['install'][1]
     j1_link(release,True)
+    j1_vpn(release,True)
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
     repair.desktop_upgrade(None,package,receipt,True,user_code,ssh,remote)
@@ -788,6 +863,11 @@ def recovery_trial(boot,release,check=False):
 
 
 def run(action,out):
+    if action=='j1-vpn':
+        data=j1_vpn(PINS['install'][1],False)
+        print('DIAGNOSTIC_ONLY',{k:v for k,v in data.items() if k not in ('boot','health')},flush=True)
+        need(data['ok'],'review network and sensor status')
+        return
     if action=='j1-link':
         data=j1_link(PINS['install'][1],False)
         print('DIAGNOSTIC_ONLY',{k:v for k,v in data.items() if k not in ('boot','selection','failure')},
