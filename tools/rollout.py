@@ -50,7 +50,8 @@ LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26b
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',*ICON_ACTIONS,
+         'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
+         'digit-correct',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -386,9 +387,9 @@ print(json.dumps(dict(phase='FAILED',generation=73,geometry=rows,panel=HASH)))
 
 def desktop_origin(boot,release):
     if release==PINS['install'][1] and release not in (grepair.PRIOR,digit_update.OLD):
-        origin=receipt('digit-install',digit_update.BOOT,release)
-        need(origin.get('prior')==digit_update.OLD and origin['phase']=='STOPPED' and
-             origin['generation']==72,'missing digit update evidence')
+        origin=receipt('digit-correct',digit_update.BOOT,release)
+        need(origin.get('prior')==digit_update.FIRST and origin['phase']=='STOPPED' and
+             origin['generation']==74,'missing digit update evidence')
         return recovery.COLD if boot==digit_update.BOOT else digit_update.BOOT
     if release!=grepair.PRIOR:
         origin=receipt('gpu-repair',recovery.COLD,release)
@@ -643,6 +644,7 @@ def checkall():
     grepair.inspect(True)
     digit_update.ready(True)
     digit_update.deploy(None,package,receipt,True,user_code,ssh,remote)
+    digit_update.correct(None,package,receipt,True,user_code,ssh,remote)
     digit_update.status(release,True)
     compile(isolated_panel(boot),'hidden-panel','exec')
     grepair.deploy(None,package,receipt,True,user_code,ssh,remote)
@@ -802,7 +804,7 @@ def run(action,out):
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
                 network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live',
-                                   'digit-ready','digit-install','digit-status','digit-panel'))
+                                   'digit-ready','digit-install','digit-status','digit-panel','digit-correct'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -846,7 +848,13 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)
         need(result['ok'],'review diagnostic')
         return
-    if action=='digit-install':
+    if action=='digit-correct':
+        result=digit_update.correct(board,package,receipt,False,user_code,ssh,remote,cfg,out)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('DIGIT_DISPLAY',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)
+        need(result['ok'] and result['phase']=='STOPPED' and result['generation']==74 and
+             result['release']==release and result['prior']==digit_update.FIRST,'review display repair')
+    elif action=='digit-install':
         result=digit_update.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print('DIGIT_UPDATE',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)

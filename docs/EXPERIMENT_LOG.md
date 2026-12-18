@@ -1886,3 +1886,24 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-digit-panel-6_dtw1s2/panel.out` | `edfc480cc4056028146fdce3f313f9c346041f78f289d85f003ba7be8d649ecf` |
 | `evidence-private/run-digit-panel-6_dtw1s2/panel.py` | `7c8ca3736b38b2a244fcd92da27d66712b6e3c27e94528b08a74b2d9aa52e9dd` |
 | `evidence-private/run-digit-panel-6_dtw1s2/revision` | `5f026a9809dae8b0c84698f3295ae226adcda0ab8a34cbe454941171ed3e68bc` |
+
+## 2026-12-18 14:08~14:10 KST · 보드 창 크기 통과와 대기 복구 시험
+
+- 배치 전 독립 창에서 하나의 Tk로 후보 panel.py를 실행하고 10회 크기와 위치를 확인했다. 위치는 모두 동일하다. 전후 센서 상태 5와 CRC 0을 확인했다. 기존 앱은 FAILED 73이다. --digit-correct는 대상 부팅, 기존 배포와 진단 SHA, 확인한 801×600 창과 수정본 바이트를 대조한다. 이전 상태·등록 표식·보호와 접근 잠금을 검사하고 두 파일만 바꾸는 교환을 임시 폴더에서 확인했다. 기록 변경 거부와 71→72의 이전 경로 5개 예외 주입, 실물 판정기의 모의 오류 46개, --check를 통과했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `7e5c2b5e5f694287b0ffd1bf13ebe268e02c6d27e3049624ba134020cd72989d` |
+| `tools/digit_update.py` | `75f33ba3fa89dda1dd5801f3ef55963cf5b5fc1a3685f9ac0fdbdd37cbe2c31a` |
+| `tests/test_digit_update.py` | `e9b7d128107988036cac5d0ea26795c8e10e9a08e8fd1304340b5e8b3ccf3a22` |
+| `build/digits/control74.log` | `217d137e8220502be2b3fd050c89438222d8e4134c4d98139f25c2919a2acc43` |
+| `build/digits/field74.log` | `203e36a0065edb0ed2269540a5cc046bb8644cb17a7e50dc46c5925a8d73945c` |
+| `build/digits/deploy74.log` | `ecb739128deca8cd00e3deb39086fc905181b20468137ef9c4d668e38cb9a946` |
+| `evidence-private/run-digit-panel-_5d4lyhu/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-panel-_5d4lyhu/identity.out` | `0587e8ea5c89f68ea920751de982617327fd89f9e3d74d95b633fad866aa785c` |
+| `evidence-private/run-digit-panel-_5d4lyhu/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-panel-_5d4lyhu/panel.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-panel-_5d4lyhu/panel.out` | `e577e7a8c327c969844079b7e2b3646115a192727b45a03b167285400d19d3eb` |
+| `evidence-private/run-digit-panel-_5d4lyhu/panel.py` | `f5e6206d6e7c55c4182c1159a8e0223fe82d7375a56010716d27f4b3360e91d0` |
+| `evidence-private/run-digit-panel-_5d4lyhu/revision` | `38d90f1959e1857ba3447582f35cdb9e0271872a822eb69d5227c0ffeb5e7f7f` |
+| `evidence-private/run-digit-panel-_5d4lyhu/success.json` | `f6dd970c0c765dd2b6b76226a54a8714a7c3305dc9a77edf946c0ceca83f3028` |
