@@ -252,6 +252,100 @@ class Latest:
             raise self.error
 
 
+class Analysis:
+    """Transfer owned byte copies in order. The sole V4L2 owner never waits for analysis."""
+    def __init__(self,process,stop):
+        self.process=process
+        self.stop=stop
+        self.queue=queue.Queue(32)
+        self.error=None
+        self.cancel=threading.Event()
+        self.worker=threading.Thread(target=self.run,name='DVS decode',daemon=True)
+        self.count=self.peak=self.delay=self.interval=self.previous=0
+
+    def run(self):
+        try:
+            while True:
+                item=self.queue.get()
+                if item is None or self.cancel.is_set():
+                    return
+                when,payload,tag,drain=item
+                self.delay=max(self.delay,time.monotonic_ns()-when)
+                self.process(payload,tag,drain)
+                self.count+=1
+        except BaseException as exc:
+            self.error=exc
+
+    def stopping(self):
+        if self.error is not None:
+            raise self.error
+        return self.stop.is_set()
+
+    def submit(self,payload,tag,drain):
+        self.stopping()
+        need(type(payload) is bytes and len(payload)==decoder.DMA,'independent DMA copy')
+        now=time.monotonic_ns()
+        if self.previous:
+            self.interval=max(self.interval,now-self.previous)
+        self.previous=now
+        try:
+            self.queue.put_nowait((now,payload,tag,drain))
+        except queue.Full as exc:
+            raise RuntimeError('analysis queue full') from exc
+        self.peak=max(self.peak,self.queue.qsize())
+
+    def stats(self):
+        return dict(peak=self.peak,delay_us=self.delay//1000,interval_us=self.interval//1000)
+
+    def __enter__(self):
+        self.worker.start()
+        return self
+
+    def __exit__(self,kind,*_):
+        if kind is not None:
+            self.cancel.set()
+        if self.worker.is_alive():
+            try:
+                self.queue.put(None,timeout=2)
+            except queue.Full:
+                self.cancel.set()
+        self.worker.join(5)
+        need(not self.worker.is_alive(),'analysis worker busy')
+        if self.error is not None:
+            raise self.error
+
+
+def test_queue(guard,lib,stop):
+    """Full RAW8 rows, two events per group, one scan per row. No device access."""
+    import struct
+    body=b''.join(struct.pack('>II',1<<26|i%960,1<<31|(i%90)<<18|0x0201)
+                  for i in range(1022))+struct.pack('>I',1<<26)
+    engine=Engine(lib,guard,True)
+    def process(payload,tag,drain):
+        need(engine.decoder.metrics()['buffers']==tag and not drain,'FIFO order')
+        for _ in engine.feed(payload):
+            guard.check()
+    start=time.monotonic()
+    with Analysis(process,stop) as fifo:
+        for tag in range(32):
+            guard.check()
+            need(not stop.is_set(),'queue test cancelled')
+            rows=[]
+            for i in range(tag*128,(tag+1)*128):
+                ref,sub=divmod(i*494,1000)
+                rows.append(struct.pack('>II',2<<26|ref,2<<26|1<<23|sub)+body+
+                            struct.pack('>I',3<<26|(i%256)<<11))
+            fifo.submit(b''.join(rows),tag,False)
+            stop.wait(max(0,start+(tag+1)*.063232-time.monotonic()))
+    metrics=engine.decoder.metrics()
+    need(fifo.count==metrics['buffers']==32 and metrics['on']==metrics['off']==1022*4096 and
+         metrics['words']==8388608 and metrics['ends']==4096 and not metrics['error'] and
+         not guard.records.power and not guard.records.dma and not guard.records.transitions,
+         'dense stream proof')
+    return dict(**fifo.stats(),words=metrics['words'],max_decode_us=engine.decoder.maximum_ns//1000,
+                seconds=round(time.monotonic()-start,3))
+
+
 def physical(guard,lib,screen,stop,save):
     engine=Engine(lib,guard,False)
     updated=0.
@@ -261,12 +355,13 @@ def physical(guard,lib,screen,stop,save):
             for frame in engine.feed(payload,tag,draining):
                 if not stop.is_set():
                     latest.submit(frame)
-            if engine.verified and time.monotonic()-updated>=15:
+            if engine.verified and not stop.is_set() and time.monotonic()-updated>=5:
                 updated=time.monotonic()
                 save(dict(state='LIVE',stats=engine.summary(),screen=screen.summary(),
-                          protection=guard.summary(),display_skips=latest.skipped))
+                          protection=guard.summary(),display_skips=latest.skipped,queue=analysis.stats()))
         need(not stop.is_set(),'cancelled before capture')
-        n=capture.run(guard,lib,consume,stop.is_set)
-    need(n==engine.decoder.metrics()['buffers'] and engine.verified,'physical completion')
+        with Analysis(consume,stop) as analysis:
+            n=capture.run(guard,lib,analysis.submit,analysis.stopping)
+    need(n==analysis.count==engine.decoder.metrics()['buffers'] and engine.verified,'physical completion')
     return dict(state='STOPPED',stats=engine.summary(),screen=screen.summary(),
-                display_skips=latest.skipped,protection=guard.summary())
+                display_skips=latest.skipped,protection=guard.summary(),queue=analysis.stats())

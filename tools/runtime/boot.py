@@ -43,7 +43,10 @@ def gate(review):
         need(command('systemctl','is-active','e850-'+name+'.service')=='active','inactive '+name)
     need(command('systemctl','is-active','e850-poweroff.socket')=='active','poweroff socket')
     actual={n for n in protect.CAMERA_MODULES if (protect.MODULE/n).exists()}
-    need(actual==({'fimc_is','e850_dvs_ports'} if review else set()),'pre-existing camera')
+    expected={'fimc_is','e850_dvs_ports'} if review else set()
+    if review and review.get('retained'):
+        expected.add('is_cis_s5krc1s')
+    need(actual==expected,'pre-existing camera')
     need(not os.path.lexists(protect.I2C/'7-0036/driver') and
          (protect.I2C/'7-0010').exists()==bool(review) and
          (protect.PLATFORM/'e850-dvs-port').exists()==bool(review) and
@@ -122,6 +125,36 @@ def links(guard):
     need(read('/sys/module/e850_dvs_ports/parameters/register_devices')=='Y','registration flag')
 
 
+def retained_links(guard,review):
+    # Recover registration evidence from this same boot. The new live log
+    # contains only the events after the application was replaced.
+    prior=STATE/('failure-'+str(review['failed']))
+    selector.safe(prior,0o700)
+    path=prior/'events.kmsg'
+    selector.trusted(path)
+    need(actual(path)==review['retained'] and protect.cis()==5,'changed earlier evidence')
+    markers=('E850_DVS_PROFILE sha256='+actual(ROOT/'ports.dtb')+' devices=1',
+             'E850_CAMERA_CORE_READY','E850_CAMERA_SENSOR_READY device_id=1',
+             'E850_DVS_PORT_READY device_id=1 sensor=42','E850_DVS_CIS_BOUND port=1 addr=10 no transfer')
+    rows=path.read_bytes().splitlines()
+    observed=[m for row in rows for m in markers if row.endswith(m.encode())]
+    need(observed==list(markers),'registration evidence')
+    protect.modules(guard.policy['notes'],True)
+    protect.idle(guard.rail)
+    for path in (protect.CORE,protect.SENSOR,protect.PLATFORM/'e850-dvs-port'):
+        need((path/'driver/module').resolve(strict=True)==protect.MODULE/'fimc_is','retained provider')
+    need((protect.I2C/'7-0010/driver/module').resolve(strict=True)==protect.MODULE/'is_cis_s5krc1s',
+         'retained client')
+    for number,name in capture.NAMES.items():
+        node='video'+str(number)
+        need(read(capture.VIDEO/node/'name')==name and Path('/dev',node).is_char_device(),'video node')
+    with guard.lock:
+        need(not guard.records.binding and not guard.records.transitions and not guard.records.power,
+             'unexpected activation')
+        guard.records.binding.extend(observed)
+    guard.checkpoint()
+
+
 def sleep_until_network(stop):
     # systemd starts wlan before the association and address are complete.
     deadline=time.monotonic()+90
@@ -152,7 +185,7 @@ def standby(guard,shutdown,screen_ready):
             guard.checkpoint()
             protect.idle(guard.rail)
             protect.unowned()
-            need(protect.cis()==0,'prior transfer')
+            need(protect.cis()==guard.rest,'prior transfer')
             return selector.reviewed_start(data)
         return data
 
@@ -186,12 +219,15 @@ def main():
     boot=boot_id()
     release=selector.manifest()
     review=None
+    retained=False
     if data['phase']=='REVIEWED' and data['boot']==boot:
-        proof=STATE/'registration.json'
+        retained=data['generation']==22
+        proof=STATE/('queue-review.json' if retained else 'registration.json')
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
         need(data['release']==review['release']==release and review['boot']==boot and
-             data['generation']==3,'invalid registration approval')
+             (data['generation']==3 or retained and review['failed']==21 and review['retained']),
+             'invalid registration approval')
         phase='TESTING'
         current=selector.update(data,phase,boot)
     else:
@@ -226,9 +262,14 @@ def main():
         policy=json.loads((ROOT/'policy.json').read_bytes())
         lib=decoder.native()
         trial=phase=='TESTING'
-        with protect.Guard(boot,policy,RUN,'REGISTER',review) as guard:
+        monitor=(protect.Guard(boot,policy,RUN,'RETAINED') if retained else
+                 protect.Guard(boot,policy,RUN,'REGISTER',review))
+        with monitor as guard:
             with capture.exclusive():
-                links(guard)
+                if retained:
+                    retained_links(guard,review)
+                else:
+                    links(guard)
                 with guard.lock:
                     guard.profile='STANDBY' if trial else 'LIVE'
                     guard.phase='idle'
@@ -237,6 +278,8 @@ def main():
             if trial:
                 with capture.exclusive(), pipeline.ready(guard,RUN,lib) as screen:
                     result=pipeline.simulated(lib,guard,screen,ROOT/'samples.gz',stop)
+                if retained:
+                    result['queue_test']=pipeline.test_queue(guard,lib,stop)
                 guard.checkpoint()
                 protect.unowned()
                 protect.idle(guard.rail)
@@ -247,6 +290,7 @@ def main():
                 if resumed is None:
                     return
                 current=resumed
+                phase='STARTING'
                 need(not stop.is_set() and current['phase']=='STARTING','field cancelled')
                 with guard.lock:
                     guard.profile='LIVE'
@@ -271,7 +315,11 @@ def main():
         if previous['boot']==boot and previous['phase']!='ARMED':
             selector.update(previous,'FAILED',boot)
         if read('/sys/fs/ext4/mmcblk0p24/errors_count')=='0':
-            selector.atomic(RUN/'failure.json',dict(boot=boot,at=phase,reason=str(e)[:240]))
+            first=e
+            while first.__context__ is not None:
+                first=first.__context__
+            selector.atomic(RUN/'failure.json',dict(boot=boot,at=current['phase'],reason=str(e)[:240],
+                                                    first=str(first)[:240]))
         raise
 
 

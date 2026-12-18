@@ -321,7 +321,7 @@ class Records:
 class Guard:
     """One watchdog per run. The first failure is latched through cleanup."""
     def __init__(self,boot,policy,folder,profile,review=None):
-        need(profile in ('OV','STANDBY','LIVE','REGISTER'),'guard profile')
+        need(profile in ('OV','STANDBY','LIVE','REGISTER','RETAINED'),'guard profile')
         need(review is None or profile=='REGISTER','recovery profile')
         self.review=review
         self.profile=profile
@@ -338,6 +338,7 @@ class Guard:
         self.max_delay=0.
         self.stages=[]
         self.done_stream=False
+        self.rest=5 if profile=='RETAINED' else 0
 
     def __enter__(self):
         self.out=(self.folder/'events.kmsg').open('xb',buffering=0)
@@ -443,7 +444,7 @@ class Guard:
                     need(current==4,'DVS stopped during capture')
                     rail(self.rail,True)
                 elif self.phase=='idle':
-                    need(current==(5 if self.done_stream else 0),'DVS unexpected I2C activity')
+                    need(current==(5 if self.done_stream else self.rest),'DVS unexpected I2C activity')
             if self.phase=='idle':
                 idle(self.rail)
             if not self.samples:

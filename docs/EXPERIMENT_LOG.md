@@ -865,3 +865,29 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-sensor-report-m_1di1ff/identity.out` | `5d41dcf364ab70a4185725f58be4ca1069aef049752f8613658db27552017eda` |
 | `evidence-private/run-fault-log-vtayrkbw/fault.out` | `6d3bc95873e18ad8ec0f36f758cee7f69ff653cf8635e99a7f0e1eef98ca98d6` |
 | `evidence-private/dvs-status-z123ee0n/result.json` | `c8089e067f79cfe7ac566c5c214c1c78d7b1c1eb357b7f1a0abe0aefb8d5811f` |
+
+## 2026-12-18 10:53~10:59 KST · 고밀도 입력에서 수신과 분석 분리
+
+- 실제 원인 기록은 `premature or duplicate DMA off`다. 2593번 경고는 이후 정리 기록이다. F143의 완료 6개와 첫 구간 해석 시간으로 처리 지연을 의심했다. 실제 16개는 시계 493~494µs, 유효 이벤트 3268759개, 분류 추론은 0회다. 이 통계로 지속 성능이나 동작 정확도를 확정하지 않는다.
+- 캡처 소유자는 동기화와 범위 검사 완료 후 복사한 1MiB 불변 데이터만 최대 32개 순서대로 넘긴다. 분석 누락·순서 변경·포화는 실패로 취급한다. 표시만 최신 창을 사용한다. 최초 예외와 종료 예외를 함께 보존한다. 검토한 FAILED 21에서 모듈과 DTB 변경 없이 보존 원본을 대조하고 REVIEWED 22, TESTING 23, TESTED 24, READY 25 이후에만 별도 구동 가능하다. 재등록·재부팅·자동 재시도는 없다.
+- 기존 배포와 소스 불일치 거부를 확인하고 새 패키지를 만들었다. 0초 간격으로 183MiB를 보내던 모의 센서는 의도한 포화 보호를 동작시켰다. 포화 시험을 분리하고 모의 센서를 10ms 간격으로 동작시켜 183쌍, 다섯 실패와 잘못된 보고서 74개 검사를 통과했다. 전송 대기열은 PC에서 8388608단어 합성 시험과 선택기·보호 시험을 통과했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/dvs-field-audit-qb4lekfc/target.py` | `f71f824cea5c3738aaef0696ba3deb946ae160ebc01719764753e1218079e227` |
+| `evidence-private/dvs-field-audit-qb4lekfc/result.json` | `1d5eb6cf263e4a685585bbbb1a05cb2e90247ea410812289c96e4e570336693c` |
+| `tests/test_acquisition.py` | `ba90015eb2749d8a248ee47635b942dc9cffe28925c18741c191dc732176594f` |
+| `tools/field_repair.py` | `4f6d7c4c2f2dda4522de2db89c96046da8715ce70ae3d9beeb6f142991437790` |
+| `tools/hardware_trial.py` | `db9380c42bfeec5fe8a2e746aa9aae79d626cdff8be64a2ab68ef7b99504708f` |
+| `tools/rollout.py` | `fa202366396cfd833660d0ce3967f8ec4869928f48d9ca083311724d363fea65` |
+| `tools/runtime/boot.py` | `2101f194518a2a104f594fcf90b4141247270452a5c81e4aed6d7fe00ea3cc73` |
+| `tools/runtime/pipeline.py` | `245231b924b6cb1789c169ac7f895bcb3ee8b742ea7d77031a9b0260300ba513` |
+| `tools/runtime/protection.py` | `3a4041dea9b0ca5e729af0b55f8553b8581754cbbc279ff1e0f382436f77cb5a` |
+| `tools/runtime/selector.py` | `add7c093451bfa13b1bcce3f658c67c364e02d85bf33a032a6a1fc7cacdd6256` |
+| `tools/sensor_report.py` | `2f16f4f248b4c7144f27375202c09ae3411b09a7bc2f8a8bb7b7a190b3e409f0` |
+| `build/delivery-ado7u1fp/install.zip` | `375cee24097beb7f9558a2bd6ce9fda7751e4c97d8b9b5cc55be116b0da33232` |
+| `build/delivery-ado7u1fp/receipts.json` | `899134d6069c1213da809da48110a6a2f5591e1fa3c7833deb4449c4dbdb7574` |
+| `build/delivery-ado7u1fp/replay.zip` | `e41a1fa694c1d8c82031901eaa7ec7abc607b401459f5a2ad278234a3edbb1d6` |
+| `build/field-analysis-2.log` | `cf8540fe2fc3dde335d76fcd5c19fee30b4cee2b8011be97789282954c6f85d0` |
+| `build/field-analysis-3.log` | `082a2e26a68bb31a34508eb2782c61121cd60b064797aadab7081f47b9777b53` |
+| `build/field-analysis.log` | `e1e3066c6774d899ed39e131d6e936ba171e98449e89e3ce17dd1acf266e17c0` |

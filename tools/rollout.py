@@ -37,10 +37,10 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('3017041d8f2dc584cd85a1bd9219dfa80941f5a97f1f1cfde4e842225054348c',
-              'e18737e3f6cb4efb63b67b1655df2d36c4691325008e1b3d2e329f4a23749a79'),
-    'install':('33f02b6a528678845d60456cd5342488e3d9ede7a74a804143aa981ab8ea57c7',
-               'fd0fac045f0d7b0dc33d40e4ac46c67c1b636e6eb90dc3fe5f1edcd707a16f8b'),
+    'replay':('e41a1fa694c1d8c82031901eaa7ec7abc607b401459f5a2ad278234a3edbb1d6',
+              'eb7d4f7205c034f49ab60b9f184e4636aa7ae8ac1437e0b6b774a0827685f46d'),
+    'install':('375cee24097beb7f9558a2bd6ce9fda7751e4c97d8b9b5cc55be116b0da33232',
+               'df539ced12f57e53df2f19f334ecff906c73ea334cffdfa38e557ed53532c55e'),
 }
 LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
@@ -48,7 +48,7 @@ STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
-         'resume-viewer','field-prepare','field-start','field-audit',*STANDBY,*field.VIEWS)
+         'resume-viewer','field-prepare','field-start','field-audit','queue-test','queue-start',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -231,7 +231,7 @@ def observe(action,board,release,cfg,out):
     stage=0 if span else field.VIEWS[action]
     previous=receipt('confirm',release=release)
     if stage and previous['boot']==repair.BOOT:
-        receipt('field-start',repair.BOOT,release)
+        receipt('queue-start',repair.BOOT,release)
         previous=dict(previous,boot=recovery.FAULT_BOOT)
     need(previous['phase']=='READY' and (boot==previous['boot'])==(stage==0) and
          all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
@@ -268,7 +268,7 @@ def read_report(board,release,out):
     field_run=prior['boot']==repair.BOOT
     previous=prior['boot']
     if field_run:
-        receipt('field-start',repair.BOOT,release)
+        receipt('queue-start',repair.BOOT,release)
         previous=recovery.FAULT_BOOT
     need(boot!=previous and prior['phase']=='READY' and
          all(v=='active' for v in board['active'].values()) and
@@ -280,7 +280,7 @@ def read_report(board,release,out):
     row=sensor_report.probe(boot,previous,release,False)
     if not row['ok']:
         print('SENSOR_REPORT_STOP',row.get('phase'),row.get('error'),flush=True)
-    need(prior['generation']==(18 if field_run else 11 if prior['boot']==recovery.CURRENT else 6),'standby origin')
+    need(prior['generation']==(25 if field_run else 11 if prior['boot']==recovery.CURRENT else 6),'standby origin')
     raw,summary=sensor_report.verify(row,boot,previous,release,dtb,
                                      ready_generation=prior['generation'])
     acm.save(out,'status.json',raw)
@@ -406,6 +406,8 @@ def checkall():
     release=PINS['install'][1]
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
+    for mode in ('queue-test','queue-start'):
+        repair.queue_step(mode,None,package,receipt,True)
     offline(boot,release,True)
     recovery.probe(release,True)
     recovery.blocked(True)
@@ -544,7 +546,13 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('files','boot','selection')},flush=True)
         need(result['ok'],'stopped-state audit incomplete')
         return
-    if action in ('field-prepare','field-start'):
+    if action in ('queue-test','queue-start'):
+        result=repair.queue_step(action,board,package,receipt,False)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print(result,flush=True)
+        need(result['ok'] and result['release']==release and (result['phase'],result['generation'])==
+             (('TESTED',24) if action=='queue-test' else ('LIVE',27)),'inspect field receipt')
+    elif action in ('field-prepare','field-start'):
         result=repair.execute(action,board,cfg,out,package,receipt,ssh,user_code,remote)
     elif action=='recover-passive':
         recovery.evidence(board,receipt('confirm',recovery.PREVIOUS,release),
@@ -600,8 +608,8 @@ def run(action,out):
         recovered=confirm and boot==recovery.CURRENT
         fitted=confirm and boot==repair.BOOT
         if fitted:
-            record=receipt('field-prepare',boot,release)
-            need(record['phase']=='TESTED' and record['generation']==17,'fresh field trial required')
+            record=receipt('queue-test',boot,release)
+            need(record['phase']=='TESTED' and record['generation']==24,'fresh field trial required')
             original=recovery.FAULT_BOOT
         elif recovered:
             replay=receipt('recover-passive',boot,release)
@@ -619,7 +627,7 @@ def run(action,out):
             need(boot!=original and all(v=='active' for v in board['active'].values()) and
                  set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
                  'unexpected postboot profile')
-        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected,recovered,fitted)
+        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected,recovered,fitted,retained=fitted)
         if confirm:
             result['release']=release
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())

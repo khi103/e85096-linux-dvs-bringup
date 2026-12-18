@@ -284,3 +284,156 @@ def execute(action,board,cfg,out,package,receipt,ssh,code,remote,check=False):
          (result['generation'],result['phase'])==((17,'TESTED') if action=='field-prepare' else (20,'LIVE')),
          'field review required')
     return result
+
+TRANSFER='fd0fac045f0d7b0dc33d40e4ac46c67c1b636e6eb90dc3fe5f1edcd707a16f8b'
+REVIEW='1d5eb6cf263e4a685585bbbb1a05cb2e90247ea410812289c96e4e570336693c'
+CHANGES={'boot.py','pipeline.py','protection.py','selector.py'}
+
+QUEUE=r'''
+def replace_consumer(result):
+    os.umask(0o077)
+    result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
+    state(EXPECTED_BOOT)
+    app=trusted_application()
+    sel=app.selector
+    root,base,run=app.ROOT,app.STATE,app.RUN
+    current=dict(phase='FAILED',generation=21,boot=EXPECTED_BOOT,release=RELEASE)
+    need(EXPECTED_BOOT==FIELD_BOOT and app.installed(RELEASE)==current,'unexpected state')
+    app.original(root)
+    storage()
+    note=json.loads((root/'policy.json').read_bytes())['notes']
+    def check():
+        state(EXPECTED_BOOT)
+        idle(rail_path())
+        csi()
+        need(cis()==5,'prior CIS not stopped')
+    check()
+    modules(note,True)
+    unowned()
+    sel.safe(run,0o700)
+    need({p.name for p in run.iterdir()}==set(FILES),'runtime changed')
+    for name,want in FILES.items():
+        sel.trusted(run/name)
+        need(actual(run/name)==want,'old record changed')
+    last=json.loads((run/'status.json').read_bytes())
+    need(last['state']=='LIVE' and last['release']==RELEASE and last['boot']==EXPECTED_BOOT and
+         last['stats']['verified'] and last['stats']['counters']['buffers']==16,'previous capture')
+    result['history']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
+    need(result['history'][3]==4,'protection markers')
+    p=app.props(app.SERVICE)
+    need(p['ActiveState']=='failed' and p['MainPID']=='0' and not p['DropInPaths']
+         and p['FragmentPath']==str(app.UNIT/app.SERVICE) and
+         command('systemctl','show',app.SERVICE,'-p','Restart','--value')=='no','service changed')
+    need(not command('loginctl','list-sessions','--no-legend','--no-pager') and
+         not command('systemctl','list-jobs','--no-legend','--no-pager') and
+         [s.split()[0] for s in command('systemctl','--failed','--plain','--no-legend',
+         '--no-pager').splitlines()]==[app.SERVICE],'foreign jobs or failures')
+    prev=base/'failure-21'
+    archived=run.with_name('.e850-dvs-failure-21')
+    candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
+    approval=base/'queue-review.json'
+    for path in (prev,archived,candidate,approval):
+        need(not os.path.lexists(path),'existing repair')
+    old=json.loads((root/'manifest.json').read_bytes())['files']
+    new=json.loads(MANIFEST)['files']
+    need(digest(MANIFEST)==NEW and old.keys()==new.keys() and
+         {n for n in old if new[n]!=old[n]}==FIXES.keys()==
+         {'boot.py','pipeline.py','protection.py','selector.py'},'unreviewed changes')
+    space=os.statvfs(root.parent)
+    need(space.f_frsize*space.f_bavail>96*1024*1024,'disk space')
+    with app.capture.exclusive(),sel.locked():
+        check()
+        unowned()
+        app.new_directory(candidate,0o755)
+        for n,want in new.items():
+            check()
+            blob=FIXES[n] if n in FIXES else (root/n).read_bytes()
+            need(digest(blob)==want,'file digest')
+            if n.endswith('.py'):
+                compile(blob,n,'exec')
+            app.create(candidate/n,blob,0o644 if n in app.PUBLIC else 0o600)
+        app.create(candidate/'manifest.json',MANIFEST,0o600)
+        app.new_directory(prev,0o700)
+        for name,want in FILES.items():
+            check()
+            app.create(prev/name,(run/name).read_bytes(),0o600)
+            need(actual(prev/name)==want,'archive verification')
+        sel.atomic(prev/'selection.json',current)
+        sel.atomic(approval,dict(boot=EXPECTED_BOOT,release=NEW,failed=21,retained=FILES['events.kmsg']))
+        need(app.installed(RELEASE)==current,'selection race')
+        modules(note,True)
+        check()
+        unowned()
+        swap(candidate,root)
+        sel.directory_sync(root.parent)
+        need(sel.manifest()==NEW and actual(candidate/'manifest.json')==RELEASE,'exchange')
+        os.rename(run,archived)
+        sel.directory_sync(run.parent)
+        check()
+        pending=dict(current,phase='REVIEWED',generation=22,release=NEW)
+        sel.atomic(base/'selection.json',pending)
+        need(app.installed(NEW)==pending,'review verification')
+    app.original(root)
+    check()
+    result.update(prior=RELEASE,release=NEW)
+    subprocess.run(['/usr/bin/systemctl','start',app.SERVICE],check=True,timeout=15)
+    limit=time.monotonic()+55
+    while True:
+        check()
+        now=sel.load()
+        result['phase']=now['phase']
+        if now==dict(pending,phase='TESTED',generation=24) and (run/'heartbeat.json').is_file():
+            break
+        need(now in (pending,dict(pending,phase='TESTING',generation=23),
+             dict(pending,phase='TESTED',generation=24)) and time.monotonic()<limit,
+             'queue test stopped')
+        time.sleep(.2)
+    sel.check_heartbeat(now)
+    check()
+    result.update(end=state(EXPECTED_BOOT),generation=24,
+                  queue=json.loads((run/'status.json').read_bytes())['result']['queue_test'])
+
+
+run_checked(replace_consumer,EXPECTED_BOOT)
+'''
+
+
+def queue_step(mode,board,package,receipt,check):
+    import io,zipfile
+    data,_,release=package('install')
+    prepare=mode=='queue-test'
+    files={}
+    status='0'*64
+    if not check:
+        origin(receipt)
+        receipt('field-start',BOOT,TRANSFER)
+        prev=json.loads(baseline.check_file(acm.ROOT/'evidence-private/dvs-field-audit-qb4lekfc/result.json',
+                                           REVIEW))
+        need(prev['ok'] and prev['selection']==dict(phase='FAILED',boot=BOOT,release=TRANSFER,
+             generation=21) and 'RuntimeError: premature or duplicate DMA off' in prev['causes'],
+             'prior stop unconfirmed')
+        files=prev['files']
+        need(board['boot']==BOOT and set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'}
+             and board['active']['e850-dvs']==('failed' if prepare else 'active') and
+             all(v=='active' for k,v in board['active'].items() if k!='e850-dvs'),'field services')
+        if not prepare:
+            tested=receipt('confirm',BOOT,release)
+            need(tested['phase']=='READY' and tested['generation']==25 and
+                 tested['queue_test']['words']==8388608,'queue stage')
+            need(not list((acm.ROOT/'evidence-private').glob('dvs-queue-start-*/request.json')),
+                 'previous queue launch')
+            status=tested['status']
+    if prepare:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            manifest=z.read('manifest.json')
+            fixes={n:z.read(n) for n in sorted(CHANGES)}
+        code=(trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=TRANSFER,NEW=release,
+              MANIFEST=manifest,FIXES=fixes,FILES=files)+trial.TRUST+SWAP+QUEUE)
+    else:
+        start=START.replace("generation=18","generation=25").replace("generation=19","generation=26")
+        start=start.replace("generation=20","generation=27").replace("need(cis()==0","need(cis()==5")
+        start=start.replace("sel.STATE/('hold-'+OLD[:16]+'.json')","sel.STATE/'failure-21/selection.json'")
+        start=start.replace("phase='HOLD'","phase='FAILED'").replace('generation=14','generation=21')
+        code=trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=release,STATUS=status,
+             OLD=TRANSFER)+trial.TRUST+start
+    return acm.console(code,BOOT,'dvs-'+mode,check=check,timeout=110)

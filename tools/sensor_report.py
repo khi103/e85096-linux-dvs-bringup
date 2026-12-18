@@ -183,12 +183,16 @@ def verify(result,boot,previous,release,dtb,*,ready_generation=6):
     stopped=result['phase']=='STOPPED'
     generation=result['generation']
     need(doc['state']==result['phase'] and doc['boot']==boot and doc['release']==release and
-         type(ready_generation) is int and ready_generation in (6,11,18) and type(generation) is int and
-         generation>=ready_generation+(2 if ready_generation==18 else 3) and
-         (generation-ready_generation-(2 if ready_generation==18 else 3))%4==int(stopped),
+         type(ready_generation) is int and ready_generation in (6,11,18,25) and type(generation) is int and
+         generation>=ready_generation+(2 if ready_generation in (18,25) else 3) and
+         (generation-ready_generation-(2 if ready_generation in (18,25) else 3))%4==int(stopped),
          'profile, generation or state')
     stats=statistics(doc['stats'])
     summary=dict(state=doc['state'],generation=generation,crc=0,**stats,
                  **guard(doc['protection'],doc['stats'],stopped,dtb,result['prefix']),
                  **screen(doc,stopped))
+    if ready_generation==25:
+        queue=doc['queue']
+        need(0<=queue['peak']<=32 and min(queue['delay_us'],queue['interval_us'])>=0,'analysis queue')
+        summary.update(queue=queue,max_decode_us=doc['stats']['max_decode_us'])
     return raw,summary

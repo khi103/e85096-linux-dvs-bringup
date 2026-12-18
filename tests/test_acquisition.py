@@ -118,6 +118,9 @@ class Stream(Device):
     def ioctl(self,fd,op,data):
         take=fd==214 and op==0xc0585611
         if take:
+            # Yield an accelerated frame period to the independent decoder.
+            # A zero-time producer is exercised separately as an overload.
+            time.sleep(.010)
             index,image,meta=self.fds[fd][0]
         super().ioctl(fd,op,data)
         mon=self.monitor
@@ -427,6 +430,13 @@ def checks(rows,dtb,release):
 
 def main():
     assert sys.flags.isolated and sys.flags.dont_write_bytecode and __debug__
+    import threading
+    fifo=pipeline.Analysis(None,threading.Event())
+    packet=bytes(decoder.DMA)
+    for i in range(32):
+        fifo.submit(packet,i,False)
+    reject(lambda:fifo.submit(packet,32,False),'queue full')
+    reject(lambda:fifo.submit(bytearray(packet),33,False),'independent DMA copy')
     data,_,release=rollout.package('install')
     for name,wanted in rollout.LIBS.items():
         rollout.baseline.check_file(ROOT/'build/exercises'/name,wanted)

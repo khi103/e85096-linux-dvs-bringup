@@ -212,7 +212,7 @@ def postboot(result):
     app=trusted_application()
     sel=app.selector
     current=app.installed(RELEASE)
-    need(current==dict(phase='TESTED',generation=17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
+    need(current==dict(phase='TESTED',generation=24 if RETAINED else 17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
                        boot=EXPECTED_BOOT,release=RELEASE),
          'trial incomplete')
     sel.safe(run,0o700)
@@ -227,7 +227,8 @@ def postboot(result):
     unowned()
     policy=json.loads((app.ROOT/'policy.json').read_bytes())
     modules(policy['notes'],True)
-    need(cis()==0 and command('systemctl','is-active','serial-getty@ttyGS0')=='active',
+    rest=5 if RETAINED else 0
+    need(cis()==rest and command('systemctl','is-active','serial-getty@ttyGS0')=='active',
          'nonpassive binding or no recovery')
     need(kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})[3]==4,'protection markers')
     status=run/'status.json'
@@ -239,10 +240,14 @@ def postboot(result):
     logs=guard['kernel']
     if CORRECTED:
         need((logs['early_core'],logs['early_sensor'])==(23,5),'reconstructed registration history')
-    need(guard['states']==[0] and not logs['power'] and not logs['cis'] and not logs['dma'] and
+    need(guard['states']==[rest] and not logs['power'] and not logs['cis'] and not logs['dma'] and
          len(logs['binding'])==5 and guard['profile']=='STANDBY' and guard['max_gap_ms']<800 and
          max(guard['peak'].values())<76000,'passive proof')
     row=body['result']
+    if RETAINED:
+        test=row['queue_test']
+        need(test['words']==8388608 and 0<=test['peak']<=32 and 1.9<=test['seconds']<4,'dense test')
+        result['queue_test']=test
     screen=row['screen']
     need(row['source']=='generated' and row['windows']==screen['shown']==192 and row['inferences']==56
          and len(screen['proofs'])==8 and screen['renderer']['compared']==18 and
@@ -254,7 +259,7 @@ def postboot(result):
     state(EXPECTED_BOOT)
     modules(policy['notes'],True)
     idle(rail_path())
-    need(cis()==0,'unexpected access')
+    need(cis()==rest,'unexpected access')
     ready=sel.update(current,'READY',EXPECTED_BOOT)
     time.sleep(1.5)
     sel.check_heartbeat(ready)
@@ -334,7 +339,7 @@ def rehearse(out,boot,release,previous,check):
     acm.save(out,'requested.json',(json.dumps(permit)+'\n').encode())
 
 
-def postboot(boot,original,release,calibration,confirm,check,corrected=False,recovered=False,field=False):
+def postboot(boot,original,release,calibration,confirm,check,corrected=False,recovered=False,field=False,retained=False):
     script=telemetry()+values(RELEASE=release,ORIGINAL=original,CONFIRM=confirm,
-                              CALIBRATION=calibration,CORRECTED=corrected,RECOVERED=recovered,FIELD=field)+TRUST+POSTBOOT
+                              CALIBRATION=calibration,CORRECTED=corrected,RECOVERED=recovered,FIELD=field,RETAINED=retained)+TRUST+POSTBOOT
     return acm.console(script,boot,'dvs-confirm' if confirm else 'dvs-status',check=check,timeout=60)
