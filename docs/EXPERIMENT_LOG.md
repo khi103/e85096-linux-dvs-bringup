@@ -1416,3 +1416,28 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/hardware_trial.py` | `b2b6b01c9185f9c126f9cbf7a3f92ad72ef7a261560c3c484d3a87de8c85b08b` |
 | `tools/recovery.py` | `a77add20c841f8adef47e25e6b8dc53074a305641aebb063cc6fad9872cb1ac3` |
 | `build/wlan57-passive.log` | `4d7ff80ffd6348b136cbd338cfd1458682bdf1c4e297e0af6770c3673171687c` |
+
+## 2026-12-18 13:19~13:21 KST · 새 부팅의 무전송 검사에서 GPU 표시 수치 오류
+
+- 최초 예외 보존 기능으로 기동 후 157.120초의 감시기 idle 단계에서 GPU utilization 29508을 확인했다. 0~100의 백분율로 사용할 수 없는 값이다. 사용률 수치를 임의로 제한하지 않는다. 정지 후 보호, 등록 및 전원 전이, Mali의 전력 관리 계수만 읽는 검사를 추가했다. 현장 진단 전 정적 검사 통과.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-wifi-trial-ua_0xn2r/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-wifi-trial-ua_0xn2r/identity.out` | `7cb11588389d117ab84714b807935f1e89c6d9616400f3bf222d98817164b44e` |
+| `evidence-private/run-wifi-trial-ua_0xn2r/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-wifi-trial-ua_0xn2r/outcome.json` | `4486229e4757ba35842268d1ff48b7b56c61bd56f27c85d6a66e9c7dc0e1e495` |
+| `evidence-private/run-wifi-trial-ua_0xn2r/revision` | `83479519443d6ca255cf69d214e29544c39c839ef7f8b351a048b2115dc4441f` |
+| `evidence-private/dvs-wifi-trial-08y_9pve/target.py` | `9fd3144550efd7614ecca670905bc116fa39f0665d81452911497f4652b0375a` |
+| `evidence-private/dvs-wifi-trial-08y_9pve/result.json` | `413a40081ee07488160c06158c78efe97dbbb3284b6f62d3b763ff7758aa2c8e` |
+| `evidence-private/run-status-ln5w1j3_/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-status-ln5w1j3_/identity.out` | `c4a239afdbf00102283bd953e31dc519754b32ae4cd81331320f27faa4d3e16e` |
+| `evidence-private/run-status-ln5w1j3_/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-status-ln5w1j3_/outcome.json` | `46b6c142cecf14519821a6f5ac77bf23defedfba97c4a2465f69bc227c52ddc9` |
+| `evidence-private/run-status-ln5w1j3_/revision` | `83479519443d6ca255cf69d214e29544c39c839ef7f8b351a048b2115dc4441f` |
+| `evidence-private/run-status-ln5w1j3_/success.json` | `3cc44084e1dde2dc8c5a53e3cfbaef531025397b98e6cc06db66d40bd206a5b2` |
+| `evidence-private/dvs-status-mlvhwqhn/target.py` | `1749493df26a36c36036f5679fed70b93d1c481a483af1e580761e570104670b` |
+| `evidence-private/dvs-status-mlvhwqhn/result.json` | `668747845fdefe51b07d51990ccdef7d57f37f47a1f713ea5f037adfa5510732` |
+| `tools/rollout.py` | `348e7c03a7024e7c87cb953b8e2321678101491fe5fa54fa5a81d2976628206d` |
+| `tools/gpu_recovery.py` | `0bac0547772135206ccceb815da8f1e921cc452aba74f1f2dbb7a521d8460f6d` |
+| `build/gpu-inspect-static.log` | `968168e84838d36946e39748b5cd3f1cbe215d3360bc74edbfb5964948471e12` |

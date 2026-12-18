@@ -28,6 +28,7 @@ import device_health
 import field_check as field
 import field_repair as repair
 import hardware_trial as trial
+import gpu_recovery as grepair
 import observe_ov
 import pipeline
 import registration
@@ -49,7 +50,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live',*ICON_ACTIONS,
-         'continue-review','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
+         'continue-review','gpu-inspect','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
@@ -556,6 +557,7 @@ def checkall():
     offline(boot,release,True)
     recovery.probe(release,True)
     recovery.blocked(True)
+    grepair.inspect(True)
     recovery_trial(recovery.COLD,release,True)
     recovery.wifi_off(boot,release,'0'*64,True)
     recovery.orderly(None,release,True)
@@ -731,6 +733,12 @@ def run(action,out):
         result=repair.audit(boot,release,False)
         print({k:v for k,v in result.items() if k not in ('files','boot','selection')},flush=True)
         need(result['ok'],'stopped-state audit incomplete')
+        return
+    if action=='gpu-inspect':
+        need(boot==recovery.COLD and board['active']['e850-dvs']=='failed','expected passive failure')
+        result=grepair.inspect(False)
+        print({k:v for k,v in result.items() if k not in ('boot','files','protection')},flush=True)
+        need(result['ok'],'review GPU diagnostic')
         return
     if action=='wifi-trial':
         need(boot==recovery.COLD and board['active']['e850-dvs']=='inactive' and not board['modules']
