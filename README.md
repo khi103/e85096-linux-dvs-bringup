@@ -4,6 +4,12 @@ E850-96의 기존 Debian 시스템에 이벤트 센서를 연결해 실제 이�
 
 [교체 순서](docs/BEFORE_SWAP_KO.md) · [검증 보고서](docs/REPORT_EVIDENCE_KO.md) · [첫 실물 시험](docs/FIELD_KO.md) · [A4 초점표 PDF](docs/dvs-focus.pdf) · [실험 이력](docs/EXPERIMENT_LOG.md)
 
+### 휴대폰으로 보여 줄 숫자와 이동 방향
+
+[32초 자동 반복 GIF](docs/dvs-digits.gif) · [30fps MP4](docs/dvs-digits.mp4) · [느린 반복 GIF](docs/dvs-digits-slow.gif) · [느린 MP4](docs/dvs-digits-slow.mp4) · [한 장씩 넘기는 PDF](docs/dvs-digits.pdf)
+
+휴대폰을 세워 전체 화면으로 재생하고 고정한다. 모서리 네 곳의 흰 테두리와 숫자가 다 보이도록 맞춘다. 기본 영상은 0~9를 8초에 한 번씩 지나가며 32초에 숫자와 방향 40가지 조합을 모두 보여 준다. 첫 네 구간은 0→, 1↓, 2←, 3↑ 순서다. MP4는 플레이어에서 반복을 선택한다. 숫자를 판독할 때는 실제 촬영 방향과 화면의 좌우 반전을 고려한다.
+
 ## 단안 DVS 실측과 사용법
 
 **12월 18일 이 보드에서 DC 전원과 단안 DVS만으로 부팅과 실물 수신을 확인했다.** USB와 UART를 분리한 뒤 기존 Windows 자동 연결기가 Wi-Fi를 거쳐 원격 Xfce를 다시 열었다. DVS는 자동으로 시작했다. 79.15초 동안 1,920쌍을 수신했고 최고 59°C, CRC 오류 0건이었다. [실측 보고서](docs/REPORT_EVIDENCE_KO.md#dc-단독-기동과-아이콘-검사)와 [최근 상태](docs/HANDOFF_KO.md)를 확인한다.

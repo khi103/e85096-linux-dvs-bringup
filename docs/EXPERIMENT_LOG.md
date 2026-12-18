@@ -1634,3 +1634,42 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/phone/page-08.ppm` | `11b150d70781263ae9133ecfa21ca9556058fc4cc7ec09c80934d48d27e10334` |
 | `build/phone/page-09.ppm` | `40d83125da8183363e27db12eeb5a875c6affcf5a2e04d131bb5c1c1bac53f43` |
 | `build/phone/page-10.ppm` | `6283b3230b95560f6180e3d2c6cef74b612e7893441503ea4a333daff204a06a` |
+
+## 2026-12-18 13:42~13:45 KST · J1만 연결하고 반복 영상 준비
+
+- 522.204661초 표본에 10,305쌍, 8,666회 표시와 GPU 대조 548회, 최고 65°C, 분석 대기 최대 11개였다. 아이콘 정지 뒤 센서 절전과 CRC 0, 최고 51°C를 확인했다.
+- 표적을 좌우·상하로 옮기면서 배경과 모서리 모양을 동일하게 유지했다. 기본 이동 0.6초와 간격 0.2초, 느린 이동 1.4초와 간격 0.4초다. FFmpeg 7.0.2로 MP4와 반복 GIF 각 두 개를 만들었다. 네 파일을 디코딩해 총 4,680프레임의 위치와 숫자 획, 빈 구간, 파일별 40가지 조합과 GIF 반복을 확인했다. 인식기의 실물 정확도 시험과 구분한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-icon-sample-qxb4z8lp/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-qxb4z8lp/control.out` | `54f54edf49396523f57e67a883ba8101740b8f7aaca7de4f6f5ef43220e1d808` |
+| `evidence-private/run-icon-sample-qxb4z8lp/control.py` | `3835b097d6848121edab9d3c8aa65051cb04c9f9c0d688ff5db1d8a9964b0e12` |
+| `evidence-private/run-icon-sample-qxb4z8lp/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-qxb4z8lp/identity.out` | `068a9e3d33ad8186e3b63a2ec6f15709c4d5783bcd4bbb847a1716d9ce335193` |
+| `evidence-private/run-icon-sample-qxb4z8lp/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-sample-qxb4z8lp/revision` | `0ac939b6192b1db5f430dd39ba52625eb86fbbafb8be2e4bed8f56215b785eea` |
+| `evidence-private/run-icon-sample-qxb4z8lp/success.json` | `b554e43eba1c19cdab46bdffe5d73e6e90d26eeb2637e5fd73247710cd4b0814` |
+| `evidence-private/run-icon-off-3jnxun1i/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-off-3jnxun1i/control.out` | `238599f557b190f81e37e91b41ff27d3849345c0a903910203aba3c69bf9cf2f` |
+| `evidence-private/run-icon-off-3jnxun1i/control.py` | `9fa24284345933e9b8d0086587ee4c8691914c08bc57f3f1a7a8c52eb2191bce` |
+| `evidence-private/run-icon-off-3jnxun1i/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-off-3jnxun1i/identity.out` | `6a0abbbb08dfe643a8ec3778cd37f172e9b1366b056f13613e3c139923f1cc40` |
+| `evidence-private/run-icon-off-3jnxun1i/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-off-3jnxun1i/revision` | `0ac939b6192b1db5f430dd39ba52625eb86fbbafb8be2e4bed8f56215b785eea` |
+| `evidence-private/run-icon-off-3jnxun1i/success.json` | `df87f04738921273f04bffc40bab7bf0976ac8c919fa54de793591228b54f410` |
+| `evidence-private/run-view-stopped-sqycwh03/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-sqycwh03/identity.out` | `50282583e4879f3bc2e5b58e234d421190b1da72f5b27d4f94bcf267f2d9f424` |
+| `evidence-private/run-view-stopped-sqycwh03/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-stopped-sqycwh03/revision` | `0ac939b6192b1db5f430dd39ba52625eb86fbbafb8be2e4bed8f56215b785eea` |
+| `evidence-private/run-view-stopped-sqycwh03/success.json` | `6acd31af01b93eb151debd97555007733ba40112592a24cb70c02bc4968397ef` |
+| `evidence-private/run-view-stopped-sqycwh03/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-sqycwh03/view.out` | `11e7b386f88a8322be467b793867309c295dda27855dd2c9ac09adbb283ec3a2` |
+| `evidence-private/run-view-stopped-sqycwh03/view.py` | `e38278e05658afb3a5dfb5c5b0329c7072a654cd96cb2d7d0b22973596599e33` |
+| `tools/digit_video.py` | `ed61dba6a442aa9949153d8c0cb555ed218aec3223b16d1873ac9b8c7a18bbf2` |
+| `tests/test_digit_video.py` | `83ba17c134422bc56762991e483ae9a216c3b1430fcadebdb8bc3f8cd990b861` |
+| `docs/dvs-digits-slow.mp4` | `be95bd0c7a91b5417bbcc9173985bb03be362d4c2874469d122253d54f2736e0` |
+| `docs/dvs-digits.mp4` | `ae0da54fbd65b2650bb752a5cff70d30a78a96e5ba899b08d15cce308ecb3d8b` |
+| `docs/dvs-digits-slow.gif` | `bb8220e978423926546c6c6c60beb743978c0e0e05d677dd6b8acc4a9108adee` |
+| `docs/dvs-digits.gif` | `49679527c0efdb2f07ad7a62bc59dcb5f7a28109d53ec6520ff21f00f38ce417` |
+| `build/phone/video-all.log` | `02ce70915573cf0f03b9d145fffda804825f716f86eb6bc8d1bb66df7137d323` |
