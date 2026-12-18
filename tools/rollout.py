@@ -45,7 +45,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'listen-boot','standby-span',*STANDBY,*field.VIEWS)
+         'listen-boot','history','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -342,6 +342,15 @@ def offline(boot,release,check):
     return acm.console(code,boot,'dvs-offline',check=check,timeout=30)
 
 
+HISTORY=r'''
+need(identity()==BOOT and BOOT!=PRIOR,'new boot required')
+with open('/proc/last_kmsg','rb') as src:
+    payload=src.read(2097153)
+need(len(payload)==2097152 and identity()==BOOT,'DSS length or identity')
+sys.stdout.buffer.write(digest(payload).encode()+b'\n'+payload)
+'''
+
+
 def checkall():
     boot='1'*64
     previous={'token':'0'*16,'proof':'0'*64}
@@ -404,9 +413,18 @@ def run(action,out):
     if action=='replay':
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
-    cfg=options(action not in ('status','diagnose'),
+    cfg=options(action not in ('status','diagnose','history'),
                 network=action in (*field.VIEWS,'diagnose','standby-span'))
     board=current(cfg,out,ov)
+    if action=='history':
+        prior=receipt('confirm',release=PINS['install'][1])['boot']
+        need(board['boot']!=prior and not board['modules'],'expected camera hold')
+        record=ssh(cfg,out,'previous',user_code(HISTORY,board['boot'],PRIOR=prior))
+        digest,raw=record.split(b'\n',1)
+        need(len(raw)==2097152 and sha(raw).encode()==digest,'history receipt')
+        acm.save(out,'last.kmsg',raw)
+        print('DSS_READ_ONLY',sha(raw),len(raw),flush=True)
+        return
     if action=='diagnose':
         diagnose(board,cfg,out)
         return  # Never publish a success receipt or change the state on a diagnostic read.

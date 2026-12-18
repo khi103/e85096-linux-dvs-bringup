@@ -667,3 +667,15 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-listen-only-gmka87a3/serial.uart` | `fb0cb7fdcb04f366c6c6d6ace09ea91405874e817a421144a25b7d720da1ee8c` |
 | `evidence-private/run-listen-only-x_tq5rec/serial.uart` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |
+
+## 2026-12-18 10:16~10:17 KST · 사용자 현장 조작 후 기존 부팅 확인
+
+- 원격·USB 무응답 및 정상 종료 불가, 미저장 자료 손실과 파일시스템 손상 위험을 안내했다. 사용자가 복구 진행을 지시하고 RESET을 한 번 눌렀다고 보고했다. J5 수신 전용으로 기존 부팅 인수, TMU 3구역, p24 저널 복구 완료와 ACM 시작을 확인했다. 전체 저장소 무결성을 뜻하지 않는다.
+- 새 부팅에서만 직전 커널 기록 2 MiB를 읽고 길이와 SHA-256을 확인하는 진단을 추가했다. 호스트 가상 지문으로 생성한 코드의 SHA-256은 `918a7a031ee1872feb8f80fecdb2d638e59c2c1a49f4d5f2ef4034760142dbff`다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `d6d3ec0e4c20660f09f4f12328e37b6da43781d7ee9c23eff3ab8c823806b462` |
+| `evidence-private/run-listen-boot-d4jr1qph/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-listen-boot-d4jr1qph/revision` | `7fda8bbee3e9adfb5126a0a1ebd387bc31e983aff6b06ba200fb3b07e312f9e1` |
+| `evidence-private/run-listen-boot-d4jr1qph/serial.uart` | `d6a5510db096e3d774786e27abc199621d7e050f83eff4b3bd057460ba6f2452` |
