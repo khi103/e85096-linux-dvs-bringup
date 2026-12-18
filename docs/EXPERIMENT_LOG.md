@@ -2821,3 +2821,77 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/rollout.py` | `593936b4a24b44e824d460675a62fa6f7192da4542737d1404bbad50522975f3` |
 | `tests/test_dc.py` | `37f0312c7f7492211c6184cbd20ae90e984cb67a0c09ef0fcfc1690a2e4c12b9` |
 | `tests/test_evidence.py` | `763cb62bfc439a36d6090bdeccc2d5d1dd5beafacbff6ca2ad767e667cfe8aa9` |
+
+## 2026-12-18 15:27~15:35 KST · 전원 촬영 115 정상 회수와 수정판의 DC 단독 기동 119
+
+- bbdfa2b에서 사용자의 Stop 후 161.437초, 1,837쌍을 정상 회수했다. 최고 70°C, 대기 최대 11, 표시 4,473회, CPU·GPU 대조 286회, CRC 0, `cooling=false`와 `backlog_pause=false`를 확인했다. SS1 shot mismatch 1건을 계수하고 독립 연속성 검사와 정상 회수를 대조했다. 새 32개 회수 조건까지 가지 않았다.
+- USB와 무선의 행 수와 극성·위치·방향 집계가 같았다. 정상 종료 7개 표식 후 J1·J5가 모두 PC에서 사라졌다. 전원 기동 119에서 무선 경로, 보드 USB 미연결, PC 자동 재연결과 실제 계수 159→342쌍, 화면 351→670회, CPU·GPU 28→48회 대조를 확인했다. CRC 0건, 별도 2.411초 화면 검사 최고 62°C였다.
+- `python3 -IB tests/test_dc.py --private`로 정지·종료 원문과 시각, 전환 세대, 자동 연결기와 두 기동의 UART 공개본을 다시 대조했다. DC 단독 부팅 자체에는 UART가 없다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `593936b4a24b44e824d460675a62fa6f7192da4542737d1404bbad50522975f3` |
+| `tools/sensor_report.py` | `459490f02ecf4b60640d7be15b71144019b286f52adc5b83755cf87ea3992d7b` |
+| `tools/dc_check.py` | `56b97b02c4d6b0bd52f21567b051c8cb19dcb8be9638f2b9e8e4b0c2826b058b` |
+| `tools/shutdown_observer.py` | `4fd2e50c6f7f2e13374aa5305eaa9d052cd87ba7ecc86f84a15b78a82cd43e49` |
+| `tests/test_dc.py` | `dd2dc94da810a3c100b6382f82f1e0ffc4cbd521085f08e674d7cdca8faac9f8` |
+| `evidence-private/run-view-stopped-cicn1wpx/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-cicn1wpx/identity.out` | `d9fe22b0fb345f9e5ea6f0ba9e16da3c2d03c23f745593163b9132a51d1c88ff` |
+| `evidence-private/run-view-stopped-cicn1wpx/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-stopped-cicn1wpx/revision` | `45d7f548b8b7cecbba493978c162f5cdb40a53a1e677645d591ca656f7d7061c` |
+| `evidence-private/run-view-stopped-cicn1wpx/success.json` | `064903e0445abd425d91e16f30162e9307c7bb56e7113b8021658e9b3247b7d0` |
+| `evidence-private/run-view-stopped-cicn1wpx/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-cicn1wpx/view.out` | `5e6d4d54c1a4bda3057682b8d4e807940c912fb023dcb8619d0a37da62e2d001` |
+| `evidence-private/run-view-stopped-cicn1wpx/view.py` | `beeb2ce3fd3d3bdaf26e1c1aff9c6bac8b7309c0b4be3cb0df3eacb71c7655af` |
+| `evidence-private/run-sensor-report-15paxkrd/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-sensor-report-15paxkrd/identity.out` | `06f83f68748ca4093bca74577dc69d553f1f9502334a361a3739b6e8901d649e` |
+| `evidence-private/run-sensor-report-15paxkrd/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-sensor-report-15paxkrd/revision` | `45d7f548b8b7cecbba493978c162f5cdb40a53a1e677645d591ca656f7d7061c` |
+| `evidence-private/run-sensor-report-15paxkrd/status.json` | `effec021c6f729f2e2fe4de4332201701bd189b541f95af6f314d9bddd912efc` |
+| `evidence-private/run-sensor-report-15paxkrd/success.json` | `daa717572750d9d6f37135096c47d9c764c75c0dea3a3cf9793e1327e3823813` |
+| `evidence-private/dvs-report-chjg6lie/request.json` | `ca8a54b8f041d6887cd87a884ae0542a3b8d8bfb2271863d6f746a1ba186618c` |
+| `evidence-private/dvs-report-chjg6lie/result.json` | `f50d4024b4971e13696bdb452585bd1dde8c77d55ad7f5e801d0855b2846e5dd` |
+| `evidence-private/dvs-report-chjg6lie/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-report-chjg6lie/start-ns` | `38fba56b8a230bdd9337f94f1b0f17f9794ad95eb0281e0e69e042e2f14fa771` |
+| `evidence-private/dvs-report-chjg6lie/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-report-chjg6lie/stdout` | `1a29505654412cfd6059e4f3ac5092094e9caf90dd94f9f4e6c8eb09429017b4` |
+| `evidence-private/dvs-report-chjg6lie/target.py` | `0437c82684e669904c6d1815e3ae268deaf26c2576948da04b649ea661bbbb8c` |
+| `evidence-private/dvs-report-chjg6lie/transport.ps1` | `64a39b6348bc94627033d370e08cd959984758dee57134a1748a3aa832a685af` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/identity.out` | `682bba935f62eecfd50d72fd0b03736685a6bb4584513f077cd8c2fe8eae159f` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/revision` | `45d7f548b8b7cecbba493978c162f5cdb40a53a1e677645d591ca656f7d7061c` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/success.json` | `1d72aa1f97183f6384605345cd384e761c8e263f93ee5c4774a24ed4cf4e6f20` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/viewer.out` | `a254b2d40932ef6cd7ea956dc0e47c3d588a20570c7441442aef050e25a95915` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/wifi.out` | `35175a5e8bcab181c635f2e8ee9bc8d7420cff7b1d9d9dc09a477adcfd302f1b` |
+| `evidence-private/run-dc-preflight-4hv2ot3n/wifi.py` | `4c445d30a50a42fa335ff6850f17535dfa7bc45f7c7fb0e060a43c20748ac8f6` |
+| `evidence-private/run-observe-off-1d2furn8/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-1d2furn8/control.out` | `d1f794f74386bc091a71cb6caf4d905f02150b8a154c919654cf56a0733197bd` |
+| `evidence-private/run-observe-off-1d2furn8/control.py` | `53cda6ee65c9b850329c98ed204889a929029ec9f30cdd6e23273c20c009b84f` |
+| `evidence-private/run-observe-off-1d2furn8/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-1d2furn8/identity.out` | `ec1fc860f46cde26dfa0d1e4e138ab045984dc8923d2c70af0d0ffb08526d717` |
+| `evidence-private/run-observe-off-1d2furn8/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-observe-off-1d2furn8/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-1d2furn8/revision` | `45d7f548b8b7cecbba493978c162f5cdb40a53a1e677645d591ca656f7d7061c` |
+| `evidence-private/run-observe-off-1d2furn8/serial.uart` | `12d4f5785ea7598260c54f322ac4b10961d0a9eb97281c1380b58823ce5e24b6` |
+| `evidence-private/run-observe-off-1d2furn8/success.json` | `fbbb36879d57efc7e2de53fd40b403c86ea25bae5b6676bb6b0ad432a92d36f6` |
+| `evidence-private/run-dc-live-x6l7ai23/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-x6l7ai23/identity.out` | `2f53b423c1a6c75e4eb2cc06ec87fe06620caf02509442c372c054a844a96ede` |
+| `evidence-private/run-dc-live-x6l7ai23/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-dc-live-x6l7ai23/revision` | `45d7f548b8b7cecbba493978c162f5cdb40a53a1e677645d591ca656f7d7061c` |
+| `evidence-private/run-dc-live-x6l7ai23/success.json` | `94db31d847715f795a9c8a01c86d0436cc065e002e91913435616dd26c0ea648` |
+| `evidence-private/run-dc-live-x6l7ai23/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-x6l7ai23/view.out` | `dff98cd6d6ba420ad85def4b52d0a6b5dd6504072725501ded0af9c6c62e720c` |
+| `evidence-private/run-dc-live-x6l7ai23/view.py` | `c618565e04cff0f27ace6d4261a4756dd9615f61d7dae058ab6240ed550301a0` |
+| `evidence-private/run-dc-live-x6l7ai23/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-x6l7ai23/viewer.out` | `11e037a3b605ec226d3481c1dda2f58d06dc287e7ab786068dea39537d3bf8d0` |
+| `evidence-private/run-dc-live-x6l7ai23/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-dc-live-x6l7ai23/wifi-end.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-x6l7ai23/wifi-end.out` | `daf617899df6a8039ecbdb34200fe918d39a15a4faa6a43078572a28a84a610c` |
+| `evidence-private/run-dc-live-x6l7ai23/wifi-end.py` | `d1ecb737b577ccc6459acecf2b2a0795da91086c3414703776881e46ef20020d` |
+| `evidence-private/run-dc-live-x6l7ai23/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-live-x6l7ai23/wifi.out` | `2adb439430be4d8e21418af249d4eae0ff9e6c1287f22d93205aed70772cc80e` |
+| `evidence-private/run-dc-live-x6l7ai23/wifi.py` | `d1ecb737b577ccc6459acecf2b2a0795da91086c3414703776881e46ef20020d` |

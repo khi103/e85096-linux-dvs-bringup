@@ -236,5 +236,42 @@ def recorded_cycle():
     print('DC_ARCHIVE_PASS sessions=2 transition=64:67:68:70 buffers=',end['buffers'],new['buffers'])
 
 
+def recorded_wired():
+    """Compare independent stop, shutdown, launcher, live and public UART records."""
+    from uart_report import receipt as uart
+    base=ROOT/'evidence-private'
+    def read(step,suffix,name='success.json'):
+        return json.loads((base/('run-'+step+'-'+suffix)/name).read_bytes())
+    obs=read('sensor-report','15paxkrd')
+    off=read('observe-off','1d2furn8')
+    pre=read('dc-preflight','4hv2ot3n')
+    real=read('dc-live','x6l7ai23')
+    assert obs['at_ns']<pre['at_ns']<off['at_ns']<real['at_ns']
+    assert all(k['ok'] and k['release']==r.hold_review.NEW for k in (obs,pre,off,real))
+    assert dc.WIRED_BOOT==obs['boot']==pre['boot']==off['boot']!=real['boot']
+    assert obs['summary']['generation']==pre['generation']==off['generation']==116
+    assert obs['summary']['crc']==0 and obs['summary']['full_log_checked']
+    stop=dc.validate(read('dc-preflight','4hv2ot3n','wifi.out'),off['boot'],off['release'],116,False)
+    assert all(stop[k]==obs['summary'][k] for k in ('buffers','rows','on','off','windows','zones','directions'))
+    uptime=read('observe-off','1d2furn8','identity.out')['uptime']
+    wire=(base/'run-observe-off-1d2furn8/serial.uart').read_bytes()
+    assert off['shutdown']==r.shutdown_observer.parse(wire,uptime,(off['at_ns']-pre['at_ns'])/1e9)
+    for packet,n in ((pre,1),(real,0)):
+        assert packet['pc']['acm'] is bool(n) and packet['pc']['usb']==packet['pc']['uart']==n
+    dc.reconnected(pre['pc'],real['pc'])
+    assert real['generation']==119
+    first,last=[dc.validate(read('dc-live','x6l7ai23',name),real['boot'],real['release'],119,True)
+                for name in ('wifi.out','wifi-end.out')]
+    dc.progress(first,last)
+    assert last==real['counts'] and real['view']['crc']==0
+    assert r.field.accepted(read('dc-live','x6l7ai23','view.out'),4,real['boot'],r.hold_review.BOOT)==real['view']
+    for suffix,digest,stage in [('i65qxp2e',r.hold_review.WIRE,'hold'),
+            ('r_nfhu2j','83c23cc62a4ec56ccd60d71496732588e2868806b43daeca1ce32cf0e9d5ca7b','power')]:
+        assert uart(base/('run-listen-boot-'+suffix),digest)==(
+            ROOT/'docs/evidence'/('dvs-'+stage+'-20261218.md')).read_text()
+    print('DC_WIRED_ARCHIVE_PASS transition=116:119 uart=2 buffers=',first['buffers'],last['buffers'])
+
+
 if sys.argv[1:]==['--private']:
     recorded_cycle()
+    recorded_wired()
