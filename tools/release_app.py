@@ -55,10 +55,19 @@ def native(out):
     return target
 
 
+def normalized(path):
+    """Accept lexical parent components, but never follow a redirected input."""
+    path=Path(path)
+    absolute=Path(os.path.abspath(path))
+    need(path.resolve(strict=True)==absolute and absolute.resolve(strict=True)==absolute,
+         'redirected input '+path.name)
+    return absolute
+
+
 def verified(archive,kind='install'):
     """Use only the two exact archives referenced by the measured controller."""
     digest,release=expected()[kind]
-    raw=baseline.check_file(archive,digest)
+    raw=baseline.check_file(normalized(archive),digest)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         manifest=z.read('manifest.json')
         need(baseline.sha(manifest)==release,'application manifest')
@@ -78,6 +87,8 @@ def verified(archive,kind='install'):
 
 def build(ov,driver,out):
     pins=expected()
+    driver=normalized(driver)
+    need(driver.is_dir(),'authorized driver directory')
     inputs=reference_inputs(ov)
     args=argparse.Namespace(driver=driver,native=native(out),samples=out/'samples.gz')
     train_motion.replay(args.samples)

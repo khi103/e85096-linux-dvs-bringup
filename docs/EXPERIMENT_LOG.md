@@ -3004,3 +3004,59 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-view-stopped-_7uva1gr/success.json` | `8171799b08182478ba934a2f4ccaa9f3be8f771a74d3349d515dae9f37329b31` |
 | `evidence-private/run-view-stopped-_7uva1gr/identity.out` | `13933d20f4d415f8d19afc9b80dcf1fc1618bdd562f9b9cc064529c6e661220a` |
 | `evidence-private/UART-20261218-1602/UART.txt` | `b2a76f8b1f9a9476f23afdf4c995b11b0f34bd1ae77130ecf423569edee3262b` |
+
+## 2026-12-18 16:20~17:01 KST · 단안 DVS 전체 이미지와 설치 도구 RC1 검증
+
+- 사용자가 요청한 E850-96 단안 S5KRC1S 설치 파일을 PC에 조립했다. 전원 종료가 확인된 기존 장비를 다시 켜거나 UART·J1에 접속하지 않았다. 현재 장비의 원본 부팅, 카메라 프로필, 등록 키와 네트워크에 변경이 없다. 실물 결과는 [직전 실측](evidence/dvs-session-20261218.md)에 있다. 이번 단계는 호스트 검사다.
+- [전체 이미지 안내](IMAGE_KO.md)와 [입력별 범위](RELEASE_COMPOSITION_KO.md#신규-설치-파일의-검증-범위)를 만들었다. 플랫폼 `74bba0b3289ffc761673adaab732f4a1a10777a5`의 시작 코드와 `1a45db460698ed6c4a86940dac5a5ef1b62e8e1d`의 조립 코드를 GitHub와 로컬 Git에서 대조했다. 객체 식별자는 각각 `3b7fe740f5d9833be60367fc96e81932570127e4`, `8dfbfcb18617434c3018e251ac88e95a985b0f0a`다. 조립기 SHA-256은 `5e6641b18af701357624018dae177e9b33667f98e2c3cbf311e7cc08ae5d0386`, 입력 준비 도구는 `77756c03553a32861c3c114fed135dfdf29c5057279300c736a9a1178242d8a6`이다. 커널은 통합 Git 트리 `1a3d5e983757d00303d82518f5b0b3ca4d568fe9`의 사본 인덱스를 사용했다. 참조 프로젝트와 빌드 트리에 쓰지 않았다.
+- 오프라인 입력 401개와 Debian 패키지 375개, 트리 29,620건을 대조했다. Debian tar의 SHA-256은 `953febac3bdfc674424017b14c037d188c55abee7cd176f289f91f39bf6f5139`, 직접 보유한 Arm 입력은 `c41b6aec84a583d660ad84cbaad6080ea7b1ca687c5eec03e7fab874a2705186`이다. 플랫폼 77개 모듈의 적재 경로, Wi-Fi 6개, 공통 계획 19개, DVS 모듈별 버전 있는 참조 심볼 25·306·20개, 별도 DTB의 GPIO와 보드 연결을 확인했다. 커널과 초기 RAM 파일 및 보드 DTB는 새 이미지별로 다시 대조했다. 설치된 원본에는 별도 계정 등록이 필요하다.
+- 첫 조립기 SHA-256 `a194325f17d78e78f733505fa420d0cf256fff7b57d66b465fd07bb63568c0c6`와 등록 템플릿 `8af23507c67a2a466fec68705e9c148b65e773984e9262830b71e3d93872ea66`으로 만든 16:30 시험 원본은 `247e564c9e71328f6a40a02c62cd754d659d1bb8d2fce896d703a03c193e815f`다. 이 ext4에서만 읽어 다시 만든 simg가 `64656e589831e442122a39496de3c4816d50bbdec262f90343d03e61329e3e46`로 일치했다. 첫 원본과 재생성 결과의 이미지 2개, U-Boot 설정 2개, Windows 스크립트 2개와 파일시스템 검사 출력이 같았다. 다음 단계에서는 과거 장비의 기본 경로와 잘못된 검증기 표시명을 제거하고, 초기 등록의 로컬 단말·서로 다른 화면 증거·최신 대기 상태 확인을 추가했다.
+- 후보 ZIP을 새 디렉터리에 풀어 `tools/install_kit.py`로 새 Linux를 조립했다. 드라이버 다섯 파일만 다른 개인 폴더에 넣어 상대 경로로 호출할 때 `ValueError: source path`가 발생했다. 원인은 `Path.absolute()`가 남긴 상위 경로였다. 정규화와 실제 경로 일치를 모두 요구하도록 고쳤다. 공개 도구 최종본에서 이 다섯 파일로 다시 만든 앱과 재생 ZIP은 실제 배치 당시의 두 파일과 각각 바이트가 같았다. 모의 거부 7개와 ZIP 역할 검사를 통과했다. 배포 후보와 최종본의 이미지 조립기·최초 등록 코드·운용 소스는 모두 같은 바이트이고 호스트 경로, 검사·복원·압축과 안내만 보완했다.
+- `e2fsck -fn`의 5단계와 debugfs 읽기 검사를 통과했다. 최종 ext4는 3,221,225,472 B, SHA-256 `ae64644970eaca0f69aba8aebc868f365e1ca6b5b15a321c73a18a74fff71ff6`, simg는 1,061,021,496 B, SHA-256 `ca24cde24897de62e98e9f9da047f6014dbfbc4a65bf4ec40b593fdbdfee4279`다. 127개 sparse 청크의 전체 기록 범위와 역변환 후 SHA-256, 16 MiB 단위 192개 PC 참조 CRC를 대조했다. 실제 eMMC를 읽은 결과가 아니다. 등록 전에는 선택 파일과 자동 시작 링크가 없다. 최초 상태에서 개인 키·Wi-Fi 설정·기기 ID 부재를 확인했다.
+- 새 이미지의 DVS 목록 SHA-256은 `1ce62dac762bc6630434e2f983902a0527cd15989b52bdabfc7ca3c2ba62b1e7`이다. 두 생성본 사이 운용 목록의 차이는 새 initramfs 지문을 넣은 장치 검사와 플랫폼 표뿐이다. 최종 트리에서 설치 목록 573개와 플랫폼 지문 39개, systemd 유닛 6개를 대조했다. 이미지 내 ARM64 Python 3.11, Tk 8.6과 C 해독기를 QEMU로 실행했다. 생성 데이터 버퍼 183개, 60 ms 분석 창 192개, 추론 56회, 범주 8개가 기준과 일치했다. 모의 등록에서 잘못된 증거와 보호 경계 21건을 거부했다. 실물 GPU·화면 및 실제 센서 실행은 이 호스트 시험에 포함하지 않았다.
+- 최초 대용량 압축과 병행 검사에서 프로세스가 종료 코드 143으로 중단됐다. 원인은 확정하지 않았다. 출력 중이던 `.partial`은 사용하지 않았다. 완성된 원본의 해시와 설치 트리 검사를 독립적으로 마친 후 최종 ZIP의 `--pack`을 실행했다. 개인 ZIP은 829,776,095 B, SHA-256 `02def0d7aded93c9b2eeb38159f06743131c3d0d813a713ec84f792ea498a891`다. 스트리밍 입력과 ZIP 내부 16개 항목을 확인했다. 압축 해제 후 후속 검사도 143으로 중단되어 별도로 `sha256sum -c`와 `cmp`로 모든 파일·표·안내서를 대조했다. 초기 암호는 해당 빌드와 일치하는 비공개 경로 한 곳에 분리했다.
+- GitHub 배포물에는 조립 코드와 문서·시험 및 검증표 41개만 넣었다. `E850-DVS-installer.zip`은 137,119 B, SHA-256 `578dcbb1949676bde43131410af996fe97d343f85e6bcacf8f656576eb095c5d`다. 실험 제어기의 실행부는 제외하고 기준 ZIP과 목록 검증용 상수만 넣었다. 내부 참조와 Git의 등록된 소스, 검증표에 대해 검사하고 변형 2건을 거부했다. 원문 UART와 개인 키, 비밀번호, 설치 이미지, 강의 파일과 배포 제한 입력은 게시하지 않는다.
+- 최종 배포용 폴더에서 `tools/from_ext4.py`를 별도 해시 인자 없이 최종 PC 원본에 실행했다. ext4와 simg, Windows 접속 파일 2개, U-Boot 설정 2개, 참조 검증기 2개와 e2fsck 로그 9개가 동일했다. 최초 암호를 복원하거나 생성하지 않았다. [배포물 회귀 검사](../tests/test_release_kit.py)는 Git 인덱스와 같은 버전의 소스 목록을 대조한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `README.md` | `f32201b052367fad95288afcd622de0b768f971253b3f8027c4a9894597abf00` |
+| `docs/INSTALL_KO.md` | `e097401606c988fb6f4236ea7462053af2f97a5cbbaa0d11ed433b09342982d1` |
+| `docs/IMAGE_KO.md` | `4fad448fbe056f63c23ee8f597c6ea5dc915afa5b912fa06bfe0688d7d849678` |
+| `docs/RELEASE_COMPOSITION_KO.md` | `86f01a9ca139e3353bb1dc5f270214a08b705996fdfc7a7ef3121e776f8093cc` |
+| `docs/START_HERE_KO.md` | `6623bd5ec2486215f5a23ef6069316fc1834cdc16a2829c39653839f904c5002` |
+| `docs/SCRIPT_ENGINEERING_KO.md` | `315ba519a0328efc38f1b1c950941a8f3fabbc207758b279b4ba6223c5868247` |
+| `tools/from_ext4.py` | `6bb9985f38a2c11203cb8d9926cc6161a5301899c8d73f682da0bddea314b657` |
+| `tools/image_setup.py` | `ffb54e4b23b9aa06044ae8c9e940672143f900bef4bb5a93a0fdd3763cfbd4a6` |
+| `tools/install_kit.py` | `7bbc1c625acdabbda93e34788bc6be75b2696061477f4d157f7a7a4d93c60b3c` |
+| `tools/release_app.py` | `83a66434de6185e374ae835078b975c518608ca00f5c32fee72c1a79b7af1efd` |
+| `tools/release_image.py` | `1c7d4ef99dac5d5363c5b8b599fedc8d16b161dd94b0fbd1f468348cb7f6e1b3` |
+| `tools/release_kit.py` | `d9a8995d1838a8362b51c4ded27ec37b3e5f51bf926c2452be0124ff2727d86d` |
+| `tests/test_release_app.py` | `c8e0f953807d5e6f7d5d6989e54827504efdef522f357e3c8849a487289441f1` |
+| `tests/test_release_image.py` | `d29e76506319aefb59acec651b24f814265ab4778520ae73bcb5a86f07866fc4` |
+| `tests/test_release_kit.py` | `9a376645fd8d81227ca9cb21e8570d0aa30523ed18c25f10d33e995dfd88d238` |
+| `tests/image_replay.py` | `9fa12dea9d2b5008a86ccbf6d2388db3a460b1bc9a4b8768220f64a1094eb2bb` |
+| `build/dvs-linux-uv2q41q_/e850-dvs/SHA256SUMS` | `08afe708b31602d1cd7917b19780fe89e983a2a7bc8efd8be4e591aa2e0c7b25` |
+| `build/dvs-linux-uv2q41q_/e850-dvs/build.json` | `dfb1f38d2321a02cf68bd27436c8d2ab9abb578af2833dac3562376f5f3e51ff` |
+| `build/from-ext4-orplg4jk/e850-dvs/SHA256SUMS` | `9df42926a798c63cbb4d4a1ae1d5d69814031f1ee72a07c1428c44d1f8844459` |
+| `build/github-installer-w6qt47is/E850-DVS-installer.zip` | `84f02a1b465d3b1ce10fedc938c265557876b3e44a57b25c6ad8d180cfc00ec3` |
+| `build/github-installer-za9__rj9/E850-DVS-installer.zip` | `578dcbb1949676bde43131410af996fe97d343f85e6bcacf8f656576eb095c5d` |
+| `build/github-installer-za9__rj9/E850-DVS-installer.zip.sha256` | `48c550d8a71e28460264c2d45ef3b8755e37c32b2db11c77408c16b645ead0c1` |
+| `build/github-installer-za9__rj9/release.md` | `98422074bafde91cf88b6b5534ae29c51361fdbc124321e7cd54884c6c0b5555` |
+| `build/github-installer-za9__rj9/E850-DVS-installer/build/delivery-hfh9d45t/install.zip` | `ef7b6d5d4e5eb81de37640130f39f4a49bdfac02d97851bba0ba32bad1342ed7` |
+| `build/github-installer-za9__rj9/E850-DVS-installer/build/delivery-hfh9d45t/replay.zip` | `6ca4c6c8c9d2a83f916eb2fcdc2f78fe448047671c75a9fba08ca627cfb68983` |
+| `build/github-installer-za9__rj9/E850-DVS-installer/build/delivery-hfh9d45t/receipts.json` | `e6d718da4b861de91e400e8e7644be99a82cdb6873a2059b1f5e4934ddba7f6d` |
+| `build/E850-DVS-20261218/E850-DVS-private.zip.sha256` | `d900768b7867f1fdbb3be3dbf01f915e326129d071b79be04d67b66ff0cc62da` |
+| `build/E850-DVS-20261218/README_KO.md` | `e92dac86f57126f6c50689a0e7f96e01150c0c6626580241cc3b0ad0c7a3ad1f` |
+| `build/E850-DVS-20261218/driver.sha256` | `e164380bdefe2e757f25a3112abe55da8aa2f5e41ea1e1784fd921c3dead0577` |
+| `build/E850-DVS-20261218/e850-dvs/SHA256SUMS` | `bc36a233f627b3b95c90ebc750ab604b9494259b770de45f6a16a4615aef40f2` |
+| `build/E850-DVS-20261218/e850-dvs/build.json` | `06eaeaf2389e4aa98a748e1fad5737e7fbc0ca116a613815784027f65c5b69b5` |
+| `build/E850-DVS-20261218/e850-dvs/dvs-abi.json` | `d6878f5b621c2308779ec0cfcd471f83b2b67a9106baefbbec0dda22e65f6450` |
+| `build/E850-DVS-20261218/e850-dvs/e2fsck.log` | `fbb8aa764084978ade76af90e7c782b561ab9d4128b4c971925df196ffeee9ce` |
+| `build/E850-DVS-20261218/e850-dvs/installed-files.json` | `e48824e66b96b49927d72ebe08f832d02867987fc312996455c5b8c2b7440f58` |
+| `build/E850-DVS-20261218/e850-dvs/e850-dvs-readback.py` | `0cd9650ee62fc70b0685859ecd4016553f29a85402546a3e8da5378164ffe6c1` |
+| `build/E850-DVS-20261218/e850-dvs/e850-prepare-readback.py` | `c197f3a0d6c11004d170265222c254f626b13063124b51d00273c22cd1035b8e` |
+| `build/E850-DVS-20261218/e850-dvs/u-boot-boot.txt` | `dbffe712703edc918967326ace1d352e6b8ed2d9549fa2edb17280ab5f9c337d` |
+| `build/E850-DVS-20261218/e850-dvs/u-boot-verify.txt` | `774fa50c9448e6d68e3b29101fed623e7750b1782a7ad4e3b54e83f0ba4b1210` |
+| `build/github-installer-w6qt47is/E850-DVS-installer/build/dvs-linux-wq83pgwa/.image-d315e4is/readback-xdq2tj0p/rootfs-readback.tsv` | `67330febfdfb2fda15f430c7da1973e6fa008d190aaf7ab0199c388e5ce450b8` |
+| `build/github-installer-za9__rj9/E850-DVS-installer/build/from-ext4-prkj_v8z/e850-dvs/SHA256SUMS` | `6e17adbb0084b43ac87baa0c24bb819bb411a63ac706b11fd7195fdf6944adc2` |

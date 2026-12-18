@@ -26,6 +26,13 @@ def main():
     assert len(set(x for row in pins.values() for x in row))==4
     with tempfile.TemporaryDirectory() as d:
         tmp=Path(d)
+        child=tmp/'child'
+        child.mkdir()
+        assert app.normalized(child/'..')==tmp
+        link=tmp/'indirect'
+        link.symlink_to(tmp,target_is_directory=True)
+        reject(lambda:app.normalized(link))
+        reject(lambda:app.normalized(link/'..'))
         (tmp/'events.so').symlink_to(tmp/'missing')
         reject(lambda:app.native(tmp))
         reject(lambda:app.verified(tmp/'missing'))
@@ -51,7 +58,7 @@ def main():
                 changed[-5]^=1
                 archive.write_bytes(changed)
                 reject(lambda:app.verified(archive,kind))
-    print('APPLICATION_HOST_OK pinned=2 invalid=5 archives_checked='+str(2 if args.delivery else 0))
+    print('APPLICATION_HOST_OK pinned=2 invalid=7 archives_checked='+str(2 if args.delivery else 0))
 
 
 if __name__=='__main__':

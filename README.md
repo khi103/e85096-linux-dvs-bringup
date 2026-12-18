@@ -2,7 +2,13 @@
 
 E850-96의 기존 Debian 시스템에 이벤트 센서를 연결해 실제 이벤트를 수집하고 원격 Xfce 화면에 표시하는 독립 프로젝트다. 기존 이미지 센서용 시스템의 동작과 복구 경로는 유지한다.
 
-[설치 파일 만들기](docs/INSTALL_KO.md) · [교체 순서](docs/BEFORE_SWAP_KO.md) · [검증 보고서](docs/REPORT_EVIDENCE_KO.md) · [첫 실물 시험](docs/FIELD_KO.md) · [A4 초점표 PDF](docs/dvs-focus.pdf) · [실험 이력](docs/EXPERIMENT_LOG.md)
+[Linux 전체 설치와 ext4 복원](docs/IMAGE_KO.md) · [앱 조립](docs/INSTALL_KO.md) · [교체 순서](docs/BEFORE_SWAP_KO.md) · [검증 보고서](docs/REPORT_EVIDENCE_KO.md) · [첫 실물 시험](docs/FIELD_KO.md) · [A4 초점표 PDF](docs/dvs-focus.pdf) · [실험 이력](docs/EXPERIMENT_LOG.md)
+
+### 신규 설치 파일
+
+[설치 도구 ZIP과 SHA-256 받기](https://github.com/khi103/e85096-linux-dvs-bringup/releases/tag/dvs-2026.12.18-rc1) · [사용할 경로 고르기](docs/IMAGE_KO.md)
+
+이미 `e850-dvs.ext4`를 보유하면 이 원본에서 전송용 `simg`와 U-Boot 설정 파일을 만들 수 있다. 새 이미지를 만들 때는 별도로 권한을 확보한 S5KRC1S 드라이버 묶음과 Arm 런타임이 필요하다. 설치 도구 ZIP은 PC에서 실행한다. 현재 실습 보드의 실제 기동과 [새 설치 이미지의 PC 검사](docs/RELEASE_COMPOSITION_KO.md#신규-설치-파일의-검증-범위)는 구분한다.
 
 ### 휴대폰으로 보여 줄 숫자와 이동 방향
 
