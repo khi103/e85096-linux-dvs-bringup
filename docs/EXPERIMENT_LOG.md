@@ -2809,3 +2809,15 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-icon-sample-z21u9tab/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
 | `evidence-private/run-icon-sample-z21u9tab/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
 | `evidence-private/run-icon-sample-z21u9tab/success.json` | `f582ea94df5f954ead68b784f43e852aa4bc63672478534e9861ad68af863632` |
+
+## 2026-12-18 15:26~15:27 KST · 유선 촬영 종료 후 DC 단독 전환 검사
+
+- 115 전원 촬영이 정지하면 116, 다음 정상 전원 촬영은 119다. 이전 아이콘 촬영 전용 검사와 구분하고 이전 세대와 7개 종료 표식, 새 뷰어·터널과 입력 증가를 요구한다. `test_dc.py --private`의 새 모의 전환과 거부 12건, 기존 수신증 재생, `test_rollout.py`와 `--check`가 통과했다.
+- 이전 모의 재생 묶음과 같은 SHA의 사본이 2개여서 과거 기록 검사가 파일 하나만 기대하다 중단됐다. 모든 원본을 각각 해시 검사하고 사본의 바이트도 대조했다. 1,901개 지문과 설치 26개·재생 16개 항목이 일치했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/dc_check.py` | `56b97b02c4d6b0bd52f21567b051c8cb19dcb8be9638f2b9e8e4b0c2826b058b` |
+| `tools/rollout.py` | `593936b4a24b44e824d460675a62fa6f7192da4542737d1404bbad50522975f3` |
+| `tests/test_dc.py` | `37f0312c7f7492211c6184cbd20ae90e984cb67a0c09ef0fcfc1690a2e4c12b9` |
+| `tests/test_evidence.py` | `763cb62bfc439a36d6090bdeccc2d5d1dd5beafacbff6ca2ad767e667cfe8aa9` |

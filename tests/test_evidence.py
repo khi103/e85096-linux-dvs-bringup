@@ -107,9 +107,13 @@ def packages(entries):
     require(set(pins) == {'install', 'replay'}, 'package roles')
     checked = {}
     for role, (digest, release) in pins.items():
-        name, = [p for p, d in entries if d == digest and p.endswith('/' + role + '.zip')]
-        raw = local(name)
+        names = sorted(p for p, d in entries if d == digest and p.endswith('/' + role + '.zip'))
+        require(names, 'missing archive ' + role)
+        raw = local(names[0])
         require(sha(raw) == digest, 'archive changed')
+        # A new install can reuse a byte-identical replay. Audit every recorded copy.
+        for duplicate in names[1:]:
+            require(local(duplicate) == raw, 'different archive ' + duplicate)
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             receipt = archive.read('manifest.json')
             require(sha(receipt) == release, 'manifest changed')

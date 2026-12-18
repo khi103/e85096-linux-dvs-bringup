@@ -448,7 +448,8 @@ def wireless(action,board,release,cfg,out):
     dc=action in ('dc-live','dc-session','wifi-reference','dc-power')
     boot=board['boot']
     desktop_origin(boot,release)
-    need((boot!=repair.BOOT)==dc and
+    wired=boot==dc_check.WIRED_BOOT and release==hold_review.NEW
+    need((boot!=repair.BOOT and not wired)==dc and
          all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
          set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'power-test profile')
     if action=='wifi-reference':
@@ -482,8 +483,14 @@ def wireless(action,board,release,cfg,out):
             need(before['phase']=='READY' and before['generation']==expected,'invalid passive generation')
             before['pc']=shutdown['pc']
         else:
-            need(shutdown['boot']==repair.BOOT,'unknown shutdown origin')
-            before=receipt('dc-preflight',repair.BOOT,release)
+            prior=shutdown['boot']
+            need(prior==repair.BOOT or (prior==dc_check.WIRED_BOOT and release==hold_review.NEW),
+                 'unknown shutdown origin')
+            before=receipt('dc-preflight',prior,release)
+            if prior==dc_check.WIRED_BOOT:
+                generation=before['generation']
+                dc_check.session(before['counts'],prior,release,generation,'STOPPED',
+                                 dc_check.wired_source(generation))
         need(boot!=shutdown['boot'] and before['at_ns']<shutdown['at_ns'] and shutdown['shutdown']['markers']==7
              and before['generation']==shutdown['generation'],'orderly shutdown required')
         generation=before['generation']+3
@@ -493,6 +500,10 @@ def wireless(action,board,release,cfg,out):
              receipt('view-stopped',boot,release)['summary']['mode']=='IDLE_AFTER_STREAM',
              'normal stop required')
         generation=stopped['summary']['generation']
+        if wired:
+            need(stopped['summary']['source']==dc_check.wired_source(generation) and
+                 stopped['summary']['crc']==0 and stopped['summary']['full_log_checked'] is True,
+                 'wired session proof')
     pc=dc_check.host(out,dc)
     if dc:
         dc_check.reconnected(before['pc'],pc)

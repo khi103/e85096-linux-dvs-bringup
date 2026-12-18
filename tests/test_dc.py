@@ -84,6 +84,43 @@ ready_recovery()
 ready_recovery(r.hold_review.BOOT,112,r.hold_review.NEW)
 
 
+def wired_cycle():
+    release=r.hold_review.NEW
+    old=dc.WIRED_BOOT
+    stop=dict(s,boot=old,release=release,phase='STOPPED',generation=116,start=114)
+    data=dict(route=['wlan0'],usb='configured',counters=stop)
+    assert dc.validate(data,old,release,116,False)==stop
+    reject(dc.validate,dict(data,counters=dict(stop,source='icon')),old,release,116,False)
+    assert dc.wired_source(119)=='icon'
+    for bad in (115,117,118,2**32,False):
+        reject(dc.wired_source,bad)
+    previous=dict(boot=old,generation=116,pc=pc,at_ns=11,counts=stop)
+    down=dict(boot=old,generation=116,at_ns=12,shutdown=dict(markers=7))
+    records={'confirm':dict(phase='READY',generation=112),'observe-off':down,'dc-preflight':previous}
+    first=dict(s,generation=119,start=118,release=release)
+    last=dict(first,buffers=33,rows=4224,on=9900,off=14600,elapsed_us=2430000,shown=40,compared=10,gpu=10)
+    board=dict(boot=s['boot'],active={'e850-dvs':'active'},modules=['fimc_is','is_cis_s5krc1s','e850_dvs_ports'])
+    def read(cfg,out,stem,code):
+        return json.dumps(dict(route=['wlan0'],usb='not attached',counters={'wifi':first,'wifi-end':last}[stem]))
+    def run():
+        return r.wireless('dc-live',board,release,None,None)
+    with patch.object(r,'receipt',lambda key,*a,**k:records[key]),patch.object(r,'ssh',read), \
+         patch.object(r,'observe',return_value={'summary':dict(mode='LIVE_VIEW')}), \
+         patch.object(dc,'host',return_value=dict(pc,view='4',tunnel='5',usb=0,uart=0)):
+        with redirect_stdout(io.StringIO()):
+            assert run()['counts']==last
+        for row,key,bad in [(down,'generation',117),(down['shutdown'],'markers',6),(down,'at_ns',9),
+                            (stop,'source','icon'),(first,'start',115),(last,'boot',old)]:
+            good=row[key]
+            row[key]=bad
+            reject(run)
+            row[key]=good
+    print('WIRED_TO_DC_MOCK_PASS 112:115:116:119 negative=12')
+
+
+wired_cycle()
+
+
 def current_cycle():
     previous=r.irq_review.BOOT
     release=r.hold_review.OLD

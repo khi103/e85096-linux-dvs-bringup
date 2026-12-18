@@ -9,6 +9,16 @@ import observe_ov
 from profile_dtb import need
 from sensor_report import classifications
 
+WIRED_BOOT='52480823c121e3a8b604013b9aded909507ef41db85cb30dd39c5eaac3e931d3'
+
+
+def wired_source(generation):
+    # READY 112 → ARMED 113 → STARTING 114 → LIVE 115 → STOPPED 116.
+    # Any later icon cycle in this boot adds STARTING, LIVE and STOPPED.
+    need(type(generation) is int and 116<=generation<2**32-3 and
+         (generation-116)%3==0,'wired stop generation')
+    return 'power' if generation==116 else 'icon'
+
 
 def windows():
     return '\n'.join(observe_ov.local_script().splitlines()[:6])+r'''
@@ -91,6 +101,8 @@ print(json.dumps(dict(counters=counts,route=default,usb=udc,speed=speed,crc=crc)
 
 def validate(d,boot,release,generation,dc):
     need(d['route']==['wlan0'] and d['usb']==('not attached' if dc else 'configured'),'network or USB')
+    if not dc and boot==WIRED_BOOT:
+        return session(d['counters'],boot,release,generation,'STOPPED',wired_source(generation))
     return session(d['counters'],boot,release,generation,'LIVE' if dc else 'STOPPED',
                    'power' if dc else 'icon')
 
