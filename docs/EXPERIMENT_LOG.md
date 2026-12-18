@@ -1270,3 +1270,51 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tests/test_dc.py` | `08082e25fdb1aed3b753e34f85b208b87966c970a951fe558888ea3c0952b582` |
 | `build/dc-host.log` | `76e410260f22f3cade8f58fb3991d53a42a10bbdbb6fbb7bf5d907cd5a9a73bf` |
 | `build/dc-check-static.log` | `726104345d7f9144d6e5311c6ed5c7fb445b7102b9a604e926307f0233e13f88` |
+
+## 2026-12-18 12:30~12:32 KST · 926쌍 정상 회수와 USB·Wi-Fi 통계 일치
+
+- 동일 부팅의 아이콘 경로에서 정지한 뒤 926쌍·118,528행, ON 88,797,389건, OFF 75,539,611건, 표시 1,523회, CPU 선호와 Mali 대조 102회 일치를 검증했다. DMA 2부터 928까지, CIS 4→5, 전원 1→0, CRC 0, 최고 52°C다. 최종 1,592개 구간의 방향은 단일 추적 대기 1회와 미추적 1,591회다. 실물 방향 정답은 검증하지 않았다.
+- 기존 Windows 로그인 세션의 자동 연결기와 여기에서 시작한 뷰어와 SSH 터널 각 1개, J1과 J5 연결, wlan0 단독 기본 경로, USB configured를 확인했다. 동일 부팅의 직렬 결과와 Wi-Fi 집계가 일치했다. 이 결과는 DC 단독 기동의 증거와 구분한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-icon-off-i4dmai4c/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-off-i4dmai4c/control.out` | `a4642dbc129ab0c6fb55ad54245c2ce12562dca33edc4bdc3710545a59877949` |
+| `evidence-private/run-icon-off-i4dmai4c/control.py` | `3d51bd59db34bdb61e1115f9466936e5f6385d5afc25e0c1351daccb16f4530d` |
+| `evidence-private/run-icon-off-i4dmai4c/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-off-i4dmai4c/identity.out` | `783e02daf37b34a7aca5b1f90ef58df3495f0628de2461a6ee4903cebd58bc84` |
+| `evidence-private/run-icon-off-i4dmai4c/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-off-i4dmai4c/revision` | `9204d70162278e510517a6692c9ded7bc640841e172e3eb99e3c9435edbfe190` |
+| `evidence-private/run-icon-off-i4dmai4c/success.json` | `eedf1f357c79c7f39e177dbab1e6861018a5642d7ab9bc7909cf5d6b6e977ff9` |
+| `evidence-private/run-view-stopped-7ift2z54/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-7ift2z54/identity.out` | `2ad2ba0fdaacd568291087a9fb20dbb534d9cc5f066fea6dfdc8734427563bb1` |
+| `evidence-private/run-view-stopped-7ift2z54/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-stopped-7ift2z54/revision` | `9204d70162278e510517a6692c9ded7bc640841e172e3eb99e3c9435edbfe190` |
+| `evidence-private/run-view-stopped-7ift2z54/success.json` | `88971e34be8ddcfd0d62a4fdd83bc27d7d5b49061a2b0005a20016da88e4449f` |
+| `evidence-private/run-view-stopped-7ift2z54/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-7ift2z54/view.out` | `c4ca6e1f6dc32a22dd25cb0961c1ffc54306c5e6212c6724f2b8a6fb96ee0f58` |
+| `evidence-private/run-view-stopped-7ift2z54/view.py` | `ef575d52727cf9529e56781ddb5d44ea6fa1a2a349410e7b7b46be0977da4f98` |
+| `evidence-private/run-sensor-report-3r53yyg3/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-sensor-report-3r53yyg3/identity.out` | `5302dc541f34236afd0765dc2b32c8e4ee3e9aa78db72ccc6a557b57389630c6` |
+| `evidence-private/run-sensor-report-3r53yyg3/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-sensor-report-3r53yyg3/revision` | `9204d70162278e510517a6692c9ded7bc640841e172e3eb99e3c9435edbfe190` |
+| `evidence-private/run-sensor-report-3r53yyg3/status.json` | `8d599acd10ea0bab66206beb5988f1818a2d9911f2796444317cfe395f690861` |
+| `evidence-private/run-sensor-report-3r53yyg3/success.json` | `c25df4158b5694326dfd430a511dbf4baa312898d2be20799f6f5510999a4963` |
+| `evidence-private/run-dc-preflight-xqakniob/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-preflight-xqakniob/identity.out` | `fbc17737961a4fe96386393c51e656ba9656e56f491b80f0c7b1361c2a43bc8c` |
+| `evidence-private/run-dc-preflight-xqakniob/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-dc-preflight-xqakniob/revision` | `9204d70162278e510517a6692c9ded7bc640841e172e3eb99e3c9435edbfe190` |
+| `evidence-private/run-dc-preflight-xqakniob/success.json` | `c054de8e63a14f1e8c138ee30806e0dfe63ac6a14097367af893337107cc9da0` |
+| `evidence-private/run-dc-preflight-xqakniob/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-preflight-xqakniob/viewer.out` | `8d852a74e925279c2a3eda38cca3c19b718714b63a4323d4d217d50b65d6bd86` |
+| `evidence-private/run-dc-preflight-xqakniob/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-dc-preflight-xqakniob/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-preflight-xqakniob/wifi.out` | `09a5a8cd356c8eccea65dd58282bc2dea612412cf3dff99d4ba6d705c75b1dd3` |
+| `evidence-private/run-dc-preflight-xqakniob/wifi.py` | `433602ab7626674c6959554bcb850bf24b17735d0f052fd9024a42ff81cef248` |
+| `evidence-private/dvs-report-o61j6wjg/result.json` | `927ee76e2fbf7a11c7c758c0be67b675f66f1c12242847d0c5f82fcb2f003204` |
+| `evidence-private/dvs-report-o61j6wjg/target.py` | `c3f7752cbd5824c766c85a0c55f11e24ec4bfb67b7141d4537a5628fc047fba7` |
+| `docs/ANALYSIS_KO.md` | `0c32b56c501938f1e5ec1670772ca2b1953a12507936307e4b27241b31700aaa` |
+| `docs/FIELD_KO.md` | `f152212d173cc3694db23deea3f9b282333ff89bd502b6752c27cad962bce892` |
+| `docs/REPORT_EVIDENCE_KO.md` | `157df71a7ffdffb7d52a6116fc2ca5653b12b6c0f00a42d15d2c6fa0ec6de262` |
+| `docs/STARTUP_KO.md` | `41a46428222ded025dc8ba1dadeebe36d9da46dec20388cad21c050cbc2ac89c` |
+| `README.md` | `d5c0b0ef4998f6f08bc96ba764a444d4ac75f8d2b365b1e5f846a4e0cf2a8f7c` |
