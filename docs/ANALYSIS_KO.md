@@ -144,4 +144,7 @@ mkdir -p build/digits
 gcc -O3 -std=c11 -Wall -Wextra -Werror -fPIC -shared tests/digit_scene.c tools/runtime/digits.c -o build/digits/sim.so
 python3 -IB tests/test_digit_video.py
 python3 -IB tests/test_digits.py
+python3 -IB tests/test_digits_arm.py
 ```
+
+세 번째 [AArch64 시험](../tests/test_digits_arm.py)은 위 절차의 PC·ARM 라이브러리와 [배포본](STARTUP_KO.md)을 먼저 준비한 실습 PC에서 실행한다. FFmpeg 경로가 다르면 각 시험에 `--ffmpeg 경로`를 지정한다. 설치 압축 파일에서 읽은 `events.so`와 ARM 라이브러리가 동일해야 한다. 같은 [작은 검사 프로그램](../tests/digits_arm.c)을 PC용과 ARM용으로 빌드한 뒤 QEMU에서 ARM용을 실행한다. 기본 MP4 각 구간의 이동 중간 부분에서 추출한 격자에 대해 두 구현의 위치·크기·반전·숫자와 이동 부호를 확인한다.
