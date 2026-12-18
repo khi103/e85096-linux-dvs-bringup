@@ -29,6 +29,7 @@ import digit_update
 import field_check as field
 import field_repair as repair
 import hardware_trial as trial
+import irq_review
 import gpu_recovery as grepair
 import observe_ov
 import pipeline
@@ -51,7 +52,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
-         'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn',*ICON_ACTIONS,
+         'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -767,6 +768,7 @@ def checkall():
     release=PINS['install'][1]
     j1_link(release,True)
     j1_vpn(release,True)
+    irq_review.inspect(True)
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
     repair.desktop_upgrade(None,package,receipt,True,user_code,ssh,remote)
@@ -863,6 +865,12 @@ def recovery_trial(boot,release,check=False):
 
 
 def run(action,out):
+    if action=='irq-review':
+        options(False,network=True)
+        data=irq_review.inspect(False)
+        print('DIAGNOSTIC_ONLY',{k:v for k,v in data.items() if k not in ('boot','files','release')},flush=True)
+        need(data['ok'],'review CSIS evidence')
+        return
     if action=='j1-vpn':
         data=j1_vpn(PINS['install'][1],False)
         print('DIAGNOSTIC_ONLY',{k:v for k,v in data.items() if k not in ('boot','health')},flush=True)
