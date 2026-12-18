@@ -84,6 +84,21 @@ def handover():
 def main():
     handover()
     r=records(GOOD)
+    warning='[@][WRN][CSIS1] start/end overlapped'
+    def inject(msg=warning,priority=4,lines=GOOD[:10]):
+        log=records(lines)
+        log.accept(f'{priority},{log.last+1},20000,-;{msg}\n'.encode())
+        return log
+    combined=inject()
+    assert combined.summary()['combined_irqs']==1 and warning.encode() in combined.output.getvalue()
+    for msg in ('CSIS_ERR_CRC_XXX','[@][WRN][CSIS1] Lost end interrupt',
+                '[@][WRN][CSIS1] Lost start interrupt','[@][0][G:SS1][F430][ERR] NDONE(4, EF)'):
+        rejects(lambda:combined.accept(f'4,{combined.last+1},21000,-;{msg}\n'.encode()),'kernel stop')
+    for msg in (warning+' extra',warning.replace('CSIS1','CSIS0'),warning+' CRC error'):
+        rejects(lambda:inject(msg),'kernel stop')
+    for lines in ([],GOOD[:9],GOOD):
+        rejects(lambda:inject(lines=lines),'kernel stop')
+    rejects(lambda:inject(priority=3),'kernel stop')
     assert r.power==[1,0] and r.transitions==[[i,i+1] for i in range(5)]
     assert r.format==1 and r.settle==12 and r.group and r.shot_gaps==1
     assert r.dma==[[2,'on'],[28,'off']]

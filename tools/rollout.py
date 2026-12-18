@@ -41,10 +41,10 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('f3cd3b95f9c9f5e5c48e1fbe964c494887ac2627595133b79df41f8396e6bdc8',
-              '250419fe3894cabf7f056c422dc8ab1357d9d9ed60f1739884e52613bc75f876'),
-    'install':('e549086d89348b145b49185c6c067793f0a9410243ea753b9548e15843dc3721',
-               'ed7b97c9fcd4591abf34755e75209fdc68403207ccc781518f583a7f4538b733'),
+    'replay':('9cf4f3723d6196fd4a18766d4dc66de6f2e1650dddff3997f360ffa4fc61cf3d',
+              'd4ebc7164c55f686de3b3d885d74172110c0857decfdb00621aabe736825a2ce'),
+    'install':('f2c2f3c1d0eb042624778fca5580b7a2dafcaa33797e53dc0a5b891327bde517',
+               '0e92a5be707bd5b9e237d35dde89a166a983146f028c981653ce9bd149c81045'),
 }
 LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26bf',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
@@ -52,7 +52,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
-         'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review',*ICON_ACTIONS,
+         'digit-correct','digit-heat','digit-cool','j1-link','j1-vpn','irq-review','irq-restore',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -387,7 +387,12 @@ print(json.dumps(dict(phase='FAILED',generation=73,geometry=rows,panel=HASH)))
 
 
 def desktop_origin(boot,release):
-    if release==PINS['install'][1] and release not in (grepair.PRIOR,digit_update.OLD):
+    if release==PINS['install'][1] and release!=irq_review.OLD:
+        origin=receipt('irq-restore',irq_review.BOOT,release)
+        need(origin.get('prior')==irq_review.OLD and origin['phase']=='STOPPED' and
+             origin['generation']==95,'missing CSIS review')
+        return digit_update.BOOT if boot==irq_review.BOOT else irq_review.BOOT
+    if release==irq_review.OLD:
         origin=receipt('digit-cool',digit_update.BOOT,release)
         need(origin.get('prior')==digit_update.WINDOW and origin['phase']=='STOPPED' and
              origin['generation']==78,'missing digit update evidence')
@@ -680,7 +685,7 @@ run_checked(link_status,EXPECTED_BOOT)
 def j1_link(release,check):
     if not check:
         options(False,network=True)
-        need(receipt('digit-cool',digit_update.BOOT,release)['generation']==78,'prior application')
+        desktop_origin(irq_review.BOOT,release)
     boot=acm.identify_dvs(release,check=check)
     if not check:
         print('J1_BOOT',boot[:8],flush=True)
@@ -769,6 +774,7 @@ def checkall():
     j1_link(release,True)
     j1_vpn(release,True)
     irq_review.inspect(True)
+    irq_review.deploy(None,package,receipt,True,user_code,ssh,remote)
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
     repair.desktop_upgrade(None,package,receipt,True,user_code,ssh,remote)
@@ -962,7 +968,7 @@ def run(action,out):
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
                 network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live',
-                                   'digit-ready','digit-install','digit-status','digit-panel','digit-correct','digit-heat','digit-cool'))
+                                   'digit-ready','digit-install','digit-status','digit-panel','digit-correct','digit-heat','digit-cool','irq-restore'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -1012,7 +1018,13 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('boot','journal','last')},flush=True)
         need(result['ok'],'review diagnostic')
         return
-    if action=='digit-cool':
+    if action=='irq-restore':
+        result=irq_review.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('CSIS_STANDBY',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)
+        need(result['ok'] and result['phase']=='STOPPED' and result['generation']==95 and
+             result['release']==release and result['prior']==irq_review.OLD,'review CSIS result')
+    elif action=='digit-cool':
         result=digit_update.restore(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print('DIGIT_STANDBY',{k:v for k,v in result.items() if k not in ('boot','archive')},flush=True)

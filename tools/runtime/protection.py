@@ -306,6 +306,7 @@ class Records:
         self.draining=False
         self.prime=False
         self.shot_gaps=0
+        self.combined_irqs=0
         self.power=[]
         self.recent=collections.deque(maxlen=96)
         self.binding=[]
@@ -346,9 +347,20 @@ class Records:
             need(self.output.write(row)==len(row),'kernel evidence write')
             self.saved+=len(row)
         early=self.early(int(m[1]),text)
-        need(int(m[1])%8>2 and not device.EXTRA.search(text) and (early or not BAD.search(text)) and
+        # is_isr_csi(): both VC0 bits were latched. The v4 ISR services both
+        # in sw_checker order. Lost interrupts and CSI errors use other paths.
+        combined=(m[1]==b'4' and text=='[@][WRN][CSIS1] start/end overlapped' and
+                  row.endswith(b';[@][WRN][CSIS1] start/end overlapped\n') and
+                  self.format==1 and self.settle and self.group and self.power==[1] and
+                  self.transitions==[[0,1],[1,2],[2,3],[3,4]] and
+                  len(self.dma)==1 and self.dma[0][1]=='on')
+        need(int(m[1])%8>2 and not device.EXTRA.search(text) and (early or combined or not BAD.search(text)) and
              not (self.fault.search(text) and not self.benign.search(text)),
              'kernel stop at '+str(seq))
+        if combined:
+            # Keep every record. VC0 tags, paired slots, packet sequence,
+            # CRC, and the independent DMA frame count remain mandatory.
+            self.combined_irqs+=1
         match=DMA.search(text)
         if match:
             change=match[3]
@@ -406,7 +418,7 @@ class Records:
         return dict(last=self.last,bytes=self.total,saved=self.saved,hash=self.checksum.hexdigest(),
                     format=self.format,dma=list(self.dma),power=list(self.power),
                     cis=list(self.transitions),settle=self.settle,group=self.group,
-                    shot_warnings=self.shot_gaps,binding=list(self.binding),
+                    shot_warnings=self.shot_gaps,combined_irqs=self.combined_irqs,binding=list(self.binding),
                     early_core=sum(self.deferred.get(k,0) for k in CORE_OPEN),
                     early_sensor=sum(self.deferred.get(k,0) for k in SS_OPEN))
 

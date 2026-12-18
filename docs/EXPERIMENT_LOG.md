@@ -2324,3 +2324,39 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-link-status-flz6i2b6/stdout` | `be95187992862c9d5d3589f96a740253012b8849bbcefeabae2818b17b2251d3` |
 | `evidence-private/dvs-link-status-flz6i2b6/target.py` | `e98d140f57f6c18133a07206e9de21464c40e4ee6903d9ebb13b1404f84945ba` |
 | `evidence-private/dvs-link-status-flz6i2b6/transport.ps1` | `ea960d1156a7d634fabd9eee7539e5125d2664dbff9f6c226650474dfe5ccec4` |
+
+## 2026-12-18 14:37~14:41 KST · CSIS1 동시 인터럽트 분류와 기동 연결 모의 시험
+
+- 724f758에서 최초 watchdog 2892와 마지막 정리 중단 2914를 확인했다. SS1·VC0·분석 428, 태그 429. CIS 5 뒤 NDONE 430·431 두 개, 전원 차단 2960과 최종 닫기 2965까지 원문을 묶어 대조했다. 마지막 정상 보고는 358쌍이며 이후 구간 전체 무손실로 보지 않는다. 이번 보호 기록 최고 72°C, 최대 간격 153.64ms, 전체 이력 0~3007과 표식 4개를 확인했다. 무선 로밍과 전후 시각이 겹치지만 인과관계는 미확인이다.
+- 첫 호스트 모의 실행에서 새 PC 확인 함수가 두 인자 전용 경로 모형을 호출했다. 시험 안에서 경로 확인을 격리하고 등록·응답·중복·대기 8개 경우와 수신 시험을 분리했다. 보호·183쌍 모의 기동·거부 경로·전송·이전 DC 기록·설치본 범위와 정적 생성을 통과했다. 실제 재배치 전이다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/irq_review.py` | `05a225b57d30c702a1325a5032852aea35caca4d357e67d5718442ed930fa5a4` |
+| `tools/rollout.py` | `2980133320f11f190566e893321b0d5f882be3ca4dadd50938aa46c249fb1482` |
+| `tools/runtime/boot.py` | `b9579be6ccbc8c391901ae15b94e164445bc469a872197eaf038c6e604fb7750` |
+| `tools/runtime/protection.py` | `f03150f803c7da5b959af9922628c9c951dc7b1d4e73f5a649f3bd207b0bc8bc` |
+| `tools/sensor_report.py` | `459490f02ecf4b60640d7be15b71144019b286f52adc5b83755cf87ea3992d7b` |
+| `tests/test_peer.py` | `7f3e74ce2f71e30f0254d1878a2a62e940109c4ee79a32b4801d74af3f8320d4` |
+| `tests/test_protection.py` | `f22cc5ad511618f14d5e8bb297bba8eac126f785a8343cd8b1432e8c72af12ce` |
+| `tests/test_acquisition.py` | `cb7e5524d749cb9ca843dd13b276b5923e5acd6820d49cf99a5b056d3741022b` |
+| `build/irq95-mock.log` | `fe5dac70dab359822de1f96ec30b154842f3e47293bca28f96fb14ae8a8855c3` |
+| `build/delivery-y8dr46b7/install.zip` | `f2c2f3c1d0eb042624778fca5580b7a2dafcaa33797e53dc0a5b891327bde517` |
+| `build/delivery-y8dr46b7/receipts.json` | `16881e99543dee5fb382b0020ea0a33c49e68d95008801fbf229294e55713fcd` |
+| `build/delivery-y8dr46b7/replay.zip` | `9cf4f3723d6196fd4a18766d4dc66de6f2e1650dddff3997f360ffa4fc61cf3d` |
+| `build/digits/irq95-acquisition.log` | `2aa0a159800683592b33a9a125533f97dd8c9c22be28cefaf636b03df2a9bcf9` |
+| `build/digits/irq95-dc.log` | `029bec6206ec95b4fa90d50c0220a08f68daec95ddb7b458f24f3b9bc0f5e629` |
+| `build/digits/irq95-peer.log` | `f3bfe1e1fafbea3422c7b5855bacce3e68ee2e80bf76606e0ab7fd3ba8a68bcd` |
+| `build/digits/irq95-power_cycle.log` | `8c7e314c801d5ae19464e94811be9763f0dd2ade15925c10d190196d64e3896a` |
+| `build/digits/irq95-protection.log` | `1c48616f8d8935ddfd7e90fc627eca48af0bfd8f3a39e71b9d4431b0e25e2d5e` |
+| `build/digits/irq95-rollout.log` | `4147ce149ee1fb7633e6d9c45a8e7c38472303ca8960be17e9b5da8897ac7ba9` |
+| `build/digits/restore95.log` | `a755ea38145087d9978255c5955aa381edd967b3bacea06aa1dc0ccb85096f83` |
+| `evidence-private/run-irq-review-p38n770c/revision` | `0764b611a215eb5fe4939ba1d01c9b14f8fa38077f59f36c9018b125b3ad89f6` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/request.json` | `e9f06a9ff5c34dc788054f079248d053ca184910c4ada8da8df1fa3b8574b9d2` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/result.json` | `5f082c0cba18f24231c06d4985258e846496882d2fda97aa8c29aa0024321afa` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/start-ns` | `afbdb82387767ed48eccd4e826c90d9e20edc928188b1301ab195346e9bd1a0a` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/stdout` | `b9ddaec8437034318003d8ac5bd904ceb0376dab39e7fff1188596e450688e1c` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/target.py` | `6a77ab0b33e08899b60f3c53f502f4413ab8ede34971577d1c745294917b72c0` |
+| `evidence-private/dvs-digit-status-7v9ovxfp/transport.ps1` | `a52fcb22157f3b5d1ea10786be955f2391375fcd43d6862c0c6dcb36b4ba2391` |

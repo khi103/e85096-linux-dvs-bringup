@@ -175,8 +175,11 @@ def guard(g,stats,stopped,dtb,prefix):
     if stopped:
         expected.append([(start+stats['counters']['buffers'])&0xffffffff,'off'])
     need(k['dma']==expected,'DMA versus delivered pairs')
+    combined=k.get('combined_irqs',0)
+    need(type(combined) is int and combined>=0,'combined IRQ count')
     return dict(peak_mC=max(g['peak'].values()),max_gap_ms=g['max_gap_ms'],
-                full_log_checked=k['saved']==k['bytes'],shot_warnings=k['shot_warnings'])
+                full_log_checked=k['saved']==k['bytes'],shot_warnings=k['shot_warnings'],
+                **({'combined_irqs':combined} if 'combined_irqs' in k else {}))
 
 
 def screen(d,stopped):

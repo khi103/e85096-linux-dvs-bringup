@@ -130,7 +130,9 @@ def links(guard):
 def retained_links(guard,review):
     # Recover registration evidence from this same boot. The new live log
     # contains only the events after the application was replaced.
-    if review.get('selection',{}).get('generation') in (72,74,78):
+    if review.get('selection',{}).get('generation')==95:
+        prior=STATE/'failure-94'/'stopped-85'
+    elif review.get('selection',{}).get('generation') in (72,74,78):
         prior=STATE/'desktop-71'/'stopped-68'
     else:
         prior=STATE/('failure-60' if guard.rest==0 else 'failure-21')
@@ -158,6 +160,41 @@ def retained_links(guard,review):
              'unexpected activation')
         guard.records.binding.extend(observed)
     guard.checkpoint()
+
+
+def registered_peer():
+    """A single bounded Tailscale path check with the already enrolled PC."""
+    import ipaddress
+    root=Path('/opt/e850-remote')
+    selector.safe(root,0o700)
+    ts=root/'tailscale'
+    selector.trusted(ts)
+    selector.trusted(root/'access-pair')
+    need(actual(ts)=='d260234fea46a964294aa893207d5b1ad8c38e04f5a025a70487ffc3ad53967b',
+         'remote client identity')
+    local,peer=read(root/'access-pair').split()
+    need(local!=peer and all(ipaddress.ip_address(x) in ipaddress.ip_network('100.64.0.0/10')
+                            for x in (local,peer)),'registered endpoints')
+    try:
+        status=subprocess.run([str(ts),'status','--json'],timeout=4,capture_output=True)
+        if status.returncode or status.stderr:
+            return 'status-unavailable'
+        info=json.loads(status.stdout)
+        peers=[p for p in (info.get('Peer') or {}).values() if peer in p.get('TailscaleIPs',[])]
+        if (info['BackendState']!='Running' or local not in info['TailscaleIPs'] or len(peers)!=1 or
+                not info['Self']['UserID'] or peers[0]['UserID']!=info['Self']['UserID']):
+            return 'peer-unavailable'
+        if peers[0].get('Online') is not True:
+            return 'pc-offline'
+        if peers[0].get('Active') and peers[0].get('RxBytes',0)>0:
+            return 'connected'
+        response=subprocess.run([str(ts),'ping','--c=1','--timeout=4s','--until-direct=false',peer],
+                                capture_output=True,timeout=7)
+        if not response.returncode and response.stdout.startswith(b'pong from ') and not response.stderr:
+            return 'reply'
+        return 'no-reply'
+    except (subprocess.TimeoutExpired,ValueError,KeyError,TypeError):
+        return 'unavailable'
 
 
 def sleep_until_network(stop):
@@ -354,7 +391,7 @@ def main():
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
         used=STATE/('desktop-consumed-'+suffix+'.json')
-        need(data['generation'] in (52,72,74,78) and data['release']==release and review['selection']==data
+        need(data['generation'] in (52,72,74,78,95) and data['release']==release and review['selection']==data
              and review['retained'] and not os.path.lexists(used),'invalid desktop upgrade')
         proof.rename(used)
         selector.directory_sync(STATE)
@@ -421,6 +458,16 @@ def main():
                     guard.phase='idle'
                 guard.checkpoint()
             need(not shutdown.is_set(),'cancelled before launch')
+            if phase=='STARTING':
+                # Only the cold power path, with the sensor still off and
+                # the service watchdog running. Never restart a network unit.
+                guard.checkpoint()
+                protect.idle(guard.rail)
+                path_state=registered_peer()
+                guard.checkpoint()
+                protect.idle(guard.rail)
+                print('E850_DVS_PC',path_state,flush=True)
+                need(not shutdown.is_set(),'shutdown during connection check')
             if trial:
                 with capture.exclusive(), pipeline.ready(guard,RUN,lib) as screen:
                     result=pipeline.simulated(lib,guard,screen,ROOT/'samples.gz',stop)
