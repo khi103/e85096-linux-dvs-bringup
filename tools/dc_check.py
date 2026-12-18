@@ -53,13 +53,16 @@ def host(out,dc):
     return row
 
 
-READ=desktop.DISPLAY.split('x=C.CDLL(')[0]+r'''
+LINK=desktop.DISPLAY.split('x=C.CDLL(')[0]+r'''
 need(identity()==BOOT,'network boot')
 routes=[line.split() for line in read('/proc/net/route').splitlines()[1:]]
 default=[r[0] for r in routes if r[1]=='00000000' and r[7]=='00000000' and int(r[3],16)&1]
 need(default==['wlan0'] and read('/sys/class/net/wlan0/carrier')=='1','wireless route')
 udc=read('/sys/class/udc/13600000.dwc3/state')
-need(udc==('not attached' if DC else 'configured'),'USB device state')
+'''
+
+READ=LINK+r'''
+need(udc==('not attached' if DC else 'configured'),'USB device state '+udc)
 '''
 
 READY=READ+r'''
@@ -75,6 +78,16 @@ need(identity()==BOOT and counts['boot']==BOOT,'counter boot')
 print(json.dumps(dict(counters=counts,route=default,usb=udc)))
 '''
 
+REFERENCE=LINK+r'''
+speed=read('/sys/class/udc/13600000.dwc3/current_speed')
+crc=read('/sys/module/fimc_is/parameters/e850_csi_crc_count')
+need(crc=='0','CSI CRC')
+counts=json.loads(panel.control('counters'))
+need(identity()==BOOT and counts['boot']==BOOT and
+     read('/sys/class/udc/13600000.dwc3/state')==udc,'counter boot or USB changed')
+print(json.dumps(dict(counters=counts,route=default,usb=udc,speed=speed,crc=crc)))
+'''
+
 
 def validate(d,boot,release,generation,dc):
     need(d['route']==['wlan0'] and d['usb']==('not attached' if dc else 'configured'),'network or USB')
@@ -84,8 +97,13 @@ def validate(d,boot,release,generation,dc):
 
 def current_session(data,boot,release):
     """Document a cable-free observation. It alone cannot establish how the board booted."""
+    need(data['usb']=='not attached','USB still indicated')
+    return wireless_counts(data,boot,release)
+
+
+def wireless_counts(data,boot,release):
     s=data['counters']
-    need(data['route']==['wlan0'] and data['usb']=='not attached' and
+    need(data['route']==['wlan0'] and
          type(s['generation']) is int and 97<=s['generation']<2**32 and
          s.get('view_us')==30000 and 'card' in s,'current wireless session')
     return session(s,boot,release,s['generation'],s['phase'],s['source'])
@@ -93,12 +111,13 @@ def current_session(data,boot,release):
 
 def next_power(before,boot,release):
     previous=before['counts']
-    need(before['action']=='dc-session' and before['ok'] is True and
+    need(before['action']=='wifi-reference' and before['ok'] is True and before['crc']=='0' and
+         before['usb'] in ('configured','suspended','not attached') and
          before['boot']==previous['boot']!=boot and before['release']==previous['release']==release
          and before['generation']==previous['generation'] and before['pc']['auto'] is True
          and before['pc']['usb']==before['pc']['uart']==0 and before['pc']['acm'] is False,
          'need an earlier wireless session')
-    current_session(dict(counters=previous,route=before['route'],usb=before['usb']),before['boot'],release)
+    wireless_counts(dict(counters=previous,route=before['route']),before['boot'],release)
     # An active session must first stop. Then ARMED, STARTING and LIVE.
     return before['generation']+3+int(previous['phase']=='LIVE')
 

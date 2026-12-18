@@ -2487,3 +2487,25 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-icon-sample-er3xv1do/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
 | `evidence-private/run-icon-sample-er3xv1do/revision` | `02340df4001a4c78cd52987e0e5461040cc4ec1c43568e1e096d31b202378ff6` |
 | `evidence-private/run-icon-sample-er3xv1do/success.json` | `f29ee2d1b367e697100679777739bc0e8151811fd745671285e187c8800bec4b` |
+
+## 2026-12-18 14:49~14:51 KST · USB 상태와 무선 비교 자료 구분
+
+- 6706ac7의 --dc-session은 SSH 명령이 USB 상태 검사에서 중단됐다. USB 상태 문자열은 오류에 포함되지 않았으므로 추측하지 않았다. 새 --wifi-reference는 보드 상태와 속도, CRC 및 촬영 집계를 읽는 전환 전 자료다. DC 판정 명령은 configured와 suspended를 계속 거부한다. 모의 부정 입력 18건을 포함한 검사와 대상 구문 검사를 통과했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/dc_check.py` | `fde848b5f6827ec1eadcb45362b12e61206cbd03bfef8a5d80ce2682f2fd2188` |
+| `tools/rollout.py` | `b724e172d0f52f5b268deaa8d7bd445a0704e32e0169ae13aa951729a49c6015` |
+| `tests/test_dc.py` | `5820657192924fd361d301ea7c26fa2414d43967b9c23528639793d1299c2644` |
+| `build/digits/wifi-reference.log` | `d9ae050bb56f81941b8c93ef0961ecfb61fa0b144626f3435156359953c4d28c` |
+| `build/digits/reference-check.log` | `206be7dfd15f2149709e30755d02038c343c55ba63e840a01b2ff4ed620575d6` |
+| `evidence-private/run-dc-session-hoo8kupn/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-session-hoo8kupn/identity.out` | `404a666e95723abbd340902acc85d569f39ee98e41538e61183d8b68a9d4382b` |
+| `evidence-private/run-dc-session-hoo8kupn/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-dc-session-hoo8kupn/revision` | `02c811683d80014061ffed027606ec2af8c79a3c201c0a77d58b795100a0b2de` |
+| `evidence-private/run-dc-session-hoo8kupn/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-session-hoo8kupn/viewer.out` | `4f3cae1541fee8cb44b6a3a7aa600040e6ac192c42dd4457aefe2784922798d0` |
+| `evidence-private/run-dc-session-hoo8kupn/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-dc-session-hoo8kupn/wifi.err` | `bef1921e1469012062b04c16efd92a837cdcdd9391afb8322202ff276f20ef12` |
+| `evidence-private/run-dc-session-hoo8kupn/wifi.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-dc-session-hoo8kupn/wifi.py` | `5d20657f6a9605d1c8545953e72ff262b9f650558d21aa11ced42a7103741b5b` |

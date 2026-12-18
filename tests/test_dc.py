@@ -97,7 +97,8 @@ def current_cycle():
     prior=dict(cold,boot=previous,source='icon',generation=100,start=99)
     last=dict(cold,buffers=33,rows=4224,on=9900,off=14600,elapsed_us=2430000,shown=40,compared=10,gpu=10)
     def data(row):
-        return dict(route=['wlan0'],usb='not attached',counters=row)
+        return dict(route=['wlan0'],usb='configured' if row is prior else 'not attached',
+                    speed='high-speed',crc='0',counters=row)
     def read(cfg,out,stem,code):
         assert b"panel.control('counters')" in code
         return json.dumps(data(prior if board['boot']==previous else {'wifi':cold,'wifi-end':last}[stem]))
@@ -106,7 +107,7 @@ def current_cycle():
         if action=='irq-restore':
             assert boot==previous
             return origin
-        assert action=='dc-session'
+        assert action=='wifi-reference'
         return base
     def power():
         return r.wireless('dc-power',board,release,None,None)
@@ -114,8 +115,11 @@ def current_cycle():
          patch.object(r,'observe',return_value={'summary':dict(mode='LIVE_VIEW')}),\
          patch.object(dc,'host',side_effect=lambda *_:oldpc if board['boot']==previous else newpc),\
          redirect_stdout(io.StringIO()):
-        base=dict(r.wireless('dc-session',board,release,None,None),action='dc-session')
+        reject(r.wireless,'dc-session',board,release,None,None)
+        base=dict(r.wireless('wifi-reference',board,release,None,None),action='wifi-reference')
         assert base['counts']==prior
+        reject(dc.current_session,dict(data(cold),usb='configured'),current,release)
+        reject(dc.current_session,dict(data(cold),usb='suspended'),current,release)
         reject(power)
         board['boot']=current
         assert power()['counts']==last
@@ -123,14 +127,15 @@ def current_cycle():
         base['counts']=dict(prior,generation=101,phase='STOPPED')
         assert power()['counts']==last
         for row,key,value in [(oldpc,'acm',True),(oldpc,'uart',1),(newpc,'start','7'),
-                             (base,'usb','configured'),(base,'route',['eth0']),(cold,'source','icon'),
+                             (base,'usb','UNKNOWN'),(base,'route',['eth0']),(cold,'source','icon'),
+                             (base,'crc','1'),(base,'action','dc-session'),
                              (last,'generation',105),(last,'shown',39),(cold,'view_us',60000),
                              (base,'ok',False),(base,'generation',103),(origin,'generation',94)]:
             good=row[key]
             row[key]=value
             reject(power)
             row[key]=good
-    print('DC_CURRENT_MOCK_PASS reference=2 cold=1 rejected=13 no_hardware=1')
+    print('DC_CURRENT_MOCK_PASS reference=2 cold=1 rejected=18 no_hardware=1')
 
 
 current_cycle()
