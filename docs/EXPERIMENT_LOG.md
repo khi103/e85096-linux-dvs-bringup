@@ -3060,3 +3060,14 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/E850-DVS-20261218/e850-dvs/u-boot-verify.txt` | `774fa50c9448e6d68e3b29101fed623e7750b1782a7ad4e3b54e83f0ba4b1210` |
 | `build/github-installer-w6qt47is/E850-DVS-installer/build/dvs-linux-wq83pgwa/.image-d315e4is/readback-xdq2tj0p/rootfs-readback.tsv` | `67330febfdfb2fda15f430c7da1973e6fa008d190aaf7ab0199c388e5ce450b8` |
 | `build/github-installer-za9__rj9/E850-DVS-installer/build/from-ext4-prkj_v8z/e850-dvs/SHA256SUMS` | `6e17adbb0084b43ac87baa0c24bb819bb411a63ac706b11fd7195fdf6944adc2` |
+
+## 2026-12-18 17:02~17:07 KST · GitHub RC1 게시와 재다운로드 대조
+
+- GitHub의 [RC1](https://github.com/khi103/e85096-linux-dvs-bringup/releases/tag/dvs-2026.12.18-rc1)은 17:02:44 KST에 게시했다. 릴리스 목록에서 사전 릴리스 상태를 확인하고 GitHub의 태그 해석 결과가 검증한 커밋 `f709d1986aa81eafdeb2945632158f02b1030e6c`과 같은지 확인했다. 이후 main에 게시 결과만 기록한다. 설치 코드나 자산은 바꾸지 않는다.
+- `gh release download`로 새 비공개 폴더에 사용자 자산 두 개를 모두 받았다. 원본과 내려받은 ZIP 및 SHA-256 파일에 각각 `cmp`를 실행하고 검증표도 통과했다. [배포 검사](../tests/test_release_kit.py)가 Git 소스, 압축 내부 SHA-256, 경로·권한·링크와 실행부 제외를 확인했다. `RELEASE_KIT_OK 41`, `TAMPER_REJECTED 2`를 확인했다. GitHub ZIP은 137,119 B이고 PC의 개인용 설치 파일은 829,776,095 B다. 비밀값, 개인 이미지와 원문 UART는 게시하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `build/github-readback-qkZZpbES/E850-DVS-installer.zip` | `578dcbb1949676bde43131410af996fe97d343f85e6bcacf8f656576eb095c5d` |
+| `build/github-readback-qkZZpbES/E850-DVS-installer.zip.sha256` | `48c550d8a71e28460264c2d45ef3b8755e37c32b2db11c77408c16b645ead0c1` |
+| `tests/test_release_kit.py` | `9a376645fd8d81227ca9cb21e8570d0aa30523ed18c25f10d33e995dfd88d238` |
