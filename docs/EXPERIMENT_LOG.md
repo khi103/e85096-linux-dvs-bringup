@@ -2726,3 +2726,86 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-view-ready-9hlb3t_k/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-view-ready-9hlb3t_k/view.out` | `6fceb4e053132b32ee14a2736af6c88e0b9cf285ce600e3244d7349caa9dab53` |
 | `evidence-private/run-view-ready-9hlb3t_k/view.py` | `6fcb835d42e3d2bdacabfb2fcd0ccdb0e62f13f8dc8ddb0c1f7b5ef6e1cd6467` |
+
+## 2026-12-18 15:12~15:25 KST · UART 종료와 수정판 전원 기동 LIVE 115
+
+- 0130561에서 첫 수신은 210초 동안 종료 표식 없이 끝났다. 2,234바이트 원문을 보존하고 사용자가 READY 대기를 확인한 뒤 다시 수신했다. 두 번째 기록에는 1562.367774초 동기화부터 1562.804481초 Power down까지 7개 표식이 순서대로 있다. 이어서 J5를 수신 전용으로 열고 사용자가 POWER로 기동했다.
+- 부팅 원문 230,938바이트, NUL 6개, 수신기 표준 오류 0바이트다. 앞선 HOLD 부팅과 이번 부팅을 별도 보고서로 뽑았다. `tools/uart_report.py`는 이미 받은 UART 파일만 읽는다. `python3 -IB tests/test_uart_report.py`에서 개인 문자열 비노출, 부팅 순서, 76°C, 지문, 경로와 오류 파일 거부를 확인했다. 부팅 등록과 실물 촬영을 따로 대조했다.
+- 52480823에서 무선 뷰어 0→1, 아이콘 집계 115의 시작 원인 power, 11.324초 110쌍부터 71.817초 686쌍까지 증가했다. 화면 표본 5개가 달랐다. J1으로 확인한 31.557초, 300쌍과 38,400행, CRC 0, 표시 880회, GPU 대조 61회, 전체 커널 감시와 최대 표본 간격 144.85ms를 기록했다. 마지막 무선 측정에서 최고 62°C, 대기 최대 1개였다. 보드의 촬영 원본은 수집하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/uart_report.py` | `90ca06f19f3bc3ed6fe31134964614c3aaed524951776434742d11b1dbc4a164` |
+| `tests/test_uart_report.py` | `aa6d7ccfd4ca0a8259c3ecab23b7597454a77e2555ab905b7602a0fe12ff160a` |
+| `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
+| `tools/hardware_trial.py` | `cf2d62b81bd9c56a9dbc7cd9334218ec23d83873e2b1b1eca3e1d2f216bd79cf` |
+| `tools/shutdown_observer.py` | `4fd2e50c6f7f2e13374aa5305eaa9d052cd87ba7ecc86f84a15b78a82cd43e49` |
+| `tools/rollout.py` | `7259495310894753bdc79d383ff389fd132a24f3f2edbfea445b3b2b02772305` |
+| `docs/evidence/dvs-hold-20261218.md` | `526b6b2654f3a470536f6dcd3ff47a86e7a3dc1dee50cdc28f8decbad099521a` |
+| `docs/evidence/dvs-power-20261218.md` | `b1f670f2f8c6826e4587f8d816a05bf85a4b09a8ef4502ebdc176dc64d2d5f9a` |
+| `evidence-private/run-observe-off-4glsagg8/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-4glsagg8/identity.out` | `62388617f153491f9dbe7cd91236e132d0718b0dd953b54ffbf31ce49c809999` |
+| `evidence-private/run-observe-off-4glsagg8/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-observe-off-4glsagg8/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-4glsagg8/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
+| `evidence-private/run-observe-off-4glsagg8/serial.uart` | `eeb42a99e2696466aa4a3ddf744cf37ce7a2cba68d6ec4466479eb05ff7f3533` |
+| `evidence-private/run-observe-off-4glsagg8/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-4glsagg8/viewer.out` | `babe318e49b8be769ef17971761e781b8531bc1d43ae8b41db74faffd8a07190` |
+| `evidence-private/run-observe-off-4glsagg8/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-observe-off-4glsagg8/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-4glsagg8/wifi.out` | `0f0dd83a3416102ff6f93c9be3a0604f66fdbf584aa2bcf4a976a53af82913ba` |
+| `evidence-private/run-observe-off-4glsagg8/wifi.py` | `b613a005b4e4bc4843b12ffb0d78ea980da2cc5390b79af01c075c54c6a95167` |
+| `evidence-private/run-observe-off-v9gd6ceq/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-v9gd6ceq/identity.out` | `973c7fbb54999e50f5d53355ecec55e78db8d04f11d191e3b4a825bf87e69a14` |
+| `evidence-private/run-observe-off-v9gd6ceq/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-observe-off-v9gd6ceq/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-v9gd6ceq/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
+| `evidence-private/run-observe-off-v9gd6ceq/serial.uart` | `db70ec8cf08450508bcf8df12232ed262d9ed024a25639d7a55fd4903a15348e` |
+| `evidence-private/run-observe-off-v9gd6ceq/success.json` | `d22d7968f42e0c900d18fec3413d4df5e7cfaa58784eadd70c4a79a28671d663` |
+| `evidence-private/run-observe-off-v9gd6ceq/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-v9gd6ceq/viewer.out` | `babe318e49b8be769ef17971761e781b8531bc1d43ae8b41db74faffd8a07190` |
+| `evidence-private/run-observe-off-v9gd6ceq/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-observe-off-v9gd6ceq/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-v9gd6ceq/wifi.out` | `a57fe27bea93a7c8314e15e06d69c2f46bcb2e551e535c7dd7fdbdad147a63e1` |
+| `evidence-private/run-observe-off-v9gd6ceq/wifi.py` | `b613a005b4e4bc4843b12ffb0d78ea980da2cc5390b79af01c075c54c6a95167` |
+| `evidence-private/run-listen-boot-r_nfhu2j/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-listen-boot-r_nfhu2j/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
+| `evidence-private/run-listen-boot-r_nfhu2j/serial.uart` | `83c23cc62a4ec56ccd60d71496732588e2868806b43daeca1ce32cf0e9d5ca7b` |
+| `evidence-private/run-icon-sample-klqumdqw/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-klqumdqw/control.out` | `b6966fb7d6dca701effa00ef4a9c396ec9093194c384ab124f43fd5e1afa640b` |
+| `evidence-private/run-icon-sample-klqumdqw/control.py` | `9cec526ee2e98039b48411b749334ab0c992c6b91782f11b5092e36cf5c0eac2` |
+| `evidence-private/run-icon-sample-klqumdqw/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-klqumdqw/identity.out` | `6381edc12582eadba540d8657447fd939d7ea5b9bb35405b72935fe50f4b4334` |
+| `evidence-private/run-icon-sample-klqumdqw/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-sample-klqumdqw/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
+| `evidence-private/run-icon-sample-klqumdqw/success.json` | `8a54ad34397e976d1afad8841b33def933261eb42887bb31609ba42399ee7b39` |
+| `evidence-private/run-view-live-onhbhoyt/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-live-onhbhoyt/identity.out` | `10b51c0e8440ecb99f09b455f04b0bd3a0a181c3169075f3e6450f012757e52a` |
+| `evidence-private/run-view-live-onhbhoyt/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-live-onhbhoyt/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
+| `evidence-private/run-view-live-onhbhoyt/success.json` | `a7e8fedec921a25587280d88b2973046d8112037aa7c27f9d04932e64a766269` |
+| `evidence-private/run-view-live-onhbhoyt/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-live-onhbhoyt/view.out` | `397c7837a180428f555c7cabd44f915beeef62d6a93141fc1b8586c8165c23ff` |
+| `evidence-private/run-view-live-onhbhoyt/view.py` | `1ebf2e6804d7f1eed6c606ae48252e55edea999ec0418e888030c005760dae7f` |
+| `evidence-private/run-sensor-report-_ji1muh8/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-sensor-report-_ji1muh8/identity.out` | `bfeb1b7d7b35d2eb596c54ad88a47ab6fcb1540578b4a8cd46b6360fe77bf413` |
+| `evidence-private/run-sensor-report-_ji1muh8/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-sensor-report-_ji1muh8/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
+| `evidence-private/run-sensor-report-_ji1muh8/status.json` | `b276d9a7c9486f39d32ef9b4f5b9fdddf08ea80bca6579b2a75eb41ed7cd0e25` |
+| `evidence-private/run-sensor-report-_ji1muh8/success.json` | `6fa961e98016c51a67408205673b1bac845c09d87659213f32705185ceb1fd1f` |
+| `evidence-private/dvs-report-an9v3kny/request.json` | `51e65b2f70320c5c7a5ba4f82f3b882237299b186de8c958f0e2d2f9d4b16ed4` |
+| `evidence-private/dvs-report-an9v3kny/result.json` | `9a9007b804412ef22f048f0011fd631038da11caff1d646c0571c84931bcf2ea` |
+| `evidence-private/dvs-report-an9v3kny/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-report-an9v3kny/start-ns` | `a45895fa57beeb45f739bf4346b7ecb462518c33edeb3a3bb4fab1b9814cc69f` |
+| `evidence-private/dvs-report-an9v3kny/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-report-an9v3kny/stdout` | `bbaefe092ebd16afbfa1cd4b7c8bb9449d7cdb6f16da5331d8b6f35ef626c534` |
+| `evidence-private/dvs-report-an9v3kny/target.py` | `0437c82684e669904c6d1815e3ae268deaf26c2576948da04b649ea661bbbb8c` |
+| `evidence-private/dvs-report-an9v3kny/transport.ps1` | `64a39b6348bc94627033d370e08cd959984758dee57134a1748a3aa832a685af` |
+| `evidence-private/run-icon-sample-z21u9tab/control.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-z21u9tab/control.out` | `316bcb91736efac43e013a3a1e95b59262f5bf90a775be0ff42931b7280cfea8` |
+| `evidence-private/run-icon-sample-z21u9tab/control.py` | `9cec526ee2e98039b48411b749334ab0c992c6b91782f11b5092e36cf5c0eac2` |
+| `evidence-private/run-icon-sample-z21u9tab/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-sample-z21u9tab/identity.out` | `04da98634c40718732d5dd6e8b128be247a617df56268b1592fec209c45c082e` |
+| `evidence-private/run-icon-sample-z21u9tab/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-icon-sample-z21u9tab/revision` | `09e217b5cfc2d7b519dd4edd9735ee4c01e62e94946409098b0acfa7c83c8b6d` |
+| `evidence-private/run-icon-sample-z21u9tab/success.json` | `f582ea94df5f954ead68b784f43e852aa4bc63672478534e9861ad68af863632` |
