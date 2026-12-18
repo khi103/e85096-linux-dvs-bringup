@@ -1833,3 +1833,31 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-digit-status-a4bwb8kh/identity.out` | `cb0b571f7f16fcb1f9b26a81dedee0268e1e0a6a5fb04111102b1c4685f3731a` |
 | `evidence-private/run-digit-status-a4bwb8kh/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
 | `evidence-private/run-digit-status-a4bwb8kh/revision` | `c3f44d5a0b4de495d5d63ecc9694df69526e8a79479dc1c48caa714c98bc642c` |
+
+## 2026-12-18 14:05~14:06 KST · 화면 크기 검사에서 대기 창 중단
+
+- d3715a9의 독립 합성 창에서 30ms, 세 가지 보기, 확대·전체와 숫자/동작 후보 전환을 통과했다. 가상 제어 응답 STOPPED 73은 시험용이다. 실제 FAILED 73과 구분한다. 자식 예외는 panel.py의 첫 update 직후 766×500 캔버스와 800×600 화면을 동시에 검사한 지점이다. 장치 접근 없이 전용 창의 표시 직후 크기와 시간에 따른 치수를 확인하도록 했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `1d818be505bc034550eccaba434531b39a37d2b8b66a65a26b70917945da42cb` |
+| `build/digits/geometry-check.log` | `027688b036731b80cf23c3d7ecc6aabc325ae7a9f680e28827da3ffa08ae9d6c` |
+| `evidence-private/run-digit-panel-czvdg37e/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-panel-czvdg37e/identity.out` | `e219454ea99272a135ce6775cd05d7a37445df10dd27089697db2addc1e44f4b` |
+| `evidence-private/run-digit-panel-czvdg37e/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-panel-czvdg37e/panel.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-panel-czvdg37e/panel.out` | `ceb7f10ae02814c146b3234c2963664a8a5868f68cdc10d4bf6ac5a517980fed` |
+| `evidence-private/run-digit-panel-czvdg37e/panel.py` | `5f3dfa9f924eeb4ddbbe62093d6f9f5206f527736afa2949a74a5a9ff85be4b3` |
+| `evidence-private/run-digit-panel-czvdg37e/revision` | `a12c867598a734b03a130563df1f4253311aa4306221bda5ac229c4f44736d08` |
+| `evidence-private/run-digit-status-5sduomq7/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-status-5sduomq7/identity.out` | `b72934291c781b766399040a3a3e434509f00d28a36f2fd67ec43206670ee0f5` |
+| `evidence-private/run-digit-status-5sduomq7/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-status-5sduomq7/revision` | `a12c867598a734b03a130563df1f4253311aa4306221bda5ac229c4f44736d08` |
+| `evidence-private/dvs-digit-status-vk_5phu4/request.json` | `c2e2a3ca6d498f616e6906c41db7cf7bb5cc3594faf3a29c62a99a3b2890db49` |
+| `evidence-private/dvs-digit-status-vk_5phu4/result.json` | `495a18a74157125e3724b5b1a439415ac3adee6abf53bfe0f878abac83e7166d` |
+| `evidence-private/dvs-digit-status-vk_5phu4/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-status-vk_5phu4/start-ns` | `c432d7f0887eee4164be36817c84f3f888e1ec4537c94eddfefed18886b7d466` |
+| `evidence-private/dvs-digit-status-vk_5phu4/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-status-vk_5phu4/stdout` | `e3a1a3e3e47cad1e70ab39b4f214d6532d56ff293e1d3d2546dd0270f68870ce` |
+| `evidence-private/dvs-digit-status-vk_5phu4/target.py` | `1df453188932b6edd6d0e18d0791b487acb90bb1a3949b145cb33d96c94ee600` |
+| `evidence-private/dvs-digit-status-vk_5phu4/transport.ps1` | `a52fcb22157f3b5d1ea10786be955f2391375fcd43d6862c0c6dcb36b4ba2391` |

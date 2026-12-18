@@ -344,6 +344,28 @@ def icon_code(boot,action):
 
 def isolated_panel(boot):
     idle=r'''
+import tkinter as tk
+def geometry():
+    root=tk.Tk()
+    try:
+        root.title('DVS display check')
+        root.geometry(f'{panel.WIDTH}x{panel.HEIGHT}+14+43')
+        root.resizable(False,False)
+        box=tk.Canvas(root,bg=panel.BG,width=panel.WIDTH,height=panel.HEIGHT,highlightthickness=0,borderwidth=0)
+        box.pack()
+        box.create_text(380,245,text='Display check    /    Sensor off',fill=panel.CYAN)
+        root.update_idletasks()
+        times=[]
+        for i in range(12):
+            root.update()
+            row=[int(box.winfo_ismapped()),box.winfo_width(),box.winfo_height(),
+                 box.winfo_screenwidth(),box.winfo_screenheight()]
+            if not times or times[-1][1:]!=row:
+                times.append([i,*row])
+            time.sleep(.05)
+        return times
+    finally:
+        root.destroy()
 def read_state():
     need(read('/sys/module/is_cis_s5krc1s/parameters/dvs_status')=='5 0 0000 0' and
          read('/sys/module/fimc_is/parameters/e850_csi_crc_count')=='0' and
@@ -352,7 +374,12 @@ def read_state():
     return 'STOPPED',73
 '''
     code=ICON_CHECK[:ICON_CHECK.index('def read_state():')]+idle+ICON_CHECK[ICON_CHECK.index('phase,generation=read_state()'):]
-    code=code[:code.index("if ACTION in ('on','off'")]+code[code.index("need(identity()==BOOT,'desktop changed')"):]
+    code=code[:code.index("if ACTION in ('on','off'")]+"""
+proof['geometry']=geometry()
+read_state()
+need(identity()==BOOT,'desktop changed')
+print(json.dumps(dict(phase='FAILED',generation=73,**proof)))
+"""
     return user_code(desktop.DISPLAY.split("x=C.CDLL(")[0]+code,boot,CODES=viewer_files(),
                      ICON=desktop.ICON,ACTION='preview')
 
