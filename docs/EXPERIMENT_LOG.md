@@ -1476,3 +1476,52 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/pm64-power.log` | `d885dd99d1d4a624221a373bf845f4dee51935ac380c1806120d9e1a20654662` |
 | `build/pm64-protection.log` | `1c48616f8d8935ddfd7e90fc627eca48af0bfd8f3a39e71b9d4431b0e25e2d5e` |
 | `build/pm64-selector.log` | `752cfe16dab9c6ca6fd33dd3952bd0e0681e1e194d05d97dd10354492136e849` |
+
+## 2026-12-18 13:27~13:29 KST · 복구 검사 통과와 사용자 정상 종료
+
+- daced62d에서 커널 순번 0~2490과 보호 표식 네 개를 대조하고 실패 원본과 이전 설치를 보존한 뒤 배포 66f96960을 교환했다. 앱의 무전송 시험 63과 확인 64가 통과했다. 합성 192구간 11.553초, 추론 56회, X11 대조 8회, CPU 198회, GPU 대조 18회 일치였다. CPU 4.227ms, GPU 커널 1.424ms, 전송 포함 GPU 8.600ms로 CPU가 주 경로다. 4개 구역 병렬 디코더의 밀집 입력 8,388,608워드에 1.059초, 최대 대기 1개였다.
+- 보호 표본 136개, 최대 간격 136.76ms, 최고 45°C, GPU Active 최고 26%, 377MHz였다. 등록 표식 다섯 개를 원본에서 확인했고 CIS 0 유지, 전원·통신·DMA 이력 없음, CRC 0을 확인했다. SSH로 2.367초 동안 READY, 표시 시계 3개와 최고 43°C를 확인했다. 정상 종료 수신 전에 Windows 자동 연결기·뷰어·터널, J1·J5와 wlan0을 확인했다.
+- 사용자가 Xfce 종료를 선택했다. UART 수신 전용으로 25,788바이트를 읽어 동기화 730.888919초, 최종 Power down 731.373449초와 중간 순서 총 일곱 항목을 확인했다. 이 시점까지는 DC 단독 기동 증거가 없다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-gpu-repair-z56nlao7/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-gpu-repair-z56nlao7/identity.out` | `b5a23f53ea33d6b790da79c472ab85e032211b58fbc387d48be23cc68ba22385` |
+| `evidence-private/run-gpu-repair-z56nlao7/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-gpu-repair-z56nlao7/outcome.json` | `331ea5dc8faf422a223f3547a8a6ba25ba16b4c16c23b65ff10819d48ca39ed9` |
+| `evidence-private/run-gpu-repair-z56nlao7/revision` | `cc0e0941b65f3c9a6e159ae396647473c7c923f4f44f6dc6d51298e17b139dd9` |
+| `evidence-private/run-gpu-repair-z56nlao7/send.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-gpu-repair-z56nlao7/send.out` | `142d8f4abf2f0d9977d682b9300a56b6690aeb35b3e2dcd9f2321f8c71ea36db` |
+| `evidence-private/run-gpu-repair-z56nlao7/send.py` | `5e958b8f6643ce3f616d51b6667d4722c57c7106eca322d1296f984491001742` |
+| `evidence-private/run-gpu-repair-z56nlao7/success.json` | `ca3b30a3e76986b6b1864ce86339d32cb929bf7c7c952e75087713086ff51bfc` |
+| `evidence-private/dvs-gpu-repair-t281jdnn/target.py` | `1a40d39b5575ecdcbb07b89dbf37b56326fd831410a437212db4c24a96c990b5` |
+| `evidence-private/dvs-gpu-repair-t281jdnn/result.json` | `f93ceb6cc15c0139751bbf966b3f1d3efc9a305028fb97e92d213968d3b28b06` |
+| `evidence-private/run-confirm-6wkols1f/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-confirm-6wkols1f/identity.out` | `02992719fc897946ef3bbd6c8384248f55ae209626f6feb87658adbc9a4c7742` |
+| `evidence-private/run-confirm-6wkols1f/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-confirm-6wkols1f/outcome.json` | `f8434646e8f7b27950d5e199e35ac320c262e3196851826b6682b2a4786fdb32` |
+| `evidence-private/run-confirm-6wkols1f/revision` | `cc0e0941b65f3c9a6e159ae396647473c7c923f4f44f6dc6d51298e17b139dd9` |
+| `evidence-private/run-confirm-6wkols1f/success.json` | `db97206fbe4d1e2afe76c953bcc2027a66d7f85479397775ee18bed2b9d06768` |
+| `evidence-private/dvs-confirm-pysjflz_/target.py` | `8518688641a1758b757fb3f83862d92a468e8896b6de4f12eae781be4f8b984d` |
+| `evidence-private/dvs-confirm-pysjflz_/result.json` | `b65a8d8db1f5fac8b26801e24d9b738c63c1316ec2d555c9d6e6bcd0a008e33f` |
+| `evidence-private/run-view-ready-uq8my5wk/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-ready-uq8my5wk/identity.out` | `25a6bfcfb9f5f80b1fc8d33bf4e4dc56a698d4739281b0279e03a43ad9c5ee6f` |
+| `evidence-private/run-view-ready-uq8my5wk/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-ready-uq8my5wk/revision` | `cc0e0941b65f3c9a6e159ae396647473c7c923f4f44f6dc6d51298e17b139dd9` |
+| `evidence-private/run-view-ready-uq8my5wk/success.json` | `aab14da2a5e9334284fbdc9cfadcd1f91af5519a631aad6522b9909256755fdf` |
+| `evidence-private/run-view-ready-uq8my5wk/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-ready-uq8my5wk/view.out` | `1e2b2985a97f2bd2ebe2fafa9a58cd735ff93aecbc6d9c7b210bbf0236af9dcb` |
+| `evidence-private/run-view-ready-uq8my5wk/view.py` | `e5f47768faebdf6404e8495aea0f0024fb5b269fe4295be00cfba61fa2876281` |
+| `evidence-private/run-observe-off-1e92p0ue/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-1e92p0ue/identity.out` | `0c860fdcccc887851e8b9bd428b04e333828a4410e8e98007300fd6b7bfe4e53` |
+| `evidence-private/run-observe-off-1e92p0ue/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-observe-off-1e92p0ue/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-1e92p0ue/revision` | `cc0e0941b65f3c9a6e159ae396647473c7c923f4f44f6dc6d51298e17b139dd9` |
+| `evidence-private/run-observe-off-1e92p0ue/serial.uart` | `a1f942c5e51fbd1dc941977b7283d56a1249fd6e3906565c118d652a3d70831c` |
+| `evidence-private/run-observe-off-1e92p0ue/success.json` | `0960c7e10434c8dd17fcedd169c1c1edfc32584d9d33c1818d10afeb517e333b` |
+| `evidence-private/run-observe-off-1e92p0ue/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-1e92p0ue/viewer.out` | `89305e3aab7d00026126914e78bc3ebe9b985abd31a20c227c51c50cc25ac1b8` |
+| `evidence-private/run-observe-off-1e92p0ue/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-observe-off-1e92p0ue/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-1e92p0ue/wifi.out` | `a3d005e6158b0a86bef3bbb410ad6ae66f3f948375b7c14ab9b4d915c3a587d5` |
+| `evidence-private/run-observe-off-1e92p0ue/wifi.py` | `95322f7b8aff642036d99231745ef4c2f2b27ce574e7ff954250fa52b5ce74a4` |
