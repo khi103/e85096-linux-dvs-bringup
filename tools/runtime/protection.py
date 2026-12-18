@@ -207,17 +207,23 @@ class Meter:
 def match_tail(archive,first,pull,fault,benign):
     """Compare every saved post-checkpoint record before accepting new records."""
     previous=-1
-    checked=extra=0
+    checked=extra=rotated=0
     deadline=time.monotonic()+5
     for _ in range(20000):
         try:
             row=pull()
         except BlockingIOError:
             break
+        except BrokenPipeError:
+            # SEEK_SET may land before the current oldest record. No part of
+            # the archived interval or the live suffix may be skipped.
+            rotated+=1
+            need(not checked and rotated<=8,'kernel rotation during handover')
+            continue
         m=KMSG.match(row)
         need(m and row.endswith(b'\n') and time.monotonic()<deadline,'checkpoint framing or time')
         seq=int(m[2])
-        need((previous<0 and seq<=first) or seq==previous+1,'checkpoint gap')
+        need((not checked and previous<seq<=first) or seq==previous+1,'checkpoint gap')
         previous=seq
         if seq<first:
             continue

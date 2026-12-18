@@ -1189,3 +1189,27 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/delivery-2h16a940/install.zip` | `29a3cd4e96f127ee20c3fc7530597e38b7ceb1090391ec163c956003c331bb09` |
 | `build/delivery-2h16a940/receipts.json` | `47c93e3ff3bb14489dd371b2a1b69053a5fc6190a89e2032af1b7a92e878873d` |
 | `build/delivery-2h16a940/replay.zip` | `141b9919c734fe45c2e6c0f97212c01e5751bb7c26a3c10fe917637aa67a66d3` |
+
+## 2026-12-18 12:27 KST · 보관 구간 직전의 초기 EPIPE 검사
+
+- 마지막 설치 전 검사에서 커널 로그 읽기의 BrokenPipeError가 발생했다. 이전 원본 대조를 시작한 뒤의 EPIPE와 공백은 실패한다. 대조 전에는 이미 검증된 구간에서만 순번 증가와 8회 상한을 유지하고 3169부터 3560까지 모두 대조한다. 초기 EPIPE 허용 1종, 중간 EPIPE·상한 초과·첫 행 누락 포함 거부 10종, 정적 전송 검사와 기존 보호 시험을 통과했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-repair-stream-tkklai6n/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-repair-stream-tkklai6n/identity.out` | `7fe221483f8d1eb112d12936f02730698cf4a3d432d771c1639197bef24c2faa` |
+| `evidence-private/run-repair-stream-tkklai6n/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-repair-stream-tkklai6n/outcome.json` | `98a9ddfd9b9496f14ba9ada7bb9d44e311446a3ad86a6fc3cb2ea75d7ee8de7f` |
+| `evidence-private/run-repair-stream-tkklai6n/revision` | `8185bc79b11ff529e3fcbb3569db27e4880c6a9f62607c7b2d79289d1407a5bb` |
+| `evidence-private/run-repair-stream-tkklai6n/send.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-repair-stream-tkklai6n/send.out` | `1bb326f3026144f6de3583ab8615707cc96f93dc4176389fbf582134466982e2` |
+| `evidence-private/run-repair-stream-tkklai6n/send.py` | `0ef4d98c40cadd78e2088f0b7a79ef96b476f4d5f28bbbc8a73cce96d6790346` |
+| `evidence-private/dvs-repair-stream-mn0d3bc4/target.py` | `0fe44495d290d051ace41f9084019e17e6f4496b31660df2db2cd073976f4d56` |
+| `evidence-private/dvs-repair-stream-mn0d3bc4/result.json` | `084c51bb8528048d51b527378c1ebb5865f3277c3582f06f1f98174067fcf5a2` |
+| `tools/runtime/protection.py` | `24fee1f31ff6ed3193b6223cb7c4022341c765a899c3164e267dfd3e1cc199c6` |
+| `tools/rollout.py` | `ad37463c0223388567c13512af36819d694b295333dc0c1f9b0df636b2d0bbee` |
+| `tests/test_protection.py` | `59597309629d1381cd2cd9426837bf44ad02a788b811657731ea78054fb895eb` |
+| `build/delivery-cqx3zvjn/install.zip` | `21a0350199a2aa81666d13fe1a1381ecb15139c46a8de0b5efd78380806b1e9f` |
+| `build/delivery-cqx3zvjn/receipts.json` | `dc49b73cce119e244ace1ed98cabfe773292d60b51708ad7af0472e343186abf` |
+| `build/delivery-cqx3zvjn/replay.zip` | `61cb69ec2496dc17883937c157d4b8b89040b3cc28350d806b7dc39357f4bf93` |
+| `build/r52c-guards.log` | `b0b20d7a83f32b82632d7b9b5a4bbb4df298235403122d21c1ddeb065c5fce6f` |

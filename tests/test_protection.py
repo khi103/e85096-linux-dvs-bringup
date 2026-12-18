@@ -62,10 +62,15 @@ def handover():
         stream=iter(data)
         def pull():
             row=next(stream,None)
+            if isinstance(row,BaseException):raise row
             if row is None:raise BlockingIOError()
             return row
         return p.match_tail(archive,3169,pull,re.compile('fatal'),re.compile('benign'))
     assert check([b'6,3168,199,-;old\n']+archive+end)==(3597,sum(map(len,end)))
+    assert check([BrokenPipeError()]+archive+end)==(3597,sum(map(len,end)))
+    rejects(lambda:check(archive+[BrokenPipeError()]+end),'rotation')
+    rejects(lambda:check([BrokenPipeError()]*9+archive+end),'rotation')
+    rejects(lambda:check([BrokenPipeError()]+archive[1:]+end),'gap')
     rejects(lambda:check(archive[1:]+end),'gap')
     rejects(lambda:check([archive[0].replace(b'checked',b'corrupt')]+archive[1:]+end),'overlap')
     rejects(lambda:check(archive+end[:22]),'no complete')
@@ -73,7 +78,7 @@ def handover():
     rejects(lambda:check(archive+[end[0].replace(b'984',b'985')]+end[1:]),'teardown')
     rejects(lambda:check(archive+end+[b'6,3598,400,-;NDONE(6, EF)\n']),'unreviewed')
     rejects(lambda:check(archive+end+[b'6,3598,400,-;CSIS_ERR_IRQ\n']),'protection')
-    print('HANDOVER_MOCK_PASS overlap=392 negative=7')
+    print('HANDOVER_MOCK_PASS overlap=392 rotation=1 negative=10')
 
 
 def main():
