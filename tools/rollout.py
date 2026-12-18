@@ -49,7 +49,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live',*ICON_ACTIONS,
-         'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
+         'continue-review','wifi-off','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
@@ -556,6 +556,7 @@ def checkall():
     offline(boot,release,True)
     recovery.probe(release,True)
     recovery.blocked(True)
+    recovery.wifi_off(boot,release,'0'*64,True)
     recovery.orderly(None,release,True)
     for mode in ('replay','prepare','withdraw'):
         transfer(mode,None,None,boot,True)
@@ -610,6 +611,23 @@ def run(action,out):
     if action=='resume-viewer':
         options(False)
         resume_viewer(out)
+        return
+    if action=='wifi-off':
+        options()
+        boot=repair.BOOT
+        release=PINS['install'][1]
+        before=receipt('sensor-report',boot,release)
+        need(before['summary']['state']=='STOPPED' and before['summary']['generation']==55
+             and before['summary']['crc']==0 and receipt('dc-preflight',boot,release)['generation']==55,
+             'missing stopped session')
+        info=recovery.wifi_off(boot,release,before['sha256'],False)
+        print('IDLE_INCIDENT',{k:v for k,v in info.items() if k not in ('boot','selection','files')},flush=True)
+        need(info['ok'],'inspect incident before shutdown')
+        shutdown=shutdown_observer.listen(out,info['uptime'])
+        result=dict(boot=boot,release=release,ok=True,shutdown=shutdown,action=action,at_ns=time.time_ns(),
+                    generation=info['selection']['generation'])
+        acm.save(out,'success.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('ORDERLY_SHUTDOWN_OBSERVED',shutdown,flush=True)
         return
     if action=='orderly':
         options(False)

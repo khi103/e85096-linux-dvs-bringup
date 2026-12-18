@@ -1361,3 +1361,21 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-icon-status-abzl0lif/success.json` | `1b2d3a714ab2be06779b5b2aa9ee727a28937ae5f8e218f91ed4c19612f51ecd` |
 | `tools/shutdown_observer.py` | `4fd2e50c6f7f2e13374aa5305eaa9d052cd87ba7ecc86f84a15b78a82cd43e49` |
 | `tools/uart_receive.py` | `8a9b59e64aebab3467bf923d35bde05cbb66e62d7c491d721cb906d1d91baba7` |
+
+## 2026-12-18 13:13~13:15 KST · 정지 후 무선 송신 지연과 제어 서비스 종료
+
+- 기존 종료 관찰은 SSH에서 커널 상태가 12288에서 12800으로 바뀌어 수신 전에 중단됐다. 읽기 전용 기록에서 6723.78초에 센서 전원 차단, 7705.03초에 wlan0 대기열 8 경고와 dev_watchdog 호출, 8121.02초까지 송신 시간 초과 79개를 확인했다. 진단 시 온도 최고 40°C, 보호 모듈 누락 없음, WLAN과 원격 Xfce는 연결된 상태였다. 관찰용 제어기는 이전 정지 보고와 커널 경고 원인, 실패 상태, 실측 보호와 전원·사용자 세션을 대조한다. 부팅 허가와 종료 명령을 발행하지 않는다. 정적 생성 검사만 완료했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-observe-off-ryffpx6d/identity.err` | `dbad604a4817ea8eadee7b0ba6eb94c46cf5b86b07d61389222e2bbb3c0ae1ee` |
+| `evidence-private/run-observe-off-ryffpx6d/identity.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-observe-off-ryffpx6d/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-observe-off-ryffpx6d/revision` | `af6a96caf7179780955a25a507f31f020956db7758c8a7f6a05ef692750659ce` |
+| `evidence-private/run-fault-log-o8grwkar/fault.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-fault-log-o8grwkar/fault.out` | `a3005effcb52e22fa92c07b9c2f05d6c2ce4d71e60883cb690d2ba2c123022f4` |
+| `evidence-private/run-fault-log-o8grwkar/fault.py` | `f9af07db9c49c04672a067b31da4ec05328e4e2ca2032e6c432b7a34f6154aa1` |
+| `evidence-private/run-fault-log-o8grwkar/revision` | `af6a96caf7179780955a25a507f31f020956db7758c8a7f6a05ef692750659ce` |
+| `tools/rollout.py` | `87f282db9245b29826dfefdfc385acc61ec785b80219ac17591cb480f22e249c` |
+| `tools/recovery.py` | `286838d76cc937d8cbd7ce5e626c6364e80e4e1414f8159ed35e06381db0d468` |
+| `build/wlan56-off-static.log` | `62e469182196f10d2a7596c814a72e746dbd587dc437777431cb185d4c29e0d6` |

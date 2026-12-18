@@ -221,3 +221,66 @@ def orderly(out,release,check):
                 time.sleep(.25)
     trial.uart_proof(bytes(data))
     print('BOOT_UART_VERIFIED',flush=True)
+
+# This observer cannot change selection, arm a device, or request poweroff.
+# Every normal start retains the strict 12288 taint check.
+WIFI_OFF=r'''
+def diagnostic(out):
+    def boundary():
+        need(boot_id()==EXPECTED_BOOT and digest(read('/proc/cmdline').encode())==OV_ARGS
+             and read('/proc/sys/kernel/tainted')=='12800' and read('/sys/devices/system/cpu/online')=='0-7',
+             'unexpected incident')
+        temps=thermal()
+        irq()
+        csi()
+        need(read('/sys/kernel/debug/exynos-thermal/emul_call')=='0' and
+             all((MODULE/n).is_dir() for n in PROTECTION),'TMU or protection')
+        for n in ('policy0','policy4'):
+            need(read(CPU/n/'scaling_governor')=='schedutil' and
+                 tuple(map(int,read(CPU/n/'scaling_available_frequencies').split()))==FREQUENCIES,'DVFS')
+        need(all(read(MODULE/'ems/parameters'/n)==v for n,v in
+                 [('scheduler_ready','Y'),('tables_ready','Y'),('provider_ready','Y'),('policy_failed','N')]),
+             'EMS')
+        need(read('/sys/fs/ext4/mmcblk0p24/errors_count')=='0' and
+             read('/sys/block/mmcblk0boot1/force_ro')=='1' and cis()==5 and
+             read('/sys/class/udc/13600000.dwc3/state')=='configured','storage, stream or console')
+        idle(rail_path())
+        unowned()
+        return temps
+    out['start']=boundary()
+    app=trusted_application()
+    current=app.installed(RELEASE)
+    out['selection']=current
+    need(current==dict(phase='FAILED',boot=EXPECTED_BOOT,generation=56,release=RELEASE) and
+         app.selector.choose(current,'0'*64,RELEASE)=='HOLD','not a failed standby')
+    app.original(app.ROOT)
+    storage()
+    modules(json.loads((app.ROOT/'policy.json').read_bytes())['notes'],True)
+    need(actual(app.RUN/'status.json')==STATUS,'stopped acquisition changed')
+    for name in ('failure.json','status.json','protection.json','events.kmsg','last.kmsg'):
+        app.selector.trusted(app.RUN/name)
+    failure=json.loads((app.RUN/'failure.json').read_bytes())
+    out.update(failure=failure,files={p.name:actual(p) for p in app.RUN.iterdir() if p.is_file()})
+    need(failure['at']=='STOPPED' and failure['boot']==EXPECTED_BOOT,'not an idle failure')
+    log=command('dmesg','--color=never')
+    need(log.count('WARNING: CPU:')==1 and 'sch_generic.c:468 dev_watchdog+' in log and
+         'NETDEV WATCHDOG: wlan0 (scsc_wlbt): transmit queue 8 timed out' in log and
+         not re.search(r'EXT4-fs error|I/O error|Kernel panic|Oops:|CSIS_ERR_|ITMON Report|DTP detected|'
+                       r'BUCK(?:\[\d+\]|BOOST) (?:OCP|OI) IRQ|PMIC thermal|firmware panic',log,re.I),
+         'unreviewed kernel incident')
+    out.update(wifi_timeouts=log.count('slsi_net_tx_timeout:'),kernel=digest(log.encode()))
+    props=app.props(app.SERVICE)
+    need(props['ActiveState']=='failed' and props['MainPID']=='0'
+         and command('systemctl','is-active','e850-poweroff.socket')=='active' and
+         command('systemctl','is-active','e850-xfce@e850.service')=='active'
+         and read('/sys/class/net/wlan0/carrier')=='1','desktop unavailable')
+    app.check_shutdown(app.ROOT)
+    out.update(end=boundary(),uptime=int(float(read('/proc/uptime').split()[0])))
+
+run_checked(diagnostic,EXPECTED_BOOT)
+'''
+
+
+def wifi_off(boot,release,status,check):
+    code=trial.telemetry()+values(RELEASE=release,STATUS=status)+trial.TRUST+WIFI_OFF
+    return acm.console(code,boot,'dvs-wifi-off',check=check,timeout=45)
