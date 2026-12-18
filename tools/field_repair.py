@@ -550,7 +550,7 @@ def desktop_upgrade(result):
     sel.trusted(log)
     need(actual(log)=='3cba1b2be0ebc450acce1ab046c2fb2de2efc773ecb678c0ef1dcd28353fabc0',
          'registration proof')
-    need(kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})[3]==4,'protection markers')
+    result['history']=retained_history(run,FILES,EXPECTED_BOOT,re.compile(FAULT,re.I),re.compile(BENIGN))
     need(command('systemctl','show',app.SERVICE,'-p','Restart','--value')=='no' and
          command('systemctl','show',app.SERVICE,'-p','SendSIGKILL','--value')=='no','stop policy')
     candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
@@ -595,7 +595,7 @@ def desktop_upgrade(result):
             sel.trusted(run/name)
             app.create(prev/name,(run/name).read_bytes(),0o600)
             need(actual(run/name)==actual(prev/name)==want,'prior record')
-        sel.atomic(approval,dict(selection=pending,retained=actual(log)))
+        sel.atomic(approval,dict(selection=pending,retained=actual(log),files=FILES))
         check()
         swap(candidate,root)
         sel.directory_sync(root.parent)

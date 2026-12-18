@@ -1159,3 +1159,33 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/delivery-53150inw/install.zip` | `3ef81cc9459b74ff6d16d4b5a5c4caec14bedd757412b110366fbdd3f5546b00` |
 | `build/delivery-53150inw/receipts.json` | `32772628747cd4adf69a5d5d4f763b6aeb78992d23f24ad36df5ba25c796234b` |
 | `build/delivery-53150inw/replay.zip` | `c222e1cfd4e311d89292e98e7b993b3199b847524ff20f5b132717ee44f69180` |
+
+## 2026-12-18 12:23~12:26 KST · 장시간 가동 중 초기 기록과 현재 링의 겹침 만료
+
+- 최초 송신은 보드 임시 영역에서 멈췄다. 기존 14파일과 전원 정지 이력, CPU·GPU 상태 검사는 통과했다. 이전 수신 증거 STOPPED 42의 SHA와 0~3168 검사 결과, 3169~3560의 원문 392개, 종료 후 3561·3586·3592·3596을 각각 대조한다. 커널에서 순번이 이어지지 않으면 교환하지 않는다.
+- 합성 392행 검사 및 7개 거부 사례, 보호·등록 시험, 새 패키지의 수신 및 전원 모의 시험과 대상 코드 정적 검사 통과. 전원·센서 변경은 없었다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-repair-stream-va9tpxw8/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-repair-stream-va9tpxw8/identity.out` | `c802bcf44973db57d51c4f0d528bd875e8d68731385eaae1f6993f9e8596fee5` |
+| `evidence-private/run-repair-stream-va9tpxw8/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-repair-stream-va9tpxw8/outcome.json` | `8ab783c24f528629b54ecb093689202b5e12b9f5d9217ab02fa5b635179ebdca` |
+| `evidence-private/run-repair-stream-va9tpxw8/revision` | `6c87dcd7393aab2628afba99f7e157ae935360586b11034daf16b321a85a34b0` |
+| `evidence-private/run-repair-stream-va9tpxw8/send.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-repair-stream-va9tpxw8/send.out` | `be1ca01a80264391344477e4a71235661e947dd387bc613557ffdc3767559965` |
+| `evidence-private/run-repair-stream-va9tpxw8/send.py` | `fc6d99b9eaef58b118f1598822f4ba4264469466cd707433349bfd23f6b7d6ce` |
+| `evidence-private/dvs-repair-stream-0kv4ke3e/target.py` | `1aaed856f35edad3284326db138ea3b9f34aa08fec6a74ff09bf61af557cb28d` |
+| `evidence-private/dvs-repair-stream-0kv4ke3e/result.json` | `482ddc5bd721d04361e078902cbacbee5eaa49760f6e5646fe2ea2b7bc767f62` |
+| `evidence-private/run-sensor-report-bu1ebaoc/status.json` | `45ac594e97c0da40ecf24ee39ccd3be06cf259da1f0fe212ff1f38c61bfedf0c` |
+| `tools/runtime/boot.py` | `022a4c7eea48c061c68f0cb00a979323961ec06406878793f18132108c117f49` |
+| `tools/runtime/protection.py` | `34c747910ddf347edfa39936ac0316d80bbd3c4261ad51c4a93f53974cbae0aa` |
+| `tools/field_repair.py` | `a63e5fdae30c82dbb39be1d6c7d2e9a057fe90743c311ee2e2c429138a5d93f8` |
+| `tools/rollout.py` | `0600dca0d4bf1b765e19c930e17be9d64d317d690566dc8474b9923a4b51ab90` |
+| `tests/test_protection.py` | `ca9d041299398ca7882a942bf5449f092947b3b11ea7375f5fd757d32ae9a592` |
+| `build/r52b-guards.log` | `a190bbffd31ab0782c81139f1c085b90d1ac592b49bc46685feeb55347bfb4ed` |
+| `build/r52b-mock.log` | `0993364db022a85be55f9ba3d7f2ad2e9c76f38aa0b774b4c61b0b20e69a41c6` |
+| `build/r52b-power.log` | `02de8cc246ade3d2e844a6e73382d99c8c920999f88f7688cb8eb518f4528f27` |
+| `build/delivery-2h16a940/install.zip` | `29a3cd4e96f127ee20c3fc7530597e38b7ceb1090391ec163c956003c331bb09` |
+| `build/delivery-2h16a940/receipts.json` | `47c93e3ff3bb14489dd371b2a1b69053a5fc6190a89e2032af1b7a92e878873d` |
+| `build/delivery-2h16a940/replay.zip` | `141b9919c734fe45c2e6c0f97212c01e5751bb7c26a3c10fe917637aa67a66d3` |

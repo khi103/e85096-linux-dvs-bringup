@@ -204,6 +204,76 @@ class Meter:
         self.value=dict(load=self.cores,khz=freq,gpu=load,gpu_khz=clock,temps=temps)
 
 
+def match_tail(archive,first,pull,fault,benign):
+    """Compare every saved post-checkpoint record before accepting new records."""
+    previous=-1
+    checked=extra=0
+    deadline=time.monotonic()+5
+    for _ in range(20000):
+        try:
+            row=pull()
+        except BlockingIOError:
+            break
+        m=KMSG.match(row)
+        need(m and row.endswith(b'\n') and time.monotonic()<deadline,'checkpoint framing or time')
+        seq=int(m[2])
+        need((previous<0 and seq<=first) or seq==previous+1,'checkpoint gap')
+        previous=seq
+        if seq<first:
+            continue
+        text=m[4].decode(errors='replace')
+        need(int(m[1])%8>2 and not device.EXTRA.search(text) and
+             not (fault.search(text) and not benign.search(text)),'checkpoint protection '+str(seq))
+        if checked<len(archive):
+            need(row==archive[checked],'changed kernel overlap '+str(seq))
+            checked+=1
+        else:
+            # The two outstanding errors in this particular past teardown were
+            # reviewed against the independently archived dmesg before recovery.
+            known={3561:'[@][0][G:SS1][F984][ERR] NDONE(6, EF)',
+                   3586:'[@][1][V114][WRN]stream off : queued buffer is not empty(R0, P0, C7)',
+                   3592:'E850_DVS_POWER enabled=0',3596:'[@][0][SS1:V] is_ssx_video_close(0):0'}
+            if seq in known:
+                need(text==known[seq],'different teardown '+str(seq))
+            else:
+                need(not BAD.search(text) and not re.search(r'E850_DVS_| DMA (?:on|off) ',text),
+                     'unreviewed kernel event '+str(seq))
+            extra+=len(row)
+    else:
+        raise RuntimeError('checkpoint rate')
+    need(checked==len(archive) and previous>=3596,'no complete kernel overlap')
+    return previous,extra
+
+
+def retained_history(folder,files,boot,fault,benign):
+    """One attended same-boot handover. A new boot always scans from sequence 0."""
+    def frozen(name):
+        path=folder/name
+        need(path.resolve(strict=True)==path and path.stat().st_uid==0 and
+             not path.stat().st_mode&0o022 and path.stat().st_size<=4194304,'checkpoint file')
+        data=path.read_bytes()
+        need(device.digest(data)==files[name],'checkpoint digest')
+        return data
+    checkpoint='stopped-42/status.json'
+    report=json.loads(frozen(checkpoint))
+    need(files[checkpoint]=='45ac594e97c0da40ecf24ee39ccd3be06cf259da1f0fe212ff1f38c61bfedf0c'
+         and report['boot']==boot==device.boot_id() and report['state']=='STOPPED'
+         and report['protection']['history']==[0,3168,283331,4] and report['protection']['done']
+         and read('/sys/class/net/wlan0/carrier')=='1','prior verified history')
+    raw=b''.join(frozen(p+'events.kmsg') for p in
+                 ('stopped-39/','stopped-42/','stopped-45/','stopped-48/',''))
+    rows=re.split(rb'(?m)(?=^\d+,\d+,\d+,[^;\n]+;)',raw)[1:]
+    need(len(rows)==392 and b''.join(rows)==raw and all(int(KMSG.match(r)[2])==i
+         for i,r in enumerate(rows,3169)),'discontinuous session logs')
+    fd=os.open('/dev/kmsg',os.O_RDONLY|os.O_NONBLOCK|os.O_CLOEXEC)
+    try:
+        os.lseek(fd,0,os.SEEK_SET)
+        last,extra=match_tail(rows,3169,lambda:os.read(fd,65536),fault,benign)
+        return [0,last,283331+len(raw)+extra,4]
+    finally:
+        os.close(fd)
+
+
 class Records:
     def __init__(self,policy,out,register=False):
         self.last=None
@@ -327,10 +397,12 @@ class Records:
 
 class Guard:
     """One watchdog per run. The first failure is latched through cleanup."""
-    def __init__(self,boot,policy,folder,profile,review=None):
+    def __init__(self,boot,policy,folder,profile,review=None,continuity=None):
         need(profile in ('OV','STANDBY','LIVE','REGISTER','RETAINED'),'guard profile')
         need(review is None or profile=='REGISTER','recovery profile')
         self.review=review
+        need(continuity is None or profile=='RETAINED','unexpected archive handover')
+        self.continuity=continuity
         self.profile=profile
         self.boot=boot
         self.policy=policy
@@ -371,7 +443,12 @@ class Guard:
                 if self.profile!='REGISTER':
                     modules(self.policy['notes'],self.profile!='OV')
                 self.startup={}
-                self.history=device.kmsg(self.records.fault,self.records.benign,self.startup)
+                if self.continuity is None:
+                    self.history=device.kmsg(self.records.fault,self.records.benign,self.startup)
+                else:
+                    folder,files=self.continuity
+                    self.history=retained_history(folder,files,self.boot,self.records.fault,self.records.benign)
+                    self.overlap=dict(verified_to=3168,matched=[3169,3560])
                 need(self.history[3]==4,'missing protection marker')
                 # Our live fd predates the history scan. Discard the duplicate
                 # prefix only. The first new line must follow the exact tail.

@@ -397,7 +397,8 @@ def main():
         policy=json.loads((ROOT/'policy.json').read_bytes())
         lib=decoder.native()
         trial=phase=='TESTING'
-        monitor=(protect.Guard(boot,policy,RUN,'RETAINED') if retained else
+        continuity=(STATE/'failure-51',review['files']) if phase=='STOPPED' else None
+        monitor=(protect.Guard(boot,policy,RUN,'RETAINED',continuity=continuity) if retained else
                  protect.Guard(boot,policy,RUN,'REGISTER',review))
         with monitor as guard:
             with capture.exclusive():

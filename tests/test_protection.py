@@ -1,5 +1,6 @@
 """No physical sensor, /dev/kmsg, power, systemd, or serial access."""
 from io import BytesIO
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -51,7 +52,32 @@ def rejects(fn,match):
         raise AssertionError('accepted '+match)
 
 
+def handover():
+    archive=[f'6,{n},200,-;checked\n'.encode() for n in range(3169,3561)]
+    tail={3561:'[@][0][G:SS1][F984][ERR] NDONE(6, EF)',
+          3586:'[@][1][V114][WRN]stream off : queued buffer is not empty(R0, P0, C7)',
+          3592:'E850_DVS_POWER enabled=0',3596:'[@][0][SS1:V] is_ssx_video_close(0):0'}
+    end=[f'6,{n},300,-;{tail.get(n,"other")}\n'.encode() for n in range(3561,3598)]
+    def check(data):
+        stream=iter(data)
+        def pull():
+            row=next(stream,None)
+            if row is None:raise BlockingIOError()
+            return row
+        return p.match_tail(archive,3169,pull,re.compile('fatal'),re.compile('benign'))
+    assert check([b'6,3168,199,-;old\n']+archive+end)==(3597,sum(map(len,end)))
+    rejects(lambda:check(archive[1:]+end),'gap')
+    rejects(lambda:check([archive[0].replace(b'checked',b'corrupt')]+archive[1:]+end),'overlap')
+    rejects(lambda:check(archive+end[:22]),'no complete')
+    rejects(lambda:check(archive+end[1:]),'gap')
+    rejects(lambda:check(archive+[end[0].replace(b'984',b'985')]+end[1:]),'teardown')
+    rejects(lambda:check(archive+end+[b'6,3598,400,-;NDONE(6, EF)\n']),'unreviewed')
+    rejects(lambda:check(archive+end+[b'6,3598,400,-;CSIS_ERR_IRQ\n']),'protection')
+    print('HANDOVER_MOCK_PASS overlap=392 negative=7')
+
+
 def main():
+    handover()
     r=records(GOOD)
     assert r.power==[1,0] and r.transitions==[[i,i+1] for i in range(5)]
     assert r.format==1 and r.settle==12 and r.group and r.shot_gaps==1
