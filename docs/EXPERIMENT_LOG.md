@@ -732,3 +732,13 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-view-ready-f5m8cs91/view.out` | `8279e5e255a9c223c3f32b99e576549e9121edad397738630fec84ab21f4ab46` |
 | `evidence-private/run-view-ready-f5m8cs91/view.py` | `1b51ffc9bb65ccaeb8717555f52d6e000da1bd0c5991cf2b406488fdf1bcfe65` |
 | `evidence-private/run-observe-off-a4q9koa3/serial.uart` | `be31f04232fe2259fca024641ed6749ab9523ffb371e8580bd464d8c0bd18f01` |
+
+## 2026-12-18 10:25 KST · 사용자 단안 DVS 장착 보고
+
+- 12월 17일 실물 자료와 CN4 회로도 기준으로 넓은 쪽의 보강판이 보드 뒤에서 보이는 방향, 평행 삽입과 잠금을 안내했다. 센서 쪽과 J4는 유지한다. 센서 입력이 없는 연습과 현장 기동을 구분했다. 전원 안내 시각은 10:25 KST이다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `README.md` | `4dd246f3f8ef0108111df2526a498ebfd6ca02b4b8f90be1f102f9bb47716637` |
+| `docs/REPORT_EVIDENCE_KO.md` | `f920a9c0f9064aa758adf7539f9278704dafc19a0960df498285a491391df860` |
+| `docs/BEFORE_SWAP_KO.md` | `21d62c521994fa8e009faa99bb708886678b7e1c0c3ad67da79783fe77f23a25` |
