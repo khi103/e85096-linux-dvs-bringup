@@ -125,11 +125,15 @@ def checks():
          patch.object(subprocess,'check_output',return_value='X:\\E850Remote\\ssh_config\nACM=0\nVIEWERS=1\nTERMINALS=0\n'):
         assert r.options(network=True)[-1]=='e850'
         reject(lambda:r.options(),'console/viewer')
-    fixture_board=dict(boot=PRIOR,modules=['fimc_is','is_cis_s5krc1s','e850_dvs_ports'],
+    fixture_board=dict(boot=r.recovery.COLD,modules=['fimc_is','is_cis_s5krc1s','e850_dvs_ports'],
                        active={'serial-getty@ttyGS0':'inactive','e850-dvs':'active'})
-    with patch.object(r,'receipt',return_value={'boot':PRIOR,'phase':'READY'}),\
+    deployed=dict(boot=r.recovery.COLD,phase='TESTED',generation=63,prior=r.grepair.PRIOR)
+    with patch.object(r,'receipt',return_value=deployed),\
          patch.object(r,'ssh',side_effect=AssertionError('no active trial on same boot')):
+        assert r.desktop_origin(NEW,'3'*64)==r.recovery.COLD
         reject(lambda:r.observe('view-live',fixture_board,'3'*64,None,None),'new boot')
+        deployed['generation']=60
+        reject(lambda:r.desktop_origin(NEW,'3'*64),'passive repair')
 
 
 if __name__=='__main__':

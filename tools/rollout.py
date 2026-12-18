@@ -39,10 +39,10 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('61cb69ec2496dc17883937c157d4b8b89040b3cc28350d806b7dc39357f4bf93',
-              '95843f07362d5f344256ca8f9928018d954940f4116c0a000de4ba68de32f4c8'),
-    'install':('21a0350199a2aa81666d13fe1a1381ecb15139c46a8de0b5efd78380806b1e9f',
-               'd2945cae7efb9877811940bebdf87bc810bd6f80d7860c2f762a207c32abb835'),
+    'replay':('0701234db7b30b78fdb0ed57e01e27c6622a9c436e86bfad54293343012d3b80',
+              '6e7053072e451fb624880411db4b9dcd4010ec7eecf2bf8384a85a043fe917e6'),
+    'install':('2e6b5c1e6bba5eaf2d4f0c424dfccc0ce2a87d458d7bb9d0e2593ee8c7a6f95a',
+               '66f96960fa07ffc2efb5816a7a895449d11e86895ed0f9e1e88ff3b932d4af61'),
 }
 LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
@@ -50,7 +50,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live',*ICON_ACTIONS,
-         'continue-review','gpu-inspect','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
+         'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
@@ -318,6 +318,11 @@ def icon_code(boot,action):
 
 
 def desktop_origin(boot,release):
+    if release!=grepair.PRIOR:
+        origin=receipt('gpu-repair',recovery.COLD,release)
+        need(origin.get('prior')==grepair.PRIOR and origin['phase']=='TESTED' and
+             origin['generation']==63,'missing passive repair evidence')
+        return recovery.COLD
     origin=receipt('repair-stream',repair.BOOT,release)
     need(origin.get('prior')==repair.ICON_RELEASE and origin['phase']=='STOPPED' and origin['generation']==52,
          'new boot and desktop deployment required')
@@ -363,9 +368,15 @@ def wireless(action,board,release,cfg,out):
          all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
          set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'power-test profile')
     if dc:
-        before=receipt('dc-preflight',repair.BOOT,release)
-        shutdown=receipt('observe-off',repair.BOOT,release)
-        need(before['at_ns']<shutdown['at_ns'] and shutdown['shutdown']['markers']==7
+        shutdown=receipt('observe-off',release=release)
+        if shutdown['boot']==recovery.COLD:
+            before=receipt('confirm',recovery.COLD,release)
+            need(before['phase']=='READY' and before['generation']==64,'invalid passive generation')
+            before['pc']=shutdown['pc']
+        else:
+            need(shutdown['boot']==repair.BOOT,'unknown shutdown origin')
+            before=receipt('dc-preflight',repair.BOOT,release)
+        need(boot!=shutdown['boot'] and before['at_ns']<shutdown['at_ns'] and shutdown['shutdown']['markers']==7
              and before['generation']==shutdown['generation'],'orderly shutdown required')
         generation=before['generation']+3
     else:
@@ -558,6 +569,8 @@ def checkall():
     recovery.probe(release,True)
     recovery.blocked(True)
     grepair.inspect(True)
+    grepair.deploy(None,package,receipt,True,user_code,ssh,remote)
+    compile(user_code(dc_check.READY,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=False),'ready','exec')
     recovery_trial(recovery.COLD,release,True)
     recovery.wifi_off(boot,release,'0'*64,True)
     recovery.orderly(None,release,True)
@@ -740,7 +753,13 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('boot','files','protection')},flush=True)
         need(result['ok'],'review GPU diagnostic')
         return
-    if action=='wifi-trial':
+    if action=='gpu-repair':
+        result=grepair.deploy(board,package,receipt,False,user_code,ssh,remote,cfg,out)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('PASSIVE_REPAIR',result,flush=True)
+        need(result['ok'] and result['phase']=='TESTED' and result['generation']==63 and
+             result['release']==release,'passive repair incomplete')
+    elif action=='wifi-trial':
         need(boot==recovery.COLD and board['active']['e850-dvs']=='inactive' and not board['modules']
              and all(v=='active' for k,v in board['active'].items() if k!='e850-dvs'),'fresh idle boot')
         result=recovery_trial(boot,release)
@@ -756,7 +775,7 @@ def run(action,out):
              result['release']==release,'desktop repair incomplete')
     elif action in ICON_ACTIONS:
         desktop_origin(boot,release)
-        need(all(v=='active' for v in board['active'].values()) and
+        need(all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
              set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'service or driver')
         summary=json.loads(ssh(cfg,out,'control',icon_code(boot,action)))
         print('DESKTOP',summary,flush=True)
@@ -779,6 +798,22 @@ def run(action,out):
         result['release']=release
     elif action in ('dc-live','dc-preflight'):
         result=wireless(action,board,release,cfg,out)
+    elif action=='observe-off' and boot==recovery.COLD:
+        ready=receipt('confirm',boot,release)
+        display=receipt('view-ready',boot,release)
+        need(display['at_ns']>ready['at_ns'] and display['summary']['mode']=='READY_VIEW' and
+             ready['phase']=='READY' and ready['generation']==64 and
+             all(v=='active' for v in board['active'].values()) and
+             set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'passive recovery')
+        result['pc']=dc_check.host(out,False)
+        code=user_code(dc_check.READY,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=False)
+        result['network']=json.loads(ssh(cfg,out,'wifi',code))
+        uptime=result['network'].pop('uptime')
+        need(result['network']==dict(route=['wlan0'],usb='configured') and
+             board['uptime']<=uptime<=board['uptime']+35,'preflight network')
+        result['generation']=ready['generation']
+        result['shutdown']=shutdown_observer.listen(out,uptime)
+        print('ORDERLY_SHUTDOWN_OBSERVED',result['shutdown'],flush=True)
     elif action=='observe-off':
         desktop_origin(boot,release)
         stopped=receipt('sensor-report',boot,release)
@@ -833,8 +868,8 @@ def run(action,out):
         fitted=confirm and boot==repair.BOOT
         cold_trial=confirm and boot==recovery.COLD
         if cold_trial:
-            record=receipt('wifi-trial',boot,release)
-            need(record['phase']=='TESTED' and record['generation']==60,'Wi-Fi recovery evidence')
+            record=receipt('gpu-repair',boot,release)
+            need(record['phase']=='TESTED' and record['generation']==63,'passive PM recovery evidence')
             original=repair.BOOT
         elif fitted:
             record=receipt('bands-test',boot,release)

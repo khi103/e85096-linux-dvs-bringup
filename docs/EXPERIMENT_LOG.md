@@ -1441,3 +1441,38 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/rollout.py` | `348e7c03a7024e7c87cb953b8e2321678101491fe5fa54fa5a81d2976628206d` |
 | `tools/gpu_recovery.py` | `0bac0547772135206ccceb815da8f1e921cc452aba74f1f2dbb7a521d8460f6d` |
 | `build/gpu-inspect-static.log` | `968168e84838d36946e39748b5cd3f1cbe215d3360bc74edbfb5964948471e12` |
+
+## 2026-12-18 13:21~13:26 KST · GPU 전원 관리 시간 측정과 복구 준비
+
+- 기존 Mali 드라이버의 frontend/gpex_dvfs_sysfs.c는 전원 상태와 저장된 사용률을 곱한다. backend/gpexbe_utilization.c에서 측정 시간이 없으면 -1이다. 29508이 나온 세부 원인은 단일 표본으로 특정하지 않았다. 정지 상태 6회 관찰에서 GPU 클럭·전원·사용률은 0이고 runtime_active_time 306ms, runtime_suspended_time 258553→259038ms였다. 보드 최고 40°C, 전원·CIS 전이·DMA 0건이다.
+- GPU Active 표시와 실패 안내를 변경했다. 패키지 비교로 boot.py, panel.py, protection.py 세 파일만 달라진 것을 확인했다. 잘못된 수치를 보정해 쓰지 않는다. 같은 부팅에 실물 시험을 허용하지 않는 모의 검사에서 이전 시험의 대체 입력이 새 배포 증빙을 갖추지 못해 실패했다. 정상 증빙과 세대 불일치 사례를 분리해 검사했다. 모의 아이콘, 선택기, 전원 전환, 획득, 보호, 화면, DC와 배포 구문 검사를 통과했다. 보드 설치·DC 시험은 별도다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/gpu_recovery.py` | `eefe601193adf97664a1d9407926523a1df1493e6c91cc63cff0e390ed41e1e3` |
+| `tools/field_repair.py` | `5b7fc70566ec5c54ebe26f734ed8f8f211f5f86029ce042affe580c6e0b219df` |
+| `tools/rollout.py` | `caa4c9e7240e7026fabd6bf2ed8ee5fe6e3eeddd582f9534e4bd7eff6ed2a01d` |
+| `tools/hardware_trial.py` | `5ad35a7d350c14e02ba74db281c43d059fe8d609c7d7b7fc5bf71550d036704b` |
+| `tools/dc_check.py` | `18215822f88a9c823d02c36a71e042b8b77d9df12b9e02352dc6a57f890bfdda` |
+| `tools/runtime/boot.py` | `b99de1203ad8d851f77213d34dd69f3f46eb59ee6e59ffb4179cc148381d531a` |
+| `tools/runtime/protection.py` | `6095b6843644e4481afe6abd1801a95aafa47cc3408877f1061462acf9969ea9` |
+| `tools/runtime/panel.py` | `4fd97d654f6b94b5663a3dbfc918aacc0e75e8b8d8e196ed137cc1bc443e4d4b` |
+| `tests/test_icon.py` | `079f3755fe7aa87b96a606f4998086db0109ee5b394da69c65ebdf48a53f04d3` |
+| `tests/test_field.py` | `8901f248e60f493e9624cd43e37c267841939bcb1168fb2fb0fc8331f4392fd9` |
+| `evidence-private/run-gpu-inspect-vwol_wy4/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-gpu-inspect-vwol_wy4/identity.out` | `950f3b6a24a51cce12eaf76ec92b584569b1c1c194a90923a36e0088ce5ad77a` |
+| `evidence-private/run-gpu-inspect-vwol_wy4/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-gpu-inspect-vwol_wy4/revision` | `101af79c83011563977286f367443abbed7009659312f1a83d29cb4672840066` |
+| `evidence-private/dvs-gpu-inspect-5xv9p3fi/target.py` | `0b8839a482057e41f6197d7c6b19a91c4dd867407807605401bf182222f87f6d` |
+| `evidence-private/dvs-gpu-inspect-5xv9p3fi/result.json` | `cfd999839cab76ad56a1c8ad0d2d71e22484a4809f81bc31fbc08dd6ac5144e9` |
+| `build/delivery-fuyrcpli/install.zip` | `2e6b5c1e6bba5eaf2d4f0c424dfccc0ce2a87d458d7bb9d0e2593ee8c7a6f95a` |
+| `build/delivery-fuyrcpli/receipts.json` | `92af04328cbe62050e9cac5641a43ec3901f93800e419b41412d24847cd1368c` |
+| `build/delivery-fuyrcpli/replay.zip` | `0701234db7b30b78fdb0ed57e01e27c6622a9c436e86bfad54293343012d3b80` |
+| `build/pm64-dc.log` | `76e410260f22f3cade8f58fb3991d53a42a10bbdbb6fbb7bf5d907cd5a9a73bf` |
+| `build/pm64-field.log` | `203e36a0065edb0ed2269540a5cc046bb8644cb17a7e50dc46c5925a8d73945c` |
+| `build/pm64-guard.log` | `dda648db241ffa6f3801907cc7380067dcde857abdcc18e3277d29a7e70a07f2` |
+| `build/pm64-icon.log` | `d17ba39b8e6e3610d5c6152641b74b6514fa690c1e8202aa38fdf815452e2f85` |
+| `build/pm64-mock.log` | `1f862515b3f2b4315ad74276daee930b4d6c6b384134ea0daa0adf414999b3e3` |
+| `build/pm64-power.log` | `d885dd99d1d4a624221a373bf845f4dee51935ac380c1806120d9e1a20654662` |
+| `build/pm64-protection.log` | `1c48616f8d8935ddfd7e90fc627eca48af0bfd8f3a39e71b9d4431b0e25e2d5e` |
+| `build/pm64-selector.log` | `752cfe16dab9c6ca6fd33dd3952bd0e0681e1e194d05d97dd10354492136e849` |

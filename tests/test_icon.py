@@ -128,16 +128,27 @@ def display(base):
 
 def meter():
     meter=p.Meter()
-    for row in ((546000,2002000,0,-1),(949000,1586000,377000,32)):
-        with patch.object(p,'read',side_effect=list(map(str,row))):
+    def sample(active,suspended,cpu=546000,clock=377000):
+        rows=['cpu',cpu,1586000,clock,active,suspended]
+        meter.last=0
+        if meter.pm:
+            meter.pm=(0,*meter.pm[1:])
+        with patch.object(p,'read',side_effect=list(map(str,rows))) as read:
             meter.sample({})
-            assert meter.value['gpu']==(None if row[-1]==-1 else row[-1])
+            assert all(str(arg.args[0]).split('/')[-1]!='utilization' for arg in read.call_args_list)
+        return meter.value['gpu']
+    assert sample(306,258553,clock=0) is None
+    assert sample(306,259038,clock=0)==0
+    assert sample(466,259378)==32
     assert meter.missing_gpu==1 and meter.max_gpu==32 and meter.max_clock==377000
-    for row,error in [((0,2002000,0,0),'CPU clock'),((546000,2002001,0,0),'CPU clock'),
-                      ((546000,650000,1001001,0),'GPU clock'),((546000,650000,-1,0),'GPU clock'),
-                      ((546000,650000,0,-2),'GPU utilization'),((546000,650000,0,101),'GPU utilization')]:
-        with patch.object(p,'read',side_effect=list(map(str,row))):
-            reject(lambda:meter.sample({}),error)
+    assert sample(966,259378)==100
+    for cpu in (0,2002001):
+        reject(lambda:sample(990,259402,cpu=cpu),'CPU clock')
+    for clock in (1001001,-1):
+        reject(lambda:sample(990,259402,clock=clock),'GPU clock')
+    for pair in [(966,259378),(965,259379),(967,259377)]:
+        reject(lambda:sample(*pair),'invalid GPU PM interval')
+    reject(lambda:sample(-1,259379),'negative GPU PM time')
 
 
 if __name__=='__main__':

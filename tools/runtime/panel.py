@@ -110,11 +110,18 @@ def toggle():
         if answer in ('STARTING','STOPPING','BUSY'):
             return
     except (OSError,RuntimeError):
-        answer='Control unavailable'
+        answer='The DVS controller is unavailable.'
+        try:
+            state=subprocess.run(['/usr/bin/systemctl','is-failed','e850-dvs.service'],
+                                 capture_output=True,timeout=2)
+            if state.returncode==0 and state.stdout.strip()==b'failed':
+                answer='The DVS service stopped after an error.\nStart is blocked until the error is reviewed.'
+        except (OSError,subprocess.TimeoutExpired):
+            pass
     from tkinter import Tk,messagebox
     root=Tk()
     root.withdraw()
-    messagebox.showwarning('DVS',answer+'\nCheck the DVS service before starting.',parent=root)
+    messagebox.showwarning('DVS',answer+'\nKeep the cables connected for diagnosis.',parent=root)
     root.destroy()
 
 
@@ -383,7 +390,7 @@ class View:
         self.level('g',hw['gpu'] or 0)
         g=d['renderer']
         load='—' if hw['gpu'] is None else str(hw['gpu'])+'%'
-        self.update('gpu',f"{load}     {hw['gpu_khz']/1000:.0f} MHz")
+        self.update('gpu',f"Active {load}   {hw['gpu_khz']/1000:.0f} MHz")
         self.update('jobs',f"{g['backend']}    /    {g['gpu']:,} GPU jobs")
         self.update('kernel',f"Kernel {g['kernel_us']*.001:.2f}   Total {g['gpu_us']*.001:.2f} ms")
         zoom=live and self.choice==2

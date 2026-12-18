@@ -60,6 +60,16 @@ default=[r[0] for r in routes if r[1]=='00000000' and r[7]=='00000000' and int(r
 need(default==['wlan0'] and read('/sys/class/net/wlan0/carrier')=='1','wireless route')
 udc=read('/sys/class/udc/13600000.dwc3/state')
 need(udc==('not attached' if DC else 'configured'),'USB device state')
+'''
+
+READY=READ+r'''
+need(not DC and read('/sys/module/is_cis_s5krc1s/parameters/dvs_status')=='0 0 0000 0' and
+     read('/sys/module/fimc_is/parameters/e850_csi_crc_count')=='0','not a passive camera')
+need(identity()==BOOT,'ready boot changed')
+print(json.dumps(dict(route=default,usb=udc,uptime=int(float(read('/proc/uptime').split()[0])))))
+'''
+
+READ+=r'''
 counts=json.loads(panel.control('counters'))
 need(identity()==BOOT and counts['boot']==BOOT,'counter boot')
 print(json.dumps(dict(counters=counts,route=default,usb=udc)))

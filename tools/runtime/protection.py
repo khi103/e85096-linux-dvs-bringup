@@ -179,6 +179,8 @@ class Meter:
         self.max_gpu=0
         self.max_clock=0
         self.missing_gpu=0
+        self.pm=None
+        self.active=None
         self.observations=0
         self.value={}
 
@@ -189,19 +191,26 @@ class Meter:
             self.cores=cpu_load(self.previous,currents)
             self.last,self.previous=now,currents
         freq=[int(read(CPU/p/'scaling_cur_freq')) for p in ('policy0','policy4')]
-        clock,load=(int(read(MALI/p)) for p in ('clock','utilization'))
+        clock=int(read(MALI/'clock'))
         need(all(0<v<=max(device.FREQUENCIES) for v in freq),'CPU clock '+str(freq))
         need(0<=clock<=1001000,'GPU clock '+str(clock))
-        # gpexbe_utilization_calc_utilization returns -1 for a zero time interval.
-        need(-1<=load<=100,'GPU utilization '+str(load))
-        if load==-1:
+        # Runtime PM residency measures powered time, including idle periods.
+        # It is independent of the vendor's cached shader utilization.
+        if self.pm is None or now-self.pm[0]>=.45:
+            active,suspended=(int(read(MALI/'power'/name)) for name in
+                              ('runtime_active_time','runtime_suspended_time'))
+            need(min(active,suspended)>=0,'negative GPU PM time')
+            if self.pm is not None:
+                da,ds=active-self.pm[1],suspended-self.pm[2]
+                need(min(da,ds)>=0 and da+ds>0,'invalid GPU PM interval')
+                self.active=round(100*da/(da+ds))
+                self.max_gpu=max(self.max_gpu,self.active)
+            self.pm=(now,active,suspended)
+        if self.active is None:
             self.missing_gpu+=1
-            load=None
-        else:
-            self.max_gpu=max(self.max_gpu,load)
         self.max_clock=max(self.max_clock,clock)
         self.observations+=1
-        self.value=dict(load=self.cores,khz=freq,gpu=load,gpu_khz=clock,temps=temps)
+        self.value=dict(load=self.cores,khz=freq,gpu=self.active,gpu_khz=clock,temps=temps)
 
 
 def match_tail(archive,first,pull,fault,benign):
@@ -685,7 +694,7 @@ class Guard:
                     max_gap_ms=round(self.max_delay*1000,2),history=self.history,
                     overlap=getattr(self,'overlap',None),
                     kernel=self.records.summary(),states=self.stages,done=self.done_stream,
-                    max_gpu=self.meter.max_gpu,max_gpu_khz=self.meter.max_clock,
+                    gpu_metric='runtime_pm',max_gpu=self.meter.max_gpu,max_gpu_khz=self.meter.max_clock,
                     missing_gpu=getattr(self.meter,'missing_gpu',0))
 
     def __exit__(self,typ,value,tb):

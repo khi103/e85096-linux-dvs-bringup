@@ -322,7 +322,8 @@ def replace_consumer(result):
     app=trusted_application()
     sel=app.selector
     root,base,run=app.ROOT,app.STATE,app.RUN
-    current=dict(phase='FAILED',generation=28,boot=EXPECTED_BOOT,release=RELEASE)
+    failed=60 if PASSIVE else 28
+    current=dict(phase='FAILED',generation=failed,boot=EXPECTED_BOOT,release=RELEASE)
     need(EXPECTED_BOOT==FIELD_BOOT and app.installed(RELEASE)==current,'unexpected state')
     app.original(root)
     storage()
@@ -331,7 +332,7 @@ def replace_consumer(result):
         state(EXPECTED_BOOT)
         idle(rail_path())
         csi()
-        need(cis()==5,'prior CIS not stopped')
+        need(cis()==(0 if PASSIVE else 5),'prior CIS not stopped')
     check()
     modules(note,True)
     unowned()
@@ -340,9 +341,14 @@ def replace_consumer(result):
     for name,want in FILES.items():
         sel.trusted(run/name)
         need(actual(run/name)==want,'old record changed')
-    last=json.loads((run/'status.json').read_bytes())
-    need(last['state']=='LIVE' and last['release']==RELEASE and last['boot']==EXPECTED_BOOT and
-         last['stats']['verified'] and last['stats']['counters']['buffers']==202,'previous capture')
+    if PASSIVE:
+        last=json.loads((run/'failure.json').read_bytes())
+        need(last['first']=='RuntimeError: GPU utilization 29508' and
+             last['at']=='TESTING' and last['boot']==EXPECTED_BOOT,'prior passive stop')
+    else:
+        last=json.loads((run/'status.json').read_bytes())
+        need(last['state']=='LIVE' and last['release']==RELEASE and last['boot']==EXPECTED_BOOT and
+             last['stats']['verified'] and last['stats']['counters']['buffers']==202,'previous capture')
     result['history']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
     need(result['history'][3]==4,'protection markers')
     p=app.props(app.SERVICE)
@@ -353,13 +359,14 @@ def replace_consumer(result):
          not command('systemctl','list-jobs','--no-legend','--no-pager') and
          [s.split()[0] for s in command('systemctl','--failed','--plain','--no-legend',
          '--no-pager').splitlines()]==[app.SERVICE],'foreign jobs or failures')
-    prev=base/'failure-28'
-    archived=run.with_name('.e850-dvs-failure-28')
+    prev=base/f'failure-{failed}'
+    archived=run.with_name(f'.e850-dvs-failure-{failed}')
     candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
-    approval=base/'review-29.json'
+    approval=base/f'review-{failed+1}.json'
     for path in (prev,archived,candidate,approval):
         need(not os.path.lexists(path),'existing repair')
-    need(actual(base/'failure-21/events.kmsg')=='3cba1b2be0ebc450acce1ab046c2fb2de2efc773ecb678c0ef1dcd28353fabc0',
+    if not PASSIVE:
+        need(actual(base/'failure-21/events.kmsg')=='3cba1b2be0ebc450acce1ab046c2fb2de2efc773ecb678c0ef1dcd28353fabc0',
          'original binding log')
 '''+READ+r'''
     temp=run.parent/('e850-dvs-bands-'+TOKEN)
@@ -368,9 +375,10 @@ def replace_consumer(result):
     MANIFEST=(temp/'manifest.json').read_bytes()
     old=json.loads((root/'manifest.json').read_bytes())['files']
     new=json.loads(MANIFEST)['files']
+    changed=({'boot.py','panel.py','protection.py'} if PASSIVE else
+             {'boot.py','pipeline.py','decoder.py','selector.py','events.so'})
     need(digest(MANIFEST)==NEW and old.keys()==new.keys() and
-         {n for n in old if new[n]!=old[n]}==
-         {'boot.py','pipeline.py','decoder.py','selector.py','events.so'},'unreviewed changes')
+         {n for n in old if new[n]!=old[n]}==changed,'unreviewed changes')
     space=os.statvfs(root.parent)
     need(space.f_frsize*space.f_bavail>96*1024*1024,'disk space')
     with app.capture.exclusive(),sel.locked():
@@ -391,7 +399,8 @@ def replace_consumer(result):
             app.create(prev/name,(run/name).read_bytes(),0o600)
             need(actual(prev/name)==want,'archive verification')
         sel.atomic(prev/'selection.json',current)
-        sel.atomic(approval,dict(boot=EXPECTED_BOOT,release=NEW,failed=28,retained=actual(base/'failure-21/events.kmsg')))
+        earlier=prev if PASSIVE else base/'failure-21'
+        sel.atomic(approval,dict(boot=EXPECTED_BOOT,release=NEW,failed=failed,retained=actual(earlier/'events.kmsg')))
         need(app.installed(RELEASE)==current,'selection race')
         modules(note,True)
         check()
@@ -402,7 +411,7 @@ def replace_consumer(result):
         os.rename(run,archived)
         sel.directory_sync(run.parent)
         check()
-        pending=dict(current,phase='REVIEWED',generation=29,release=NEW)
+        pending=dict(current,phase='REVIEWED',generation=failed+1,release=NEW)
         sel.atomic(base/'selection.json',pending)
         need(app.installed(NEW)==pending,'review verification')
     app.original(root)
@@ -414,15 +423,15 @@ def replace_consumer(result):
         check()
         now=sel.load()
         result['phase']=now['phase']
-        if now==dict(pending,phase='TESTED',generation=31) and (run/'heartbeat.json').is_file():
+        if now==dict(pending,phase='TESTED',generation=failed+3) and (run/'heartbeat.json').is_file():
             break
-        need(now in (pending,dict(pending,phase='TESTING',generation=30),
-             dict(pending,phase='TESTED',generation=31)) and time.monotonic()<limit,
+        need(now in (pending,dict(pending,phase='TESTING',generation=failed+2),
+             dict(pending,phase='TESTED',generation=failed+3)) and time.monotonic()<limit,
              'queue test stopped')
         time.sleep(.2)
     sel.check_heartbeat(now)
     check()
-    result.update(end=state(EXPECTED_BOOT),generation=31,
+    result.update(end=state(EXPECTED_BOOT),generation=failed+3,
                   queue=json.loads((run/'status.json').read_bytes())['result']['queue_test'])
 
 
@@ -461,7 +470,7 @@ def queue_step(mode,board,package,receipt,check,user_code,ssh,remote,cfg=None,ou
         if not check:
             need(ssh(cfg,out,'send',send,base64.b64encode(data)).strip()==digest.encode(),'transfer')
         code=(trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=TRANSFER,NEW=release,
-              TOKEN=token,SIZE=len(data),SHA=digest,FILES=files)+trial.TRUST+staging.UNPACK+SWAP+QUEUE)
+              TOKEN=token,SIZE=len(data),SHA=digest,FILES=files,PASSIVE=False)+trial.TRUST+staging.UNPACK+SWAP+QUEUE)
     else:
         start=START.replace("generation=18","generation=32").replace("generation=19","generation=33")
         start=start.replace("generation=20","generation=34").replace("need(cis()==0","need(cis()==5")

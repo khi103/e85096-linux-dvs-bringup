@@ -212,7 +212,7 @@ def postboot(result):
     app=trusted_application()
     sel=app.selector
     current=app.installed(RELEASE)
-    need(current==dict(phase='TESTED',generation=60 if COLD_TRIAL else 31 if RETAINED else 17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
+    need(current==dict(phase='TESTED',generation=63 if COLD_TRIAL else 31 if RETAINED else 17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
                        boot=EXPECTED_BOOT,release=RELEASE),
          'trial incomplete')
     sel.safe(run,0o700)
@@ -244,7 +244,9 @@ def postboot(result):
          len(logs['binding'])==5 and guard['profile']=='STANDBY' and guard['max_gap_ms']<800 and
          max(guard['peak'].values())<76000,'passive proof')
     row=body['result']
-    if RETAINED:
+    if COLD_TRIAL:
+        need(guard['gpu_metric']=='runtime_pm' and guard['samples']>guard['missing_gpu'],'GPU PM sampling')
+    if RETAINED or COLD_TRIAL:
         test=row['queue_test']
         need(test['words']==8388608 and test['bands']==4 and 0<=test['peak']<=32 and 1<=test['seconds']<4,'dense test')
         result['queue_test']=test

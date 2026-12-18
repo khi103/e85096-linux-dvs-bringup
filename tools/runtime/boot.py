@@ -130,11 +130,11 @@ def links(guard):
 def retained_links(guard,review):
     # Recover registration evidence from this same boot. The new live log
     # contains only the events after the application was replaced.
-    prior=STATE/'failure-21'
+    prior=STATE/('failure-60' if guard.rest==0 else 'failure-21')
     selector.safe(prior,0o700)
     path=prior/'events.kmsg'
     selector.trusted(path)
-    need(actual(path)==review['retained'] and protect.cis()==5,'changed earlier evidence')
+    need(actual(path)==review['retained'] and protect.cis()==guard.rest,'changed earlier evidence')
     markers=('E850_DVS_PROFILE sha256='+actual(ROOT/'ports.dtb')+' devices=1',
              'E850_CAMERA_CORE_READY','E850_CAMERA_SENSOR_READY device_id=1',
              'E850_DVS_PORT_READY device_id=1 sensor=42','E850_DVS_CIS_BOUND port=1 addr=10 no transfer')
@@ -355,7 +355,7 @@ def main():
         current=data
         phase='STOPPED'
     elif data['phase']=='REVIEWED' and data['boot']==boot:
-        retained=data['generation'] in (22,29)
+        retained=data['generation'] in (22,29,61)
         proof=STATE/(f"review-{data['generation']}.json" if retained else 'registration.json')
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
@@ -400,6 +400,8 @@ def main():
         continuity=(STATE/'failure-51',review['files']) if phase=='STOPPED' else None
         monitor=(protect.Guard(boot,policy,RUN,'RETAINED',continuity=continuity) if retained else
                  protect.Guard(boot,policy,RUN,'REGISTER',review))
+        if retained and trial and data['generation']==61:
+            monitor.rest=0
         with monitor as guard:
             with capture.exclusive():
                 if retained:
