@@ -270,7 +270,9 @@ def read_report(board,release,out):
     row=sensor_report.probe(boot,prior['boot'],release,False)
     if not row['ok']:
         print('SENSOR_REPORT_STOP',row.get('phase'),row.get('error'),flush=True)
-    raw,summary=sensor_report.verify(row,boot,prior['boot'],release,dtb)
+    need(prior['generation']==(11 if prior['boot']==recovery.CURRENT else 6),'standby origin')
+    raw,summary=sensor_report.verify(row,boot,prior['boot'],release,dtb,
+                                     ready_generation=prior['generation'])
     acm.save(out,'status.json',raw)
     print('SENSOR_REPORT',summary,flush=True)
     return dict(boot=boot,ok=True,release=release,summary=summary,sha256=sha(raw))

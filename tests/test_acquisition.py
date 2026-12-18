@@ -372,6 +372,11 @@ def checks(rows,dtb,release):
             result=transport(Path(t),release,raw,log)
         decode=lambda row:report.verify(row,B1,B0,release,dtb)
         data,stats=decode(result)
+        recovered=dict(result,generation=result['generation']+5)
+        assert report.verify(recovered,B1,B0,release,dtb,ready_generation=11)[0]==raw
+        reject(lambda:decode(recovered),'generation')
+        reject(lambda:report.verify(result,B1,B0,release,dtb,ready_generation=11),'generation')
+        rejected+=2
         assert data==raw and stats['average_scan_us']==494 and stats['full_log_checked']
         phase=stats['state']
         live=phase=='LIVE'

@@ -174,7 +174,7 @@ def screen(d,stopped):
                 gpu_jobs=r['gpu'],cpu_jobs=r['cpu'],matches=r['compared'])
 
 
-def verify(result,boot,previous,release,dtb):
+def verify(result,boot,previous,release,dtb,*,ready_generation=6):
     need(result['ok'] is True and result['boot']==boot!=previous and
          result['phase'] in ('LIVE','STOPPED') and result['crc']==0 and
          valid_temps(result['begin']) and valid_temps(result['end']),'reader boundary')
@@ -183,7 +183,9 @@ def verify(result,boot,previous,release,dtb):
     stopped=result['phase']=='STOPPED'
     generation=result['generation']
     need(doc['state']==result['phase'] and doc['boot']==boot and doc['release']==release and
-         generation>=9 and (generation-9)%4==int(stopped),'profile, generation or state')
+         type(ready_generation) is int and ready_generation in (6,11) and type(generation) is int and
+         generation>=ready_generation+3 and (generation-ready_generation-3)%4==int(stopped),
+         'profile, generation or state')
     stats=statistics(doc['stats'])
     summary=dict(state=doc['state'],generation=generation,crc=0,**stats,
                  **guard(doc['protection'],doc['stats'],stopped,dtb,result['prefix']),

@@ -701,3 +701,34 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-status-bett7sf3/success.json` | `dc14680073fe67f299138c57a785b7f6ce179792a48ad4e0940a69a303ffb72b` |
 | `evidence-private/dvs-status-ryhadyhj/target.py` | `cd5561550960d60a0f5fd87a6c4d575fa565e3a200f388f772904033711b0aec` |
 | `evidence-private/dvs-status-ryhadyhj/result.json` | `5151b11673e846f696a91db7a9d911726c8aa6917694f4bbd6d2e26d120defd2` |
+
+## 2026-12-18 10:20~10:24 KST · 새 부팅의 READY와 사용자 종료 확인
+
+- cd05193의 복구 시험은 새 부팅에서 커널 순번 0~2121과 보호 표식 4개 확인 후 장치를 등록했다. 10:21의 TESTED 10 및 READY 11, 합성 화면 192개, 분류 56회, GPU 비교 18회, 최고 48°C, CIS 0, 센서 전원·전송·DMA 이력 없음. 장치 등록 전 선행 조회 23+5건을 확인했다. 인증 소켓 CHECK 취소와 격리된 상태 복사본 검사 통과. 10:22 표시 시계 변화 3개, CRC 0.
+- 7개 종료 표식과 이후 출력을 분리했다. 387.903초 전체 파일시스템 해제 후 388.235초 Power down, 보조 CPU 3이 DSS 문맥을 남기던 389.351초에 SMP 정지 시간 초과, 이어 ACPM으로 전원 키를 읽는 경로에서 set_task_cpu 경고가 있다. 마지막 줄은 잘렸다. 커널의 논리 종료를 확인했으며 전기적 차단 완료는 로그만으로 판단하지 않는다. 저장소 I/O·카메라 전송 실패를 나타내는 경로는 아니다.
+- 대응 소스는 arch/arm64/kernel/smp.c 1046~1071행(2e7b6c068ecb83c2efc950b7ef3d652bcda07b28fb87e55ab36181c87b796054), kernel/sched/core.c 2195행(6d63340a039889b6e32b92cfed41de32efe4ab72847743bd1b1569d6106feeb8), drivers/soc/samsung/exynos-reboot.c 82~109행(ad86713711baf863e5460e44641614944490e701a1a0c1e67cdf100706647870)이다. 직전 패닉은 drivers/soc/samsung/debug/debug-snapshot-utils.c 1165행(c823d784b7fc9fe3db400343c44945dc3d88ece3cd7739fd8746756e62b04c87)에 대응한다.
+- 새 READY 세대에 맞춘 실물 보고서 판정을 추가했다. 호스트 모의 시험에서 정상 경로 1개, 기동 이상 5개와 잘못된 보고서 74개가 예상대로 판정됐다. 보드에 설치한 파일은 변경하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `cb4fc3f58ee53c12d613361b8ea146a8b967ae2604dfe2c948c4d8c7c23b60a5` |
+| `tools/sensor_report.py` | `595de7ad3145a0f20a4e2e7540bbe3f875acb1c676ee4b4c25ca9dfafe53685b` |
+| `tests/test_acquisition.py` | `1fcdfbe6c944c1077e8dd7ea292cb4874d4cdcdfb951fd072fa6672e556f5e2c` |
+| `evidence-private/dvs-recover-yrzfrt_k/target.py` | `7fadde2634b67d2eda1e39cf2148c2191d1b7de4d2dcf419d5e725b10eefb3b8` |
+| `evidence-private/dvs-recover-yrzfrt_k/result.json` | `eca3ec551ef5351c629ef3636d6af320a296f4ef4334443492153b5ed1e22b56` |
+| `evidence-private/dvs-confirm-2z00lnp0/target.py` | `4a7ab72ff6cc14d0fc6722605982dec09b764bc21fef157976de170b7f912d81` |
+| `evidence-private/dvs-confirm-2z00lnp0/result.json` | `157c9143d3a38ea7b1b67d033d2a96d113d8d669c5cb669961c0684a5ec6491d` |
+| `evidence-private/dvs-power-check-a0d_v0j_/target.py` | `f03dac892b9a0640b4394a616252b376d96052af25ac6690d020c76988192369` |
+| `evidence-private/dvs-power-check-a0d_v0j_/result.json` | `a0d582069273508b14c6634d0709750ee3832cd5fc606f3d1237a42a9526425a` |
+| `evidence-private/dvs-power-dry-q0ju_38u/target.py` | `42aef04e890dcf54a0ba419632c83ae9cb9c0474878b18c77cc370803ac34329` |
+| `evidence-private/dvs-power-dry-q0ju_38u/result.json` | `40e0ba0efafa2339e5a9264effa29c1a25b452a1865d580be91b91ffa723c74b` |
+| `evidence-private/run-recover-passive-g97iazfg/success.json` | `6585c27f14a74699f33b9c9f196fd952a96fc8117a6962ff51082ba35c590f52` |
+| `evidence-private/run-confirm-vnm1ifxw/success.json` | `27fc4745a40bd357537b7ebea21e220c1c124fc2dec46c21badebf12ae4de407` |
+| `evidence-private/run-power-check-8wh0ju27/success.json` | `edd96411e222fb866414a0262d880f2499c1da7d5c628dbb4aa022b303f97f5a` |
+| `evidence-private/run-power-dry-lrio2fjd/success.json` | `b8a0b5cd6cc5e09453f4a4b66a5001297f7b114a6468b3210d9ace6e481c55b7` |
+| `evidence-private/run-view-ready-f5m8cs91/success.json` | `bc27cc716d10bb238baff61634468724cd32e71f5d40fa76b7c22811aafa2ce6` |
+| `evidence-private/run-observe-off-a4q9koa3/success.json` | `e5ad9ad6bbd0bf3aefc41101f2a4c267158428eb27cdef29ea30f4ffa5663e02` |
+| `evidence-private/run-view-ready-f5m8cs91/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-ready-f5m8cs91/view.out` | `8279e5e255a9c223c3f32b99e576549e9121edad397738630fec84ab21f4ab46` |
+| `evidence-private/run-view-ready-f5m8cs91/view.py` | `1b51ffc9bb65ccaeb8717555f52d6e000da1bd0c5991cf2b406488fdf1bcfe65` |
+| `evidence-private/run-observe-off-a4q9koa3/serial.uart` | `be31f04232fe2259fca024641ed6749ab9523ffb371e8580bd464d8c0bd18f01` |
