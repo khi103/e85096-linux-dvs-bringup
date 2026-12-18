@@ -78,7 +78,11 @@ def pinned(path,wanted):
 
 
 def collect(args):
-    files,modules,units,plan,env=assembly.read(args)
+    return assemble(args,assembly.read(args))
+
+
+def assemble(args,inputs):
+    files,modules,units,plan,env=inputs
     common={name:(RUNTIME/name).read_bytes() for name in COMMON}
     common.update({'events.so':pinned(args.native.absolute(),NATIVE),
                    'samples.gz':pinned(args.samples.absolute(),pipeline.SAMPLES),

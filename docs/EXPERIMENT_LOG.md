@@ -2895,3 +2895,39 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-dc-live-x6l7ai23/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-dc-live-x6l7ai23/wifi.out` | `2adb439430be4d8e21418af249d4eae0ff9e6c1287f22d93205aed70772cc80e` |
 | `evidence-private/run-dc-live-x6l7ai23/wifi.py` | `d1ecb737b577ccc6459acecf2b2a0795da91086c3414703776881e46ef20020d` |
+
+## 2026-12-18 15:36~15:40 KST · 부팅 덤프 없이 앱과 재생 묶음 재현
+
+- 고정한 플랫폼 소스 6개와 승인된 모듈 3개, 분리형 DTB를 사용했다. 부팅 원본과 복귀본 검사가 필요한 배치 경로는 유지했다. C 소스 4개를 AArch64 GCC 13.3으로 다시 빌드하고 합성 입력을 재생성했다.
+- 1차 조립 후 ZIP 구조와 모드, 파일별 지문, 완성본 다시 읽기를 추가했다. `tests/test_release_app.py --delivery build/delivery-ez3tarhi`, `cmp` 3건과 `tests/test_rollout.py`가 통과했다. 두 번 생성한 ZIP 모두 실물 대조 기준과 같다. 케이블·실물 보드·네트워크 입력은 사용하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/bundle.py` | `1d44cced0a658419243d9f307323fb683998f14f53d1525f5593c7bbe508ef07` |
+| `tools/release_app.py` | `f611bacf98185591d93bbd0f4c7953c9c5fa403172edffae08a6960d56ee9d96` |
+| `tests/test_release_app.py` | `288d7c3c66f990d9a0345faf7284c2d2a828bfaccb357881dc7e16a773556102` |
+| `tools/baseline.py` | `3a35502d8fbad6ff78eb55f140873045e2657dc728e776684ef1b5bf4b41b43f` |
+| `tools/train_motion.py` | `22c825727ecd5c6c24150a0f179e524801de0da045e42d01ab3fef0db5314de6` |
+| `tools/scene.py` | `7b74c031b21bea9f5771b307296201f31bee69e244c92f7758107e04c1f0e89f` |
+| `tools/runtime/digits.c` | `62eedca18db6b2aabf529dcc57ecb81f75f41ebc971d06180ef7f1eaee627cb9` |
+| `tools/runtime/events.c` | `23a77f644cd70c4275c8340cd585543a37aeb9f1ce0efd180b0d359061d3062c` |
+| `tools/runtime/planes.c` | `0b661e8db70b733342aedf7bbec79752f20658ad2f10304024c04e3aa52f7ccc` |
+| `tools/runtime/track.c` | `464b64e44c9814e3a46b46ff344548a1e360964f8b2b6bed1c971c54751d8fe5` |
+| `tools/runtime/motion.json` | `204455106cb59d3a916557ac521c1e9e215cee827031f0205f84190c361e1199` |
+| `build/kit-check-9l0s2day/events.so` | `1216dbda785151326d9d1c1cb9587b2f1e823238aef65dd5cc751e060f13fa82` |
+| `build/kit-check-9l0s2day/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+| `build/delivery-arker5c9/events.so` | `1216dbda785151326d9d1c1cb9587b2f1e823238aef65dd5cc751e060f13fa82` |
+| `build/delivery-arker5c9/install.zip` | `ef7b6d5d4e5eb81de37640130f39f4a49bdfac02d97851bba0ba32bad1342ed7` |
+| `build/delivery-arker5c9/receipts.json` | `e6d718da4b861de91e400e8e7644be99a82cdb6873a2059b1f5e4934ddba7f6d` |
+| `build/delivery-arker5c9/replay.zip` | `6ca4c6c8c9d2a83f916eb2fcdc2f78fe448047671c75a9fba08ca627cfb68983` |
+| `build/delivery-arker5c9/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+| `build/delivery-ez3tarhi/events.so` | `1216dbda785151326d9d1c1cb9587b2f1e823238aef65dd5cc751e060f13fa82` |
+| `build/delivery-ez3tarhi/install.zip` | `ef7b6d5d4e5eb81de37640130f39f4a49bdfac02d97851bba0ba32bad1342ed7` |
+| `build/delivery-ez3tarhi/receipts.json` | `e6d718da4b861de91e400e8e7644be99a82cdb6873a2059b1f5e4934ddba7f6d` |
+| `build/delivery-ez3tarhi/replay.zip` | `6ca4c6c8c9d2a83f916eb2fcdc2f78fe448047671c75a9fba08ca627cfb68983` |
+| `build/delivery-ez3tarhi/samples.gz` | `3315e64c1d82116426f0f39659a0db572d160aec288eac29ed5565eb0561f9e5` |
+| `build/driver-6js411ip/modules.json` | `feb0e73dfd8586ca43abc7e3e6f1fb5f64f5240640bc65d470472a5024ba2e8e` |
+| `build/driver-6js411ip/e850-dvs-ports.ko` | `ddda6b37841b042ec2d60195ca7df9455b800c8f81ccc4fe5a8502b6e321bbd1` |
+| `build/driver-6js411ip/fimc-is.ko` | `c21790689e8f68325376f8d903fffdd70a8e21cf418a921d67ffc8b2f9b7cafe` |
+| `build/driver-6js411ip/is-cis-s5krc1s.ko` | `cf1b63c4b3d41ea3c84f7bc456a3908a156e22c47e42290651b059cb26d1f99d` |
+| `build/driver-6js411ip/ports.dtb` | `3367578bdbf5843861af19d22320011261f5dc3e2b25265cde857d8c26110a99` |
