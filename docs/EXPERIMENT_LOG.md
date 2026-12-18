@@ -1106,3 +1106,21 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-sensor-report-771oq_nw/success.json` | `5f78a64ca6edf4dee81f70b34e3f2cef0597bcd0db5b493f0601283827c10ac0` |
 | `evidence-private/dvs-report-z0oja79w/target.py` | `5066bc1e7352aa2719974bc0fce2f57419b731a52824927181b38670bce92919` |
 | `evidence-private/dvs-report-z0oja79w/result.json` | `d537a96c87d191a201c69687857358c08c730c9b7ed3e29891cded6e6fcb92ed` |
+
+## 2026-12-18 12:12~12:13 KST · 사용자 보고 후 실물 앱 중단 분리
+
+- 사용자가 앱만 갑자기 종료됐다고 알렸다. 107050f의 진단에서 커널 순번 3556 센서 정지 요청, 3557 센서 단계 5, 3559 대기 버퍼 잔류와 3560 NDONE을 확인했다. 종료 정리 과정의 오류가 최초 예외를 가릴 수 있으므로 직전 정상 종료 이후의 서비스 저널을 따로 수집한다. 여러 번 수동 실행한 경우의 stopped 세대별 보호 기록도 검증한다. 실물에 쓴 명령은 읽기 전용이었다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-diagnose-ozfpurap/diagnostic.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-diagnose-ozfpurap/diagnostic.out` | `c54f878d8d85c8941b721f262be7136babf8adf8994e9af1e0c66a1d9ba0c811` |
+| `evidence-private/run-diagnose-ozfpurap/diagnostic.py` | `68444a4583c2996cd5fb236b4c4355e48f98162dd051df5f531b7d3fba13c49d` |
+| `evidence-private/run-fault-log-d1yumf6j/fault.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-fault-log-d1yumf6j/fault.out` | `11d6aa84b262531ddd9df3ef48ad1099bbf89e0e777121e3ed9f7b2343cada51` |
+| `evidence-private/run-fault-log-d1yumf6j/fault.py` | `f9af07db9c49c04672a067b31da4ec05328e4e2ca2032e6c432b7a34f6154aa1` |
+| `evidence-private/run-status-36068o9d/success.json` | `e1324016231127b7c54c6482a80bbbe65c479cbe9ff0710130a5928c5df98236` |
+| `evidence-private/dvs-status-993k2106/target.py` | `0edb0115aeebde0a48fe4d21995d44f8d9fa4660eecf126edf1dbeb9e0989e8a` |
+| `evidence-private/dvs-status-993k2106/result.json` | `b1221c0c4837a824ecd2f467f5a9a77c0a5e2a2a510fcce99670069fcc3b796a` |
+| `tools/field_repair.py` | `99b319191073199c793aa1877da01a7ae7c585eb3c21b9dc47b437bf60922cd1` |
+| `build/status51-check.log` | `3ad91203034e554244bafa0b9eb6188b83eab10b50e7768bbe66434e3601797c` |

@@ -226,28 +226,47 @@ def audit(result):
     unowned()
     need(cis()==5,'CIS not stopped')
     record={}
+    past={}
     for path in sorted(sel.RUN.iterdir()):
+        if re.fullmatch(r'stopped-\d+',path.name):
+            sel.safe(path,0o700)
+            for child in sorted(path.iterdir()):
+                sel.trusted(child)
+                need(child.name in ('events.kmsg','status.json'),'archive inventory')
+                record[path.name+'/'+child.name]=actual(child)
+                if child.name=='status.json':
+                    previous=json.loads(child.read_bytes())
+                    need(previous['boot']==EXPECTED_BOOT and previous['release']==RELEASE and
+                         previous['state']=='STOPPED' and previous['protection']['done'],
+                         'unexpected previous session')
+                    past[path.name]=[previous['stats']['counters']['buffers'],
+                                     max(previous['protection']['peak'].values())]
+            continue
         sel.trusted(path)
         record[path.name]=actual(path)
-    result.update(files=record,selection=current)
+    result.update(files=record,selection=current,past=past)
     log=command('journalctl','-b','-u',app.SERVICE,'--no-pager','-n','360','-o','cat')
-    last=log.rsplit('E850_DVS_PASSIVE_TEST_PASS',1)[-1]
+    last=log.rsplit('E850_DVS_PASSIVE_TEST_PASS',1)[-1].rsplit('E850_DVS_STREAM_STOPPED',1)[-1]
     errors=[s[:130] for s in last.splitlines() if re.match(
         r'^(?:[a-zA-Z.]+(?:Error|Exception):|queue\.(?:Empty|Full)|_queue\.|OSError:|AssertionError)',s)]
-    result['causes']=errors[:10]
-    result['locations']=[s.strip()[:95] for s in last.splitlines()
-                         if 'File "/opt/e850-dvs/' in s and 'pipeline.py' in s][:6]
+    result['causes']=list(dict.fromkeys(errors))[:6]
+    result['locations']=[s.strip().replace('/opt/e850-dvs/','')[:72] for s in last.splitlines()
+                         if 'File "/opt/e850-dvs/' in s and 'device_health.py' not in s][:10]
     result['journal']=digest(log.encode())
     result['failure']=json.loads((sel.RUN/'failure.json').read_bytes())
     doc=json.loads((sel.RUN/'status.json').read_bytes())
     need(doc['boot']==EXPECTED_BOOT and doc['release']==RELEASE,'wrong snapshot')
     result['state']=doc['state']
+    result['preview']=doc.get('preview')
     if doc['state']=='LIVE':
         result['stats']=doc['stats']
         result['display']=doc['screen']['shown']
         result['queue']=doc.get('queue')
         result['peak']=doc['protection']['peak']
     result['end']=state(EXPECTED_BOOT)
+    if len(json.dumps(result))>4300:
+        result['root_digest']=digest(json.dumps(record,sort_keys=True).encode())
+        del result['files']
 
 
 run_checked(audit,EXPECTED_BOOT)
