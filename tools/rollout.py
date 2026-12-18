@@ -45,7 +45,7 @@ PINS={
 LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
-ICON_ACTIONS=('icon-status','icon-on','icon-off')
+ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-icon',*ICON_ACTIONS,
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
@@ -236,6 +236,53 @@ def read_state():
     need(len(answer)==2 and answer[1].isdigit(),'control response')
     return answer[0],int(answer[1])
 phase,generation=read_state()
+proof={}
+if ACTION=='preview':
+    import tkinter as tk
+    from types import SimpleNamespace
+    need(phase in ('LIVE','STOPPED'),'camera transition')
+    window=tk.Tk()
+    window.withdraw()
+    try:
+        packets=[]
+        v=panel.View.__new__(panel.View)
+        v.window=window
+        v.sock=SimpleNamespace(sendall=packets.append)
+        v.canvas=tk.Canvas(window,width=panel.WIDTH,height=panel.HEIGHT)
+        v.picture=tk.PhotoImage(width=panel.W,height=panel.H)
+        v.magnified=tk.PhotoImage(width=panel.W,height=panel.H)
+        v.image=v.canvas.create_image(panel.X,panel.Y,anchor='nw',image=v.picture)
+        v.items,v.buttons,v.choice,v.live,v.ended={},{},1,False,False
+        v.layout()
+        rgb=bytearray(bytes((9,21,34))*panel.W*panel.H)
+        dots=[(120,90),(225,210),(359,269)]
+        for i,(x,y) in enumerate(dots):
+            offset=3*(y*panel.W+x)
+            rgb[offset:offset+3]=bytes((249,109,90) if i==1 else (37,233,222))
+        d=dict(mode='LIVE',hint='',link='fixture',buffers_s=0,fps=0,on=0,off=0,kept=0,label='',
+               hw=dict(load=[None]*8,khz=[546000]*2,gpu=None,gpu_khz=0,
+                       temps=dict(LITTLE0=40000,LITTLE1=40000,G3D=40000)),
+               renderer=dict(backend='test',gpu=0,kernel_us=0,gpu_us=0))
+        v.draw(d,bytes(rgb))
+        for choice in (0,2,1):
+            v.choose(choice)
+            v.draw(d,bytes(rgb))
+            need(not window.winfo_ismapped() and v.canvas.itemcget(v.buttons[choice][0],'fill')==panel.CYAN,
+                 'hidden canvas or selected mode')
+            if choice==2:
+                for x,y in dots:
+                    for dx in range(2):
+                        for dy in range(2):
+                            need(v.magnified.get(2*(x-120)+dx,2*(y-90)+dy)==(245,)*3,'focus pixels')
+                need(v.magnified.get(2,2)==(0,)*3 and v.magnified.width()==480 and
+                     v.magnified.height()==360,'focus geometry')
+            else:
+                need(v.picture.get(225,210)==(249,109,90) and
+                     v.picture.get(120,90)==(37,233,222),'color polarity')
+        need(packets==[b'0',b'2',b'1'] and (phase,generation)==read_state(),'mode protocol')
+        proof=dict(synthetic=True,zoom_pixels=12,choices=3)
+    finally:
+        window.destroy()
 if ACTION in ('on','off'):
     start=ACTION=='on'
     need(phase==('STOPPED' if start else 'LIVE') and generation>=39,'wrong start state')
@@ -253,7 +300,7 @@ if ACTION in ('on','off'):
         need(next_state in ((phase,generation),('STARTING',generation+1)) and
              time.monotonic()<deadline and identity()==BOOT,'desktop action incomplete')
 need(identity()==BOOT,'desktop changed')
-print(json.dumps(dict(phase=phase,generation=generation,icon=digest(panel.ICON))))
+print(json.dumps(dict(phase=phase,generation=generation,icon=digest(panel.ICON),**proof)))
 '''
 
 

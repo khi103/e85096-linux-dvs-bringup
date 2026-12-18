@@ -1051,3 +1051,35 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/delivery-dzticrxu/receipts.json` | `5f671b4bb7fc98da8598fd19316b007e061b013c5fc6446224b01d3db17cba8d` |
 | `build/delivery-dzticrxu/replay.zip` | `a13d6b3f0ef59545359c238b82028f070bcd7a38f800754eb8a4ce6fc997619b` |
 | `build/desktop-audit-0343776.log` | `6da81619d8eb092e6931fcdb0c9e4d988ff04ac2371242c3fc04299a3deb21d5` |
+
+## 2026-12-18 11:51~11:55 KST · DVS 아이콘 경로에서 실물 수동 정지·재개 성공
+
+- 실패 중 센서 전원·CIS·DMA 기록이 없었다. 부팅 192e7f50에서 등록한 기존 모듈을 유지하고 b3fe79f의 앱만 교환했다. CPU와 GPU 대조 6쌍과 센서 절전 상태의 미리보기를 확인했다. 배치 직후 아이콘 SHA-256 ec6ac35fa4a890e37b5e4d23430e45b1d2eb6527d04b6916d3bf95e3ca7a0eb2. 첫 실행 92.398637초 동안 891쌍, 114048행, ON 85343900개와 OFF 72412751개, 1539창 분석, 1476회 표시, Mali 대조 99회 일치. CRC 0건, shot 경고 1건, 최고 52°C, 최장 감시 간격 162.37ms. Clean 보기의 표시 생략 50건과 정지 중 미표시를 구분했다. 새로 연 뒤 LIVE 44, 16.375055초까지 159쌍, CRC 0건, 화면 수 갱신 5회.
+- 실제 조작은 Xfce 계정으로 동작하는 동일 클라이언트의 명시적 on/off였다. 사용자의 다른 창 또는 실물 영상에 접근하지 않고 합성 점 3개만으로 미리보기 전환을 점검할 수 있도록 숨은 Tk 검사기를 추가했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `b8f8aab26dfc0e314a2bfea69584e2fdf3ba95f138a854e036a830a4a6eb6713` |
+| `build/dvs-icon-display-check.log` | `710b4e9fafe62eb13001dc6791b88bc15b7f56f05887532ffc05ecd5b1447cee` |
+| `evidence-private/dvs-repair-icon-97d21abc/target.py` | `9685586c0f160981bdcaefc2047b2cf2326e6f5f8d56a04bc65854f03f73187b` |
+| `evidence-private/dvs-repair-icon-97d21abc/result.json` | `c0fa0de0f88f7a5dd14f3518049d17f27bacafa98965bd035706c20c01b61b94` |
+| `evidence-private/run-repair-icon-93dgv_4h/success.json` | `23a3fb7a2e8fdccfd5aef9db312e13d52417c1ddca7a9629f66daa876ec8bb32` |
+| `evidence-private/run-icon-status-bf1poec7/success.json` | `c3c4224001b51ab1d97e4d11fa092ad8f98e67eedb9119869489db90c861682a` |
+| `evidence-private/run-icon-on-s1g9ml2z/success.json` | `cb062738b9b6de5d26074f5827cb95cbefd7635683dee656d7fa5dec8088988b` |
+| `evidence-private/run-view-live-4mox1bu2/success.json` | `0341687089153c0c59fc4d16b0ef1ce8b242fbced98ffc1dd05f166845e90787` |
+| `evidence-private/run-sensor-report-cr002b_7/success.json` | `13e8227c4c1d6d3ba607508a9f8e9fffdc710653b7b5d171ef23083e691676f0` |
+| `evidence-private/run-sensor-report-gwhpqjxb/success.json` | `9e1ba2869d6bf11e2e20107e6eb6939f10a2f0f63ca25efe079cad616a219c20` |
+| `evidence-private/run-icon-off-903sevia/success.json` | `233a9a503f8db1a06bfad35bba1f594bb9ced38be45715bf224c5fc711d8868e` |
+| `evidence-private/run-view-stopped-0qdl7g5m/success.json` | `4ffc7d9732c9c55430c53d69db32778356652ea681b9f77634d248b30fb03d83` |
+| `evidence-private/run-sensor-report-bu1ebaoc/success.json` | `5dfbcae67d39b08d55b79a1168cb30c4667f1d1d3625d93886bf637851792171` |
+| `evidence-private/run-icon-on-yhqz5gm1/success.json` | `9b97104cc78913e7f36c6598bc04d132802541164d86f83dc6d92cf5d44869e9` |
+| `evidence-private/run-view-live-bgqpq9tq/success.json` | `2fe0b122ea21c2f485edf87d87ae6524e26a233b8a305c1abc4bd8663c4139e7` |
+| `evidence-private/run-sensor-report-un826nl8/success.json` | `b396c8bbb644a7a2e7fb59f150edec4d44e50e3dd2c65db58c7f6d59ccf13355` |
+| `evidence-private/run-sensor-report-cr002b_7/status.json` | `10475e42bd58ef778b5b1a0714dedca9d1a1ac885ca148cc4f5bab8c0ff5f622` |
+| `evidence-private/run-sensor-report-gwhpqjxb/status.json` | `f0fbd3f9b41d9574d0b2dad8469e869d9b16b6c0050caadc4570106788d810e8` |
+| `evidence-private/run-sensor-report-bu1ebaoc/status.json` | `45ac594e97c0da40ecf24ee39ccd3be06cf259da1f0fe212ff1f38c61bfedf0c` |
+| `evidence-private/run-sensor-report-un826nl8/status.json` | `14f4223d5b596bcf9a77eb3ffdbd0a48bd0dd32f78b4bddc4a8762e1c2f4e672` |
+| `evidence-private/dvs-report-lml7v2tu/target.py` | `5066bc1e7352aa2719974bc0fce2f57419b731a52824927181b38670bce92919` |
+| `evidence-private/dvs-report-lml7v2tu/result.json` | `f0519ea30323d386ffb64051cf743eeff99274fac82403d60cc3061915cea5c9` |
+| `evidence-private/run-icon-on-s1g9ml2z/control.py` | `4443f46cc74043f313a3b93e2d725befbd4995c8032299eab8dd3a75a8a3c98c` |
+| `evidence-private/run-icon-off-903sevia/control.py` | `883de67e0647b8a3b8623394c60049f98510b6e245c80e1045b896e3ee87525b` |
