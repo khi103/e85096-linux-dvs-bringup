@@ -46,7 +46,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'listen-boot','history','fault-log','recover-passive','standby-span',*STANDBY,*field.VIEWS)
+         'listen-boot','history','fault-log','blocked','recover-passive','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -396,6 +396,7 @@ def checkall():
     release=PINS['install'][1]
     offline(boot,release,True)
     recovery.probe(release,True)
+    recovery.blocked(True)
     for mode in ('replay','prepare','withdraw'):
         transfer(mode,None,None,boot,True)
     trial.receiver_test(None,boot,True)
@@ -416,6 +417,13 @@ def checkall():
 
 
 def run(action,out):
+    if action=='blocked':
+        options(False)
+        record=recovery.blocked(False)
+        print('DIAGNOSTIC_ONLY',{k:v for k,v in record.items() if k not in
+              ('boot','tail','selector','journal','threads')},flush=True)
+        need(record['ok'],'inspect diagnostic result')
+        return
     if action=='fault-log':
         cfg=options(False,network=True)
         before=receipt('confirm',release=PINS['install'][1])

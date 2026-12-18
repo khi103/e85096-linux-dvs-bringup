@@ -95,3 +95,54 @@ run_checked(recover,EXPECTED_BOOT)
 def probe(release,check):
     source=trial.telemetry()+values(PREVIOUS=PREVIOUS,RECOVERY=CURRENT,DSS=DSS,RELEASE=release)
     return acm.console(source+trial.TRUST+PASSIVE,CURRENT,'dvs-recover',check=check,timeout=70)
+
+
+FAULT_BOOT='ea885225467e8d6f598860cdef37bd605c71b9d83aaaf56f519bab1a369c40eb'
+BLOCKED=r'''
+def snapshot(row):
+    row['temperatures']=thermal()
+    irq()
+    need(read('/sys/kernel/debug/exynos-thermal/emul_call')=='0','TMU')
+    need(digest(read('/proc/cmdline').encode())==OV_ARGS and
+         all((MODULE/name).is_dir() for name in PROTECTION),'profile or protection')
+    for name in ('policy0','policy4'):
+        need(read(CPU/name/'scaling_governor')=='schedutil' and
+             tuple(map(int,read(CPU/name/'scaling_available_frequencies').split()))==FREQUENCIES,'DVFS')
+    row['taint']=read('/proc/sys/kernel/tainted')
+    row['cis']=read(CIS)
+    row['crc']=read(MODULE/'fimc_is/parameters/e850_csi_crc_count')
+    row['ldo']=[read(rail_path()/k) for k in ('state','num_users')]
+    row['pm']=[read(p/'power'/k) for p in (CORE,SENSOR) for k in ('runtime_status','runtime_usage')]
+    row['selector']=json.loads(read('/var/lib/e850-dvs/selection.json'))
+    root=Path('/run/e850-dvs')
+    row['runtime']={p.name:p.stat().st_size for p in root.iterdir()}
+    if (root/'failure.json').exists():
+        row['reason']=read(root/'failure.json')[:260]
+    if (root/'events.kmsg').exists():
+        tail=(root/'events.kmsg').read_bytes()[-480:]
+        row['tail']=tail.decode(errors='replace')
+    pid=command('systemctl','show','e850-dvs','-p','MainPID','--value')
+    need(pid.isdigit(),'pid')
+    row['pid']=pid
+    row['threads']=[]
+    if int(pid)>1:
+        proc=Path('/proc')/pid
+        need(b'/opt/e850-dvs/boot.py' in (proc/'cmdline').read_bytes().split(b'\0'),'wrong process')
+        row['tasks']=len(list((proc/'task').iterdir()))
+        for task in sorted((proc/'task').iterdir()):
+            detail=[task.name,read(task/'stat').split(') ')[1].split()[0],read(task/'wchan')]
+            if detail[0]==pid or detail[1]=='D':
+                detail.append(read(task/'stack')[:1000])
+            row['threads'].append(detail)
+            if len(row['threads'])>=8:break
+        row['nodes']=[p.name for p in (proc/'fd').iterdir() if os.readlink(p).startswith('/dev/video')]
+    row['journal']=command('journalctl','-b','-u','e850-dvs','-n','12','-o','cat','--no-pager')[-580:]
+    row['end']=thermal()
+    irq()
+
+
+run_checked(snapshot,EXPECTED_BOOT)
+'''
+
+def blocked(check):
+    return acm.console(trial.telemetry()+BLOCKED,FAULT_BOOT,'dvs-blocked',check=check,timeout=24)

@@ -754,3 +754,15 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-diagnose-3v86qzpc/identity.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-diagnose-3v86qzpc/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
 | `evidence-private/run-listen-only-kj1fp6tt/serial.uart` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+
+## 2026-12-18 10:29~10:30 KST · 실물 CIS 전송 시작과 초기 정지 장애
+
+- 부팅 파일 인수 일치, ext4 오류 0. 48.796초 전송 시작, F1 DMA off, DQBUF -11, F2 DMA on, 48.828초 센서 정지 순서다. 버퍼가 남은 상태에서 is_group_stop 지연, NDONE과 videobuf2-core.c:1956 경고로 커널 상태가 12288에서 12800으로 달라졌다. 서비스 running은 정상 수신 증거가 아니다. 같은 부팅에서 서비스 대기 위치와 전원 유지를 읽는 진단을 추가했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-fault-log-45opc682/fault.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-fault-log-45opc682/fault.out` | `9bdf8de5ff2ec3dca9abb003cd9d69444d9a5233b0e1cc78a7dea285319e2d5a` |
+| `evidence-private/run-fault-log-45opc682/fault.py` | `f9af07db9c49c04672a067b31da4ec05328e4e2ca2032e6c432b7a34f6154aa1` |
+| `tools/recovery.py` | `9c7805f25f2086d33348e279084e71942ebf7f0f4715b6fab206cd7468e9d88e` |
+| `tools/rollout.py` | `8ef9552489d1d6df0632eeba6088f5f700fe2dfba07ca028de37ca6fc51eb487` |
