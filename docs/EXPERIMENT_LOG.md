@@ -655,3 +655,15 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-offline-7e0jymf9/start-ns` | `9dc9426f93aeef037d7055190990e6acba76c0dd5888dc563f8100e62ff3c3aa` |
 | `evidence-private/dvs-offline-7e0jymf9/target.py` | `e5bc109e1bd3829f03dd8b78d43af2effa451e1201e133dee9d50d5d9e06b652` |
 | `evidence-private/dvs-offline-7e0jymf9/transport.ps1` | `b8eaf4d96c5bd37b3421b5dd04b7300c11687578816676bc4dc901cb5c1f041c` |
+
+## 2026-12-18 10:10~10:15 KST · 보드 응답 소실과 현장 복구 준비
+
+- PC VPN 정상, 등록 보드는 오프라인. COM12 마지막 등록은 전날 23:50:40 KST, 현재 응답 없음. 현장 LED 소등, POWER 단타 무반응. J5 수신 두 건은 2바이트와 0바이트로 종료 증거가 없다.
+- 사용자 조작을 위해 기존 UART 부팅 판정기를 수신 전용 경로에 연결했다. 이전 부팅 원본으로 판정기 통과. 보드로 보내는 동작은 없다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `dfa9cc6891471b0564b811fd0d5b4802c42062df9a4e78db3af552769ffc4f4a` |
+| `evidence-private/run-listen-only-gmka87a3/serial.uart` | `fb0cb7fdcb04f366c6c6d6ace09ea91405874e817a421144a25b7d720da1ee8c` |
+| `evidence-private/run-listen-only-x_tq5rec/serial.uart` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-rehearse-682_5q8v/serial.uart` | `a0516744e5f379592438147e83561ceeda07e8e0aa42bbd9e7bde5d5d4e3590e` |

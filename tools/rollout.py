@@ -45,7 +45,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'standby-span',*STANDBY,*field.VIEWS)
+         'listen-boot','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -367,13 +367,27 @@ def checkall():
 
 
 def run(action,out):
-    if action=='listen-only':
+    if action in ('listen-only','listen-boot'):
         options(False,network=True)
         with (out.parent/'board.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             with trial.receive(out) as data:
                 print('PASSIVE_RX_ONLY',flush=True)
-                time.sleep(10)
+                if action=='listen-only':
+                    time.sleep(10)
+                else:
+                    end=time.monotonic()+170
+                    seen=False
+                    while time.monotonic()<end:
+                        if not seen and b'U-Boot 2026.01-dirty' in data:
+                            seen=True
+                            end=time.monotonic()+56
+                            print('BOOT_OBSERVED',flush=True)
+                        time.sleep(.25)
+        if action=='listen-boot':
+            trial.uart_proof(bytes(data))
+            print('BOOT_UART_VERIFIED',flush=True)
+            return
         print('DIAGNOSTIC_ONLY',len(data),'bad',bool(shutdown_observer.BAD.search(data)),
               'down',bool(shutdown_observer.MARKERS[-1].search(data)),flush=True)
         return
