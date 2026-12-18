@@ -2509,3 +2509,34 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-dc-session-hoo8kupn/wifi.err` | `bef1921e1469012062b04c16efd92a837cdcdd9391afb8322202ff276f20ef12` |
 | `evidence-private/run-dc-session-hoo8kupn/wifi.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-dc-session-hoo8kupn/wifi.py` | `5d20657f6a9605d1c8545953e72ff262b9f650558d21aa11ced42a7103741b5b` |
+
+## 2026-12-18 14:51~14:54 KST · 무선 촬영 정지 104와 사용자 종료 보고
+
+- 129ce88에서 `--wifi-reference`로 기존 뷰어와 터널, `wlan0` 경로, 보드 `configured`와 `high-speed`, PC의 ACM·J1·J5 미열거를 대조했다. `--dc-session`의 판정을 그대로 유지했다. 사진과 화면 원본은 수집하지 않았다.
+- 아이콘 시작 102의 정지 집계 104. 97.723743초, 수신 2,236쌍, 286,208행, ON 906,037,184건, OFF 1,094,649,767건, 화면 1,766회, CPU·GPU 대조 117회, 대기 최대 3개, 감시 간격 최대 150.27ms. 60ms 분석 1,628구간 중 273구간에서 숫자와 방향이 함께 확정됐다. 집계의 72°C는 서비스 누적 최고치로 개별 정지 원인을 판정하지 않았다.
+- `--view-stopped`는 정지 후 1.151초 검사에서 `IDLE_AFTER_STREAM`, 최고 55°C, CRC 0을 확인했다. 이후 사용자가 보드 종료를 알렸다. 이때 UART 수신은 없었고 종료 명령은 보내지 않았다. 다음 자동 기동 허가 여부는 아직 알 수 없다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `b724e172d0f52f5b268deaa8d7bd445a0704e32e0169ae13aa951729a49c6015` |
+| `tools/dc_check.py` | `fde848b5f6827ec1eadcb45362b12e61206cbd03bfef8a5d80ce2682f2fd2188` |
+| `tools/desktop_evidence.py` | `7e3db6b6fa401555c5f86288d7709b322be5ece2812175be3f107a5cbd13e19d` |
+| `evidence-private/run-wifi-reference-5a89kxfv/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-wifi-reference-5a89kxfv/identity.out` | `36e2ac9e9345b5c4cc678cd4a4a5a2dfe33f5f6c4243bff27230da11ac4f2c49` |
+| `evidence-private/run-wifi-reference-5a89kxfv/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-wifi-reference-5a89kxfv/revision` | `f7cbbe19e1ad83bad0b110c6b5f814662a6fdf46f4cb6fe6b12fab26aa04eb1e` |
+| `evidence-private/run-wifi-reference-5a89kxfv/success.json` | `428eee37ffc8e090701c92860a5971b655fb293ec4ba4a1c374c49fceb0766d5` |
+| `evidence-private/run-wifi-reference-5a89kxfv/viewer.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-wifi-reference-5a89kxfv/viewer.out` | `4f3cae1541fee8cb44b6a3a7aa600040e6ac192c42dd4457aefe2784922798d0` |
+| `evidence-private/run-wifi-reference-5a89kxfv/viewer.ps1` | `cc20e8f4e7a9af472667859e5660229b561f3778d5225bd366769a10cdf673c6` |
+| `evidence-private/run-wifi-reference-5a89kxfv/wifi.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-wifi-reference-5a89kxfv/wifi.out` | `78b451a90eebf489e514a8041b1a0a5928251b799855cb92eda2b81e6e1403b5` |
+| `evidence-private/run-wifi-reference-5a89kxfv/wifi.py` | `56927cf6a65147c19195b475e5434f07c336f5c6d6f54bd45492ef5ff0e55723` |
+| `evidence-private/run-view-stopped-94ib9m_b/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-94ib9m_b/identity.out` | `ef071cc6dd0ac752033e56befab5fc8617428cfa7531194cd1123b490d555601` |
+| `evidence-private/run-view-stopped-94ib9m_b/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-view-stopped-94ib9m_b/revision` | `f7cbbe19e1ad83bad0b110c6b5f814662a6fdf46f4cb6fe6b12fab26aa04eb1e` |
+| `evidence-private/run-view-stopped-94ib9m_b/success.json` | `32e3d2caaf2a4b58a5e33c4c6cf9bbd465ab0f2658c24b524f7412a64bbd54d2` |
+| `evidence-private/run-view-stopped-94ib9m_b/view.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-view-stopped-94ib9m_b/view.out` | `2042c58a92b86bc8105c1a9ddaee6be5b4ad2adf5d5c8a0f201e2888cd8184df` |
+| `evidence-private/run-view-stopped-94ib9m_b/view.py` | `1e9d3fcd1f61855a858a5350f393da64af0493d025d95fb6e53c52b992d0cab4` |
