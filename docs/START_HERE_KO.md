@@ -6,7 +6,7 @@
 
 [검증 보고서](REPORT_EVIDENCE_KO.md)에서 PC 모의 시험과 보드 측정값을 비교하고 [첫 실물 시험](FIELD_KO.md)에서 교체 후 확인할 항목을 확인한다.
 
-새 PC에서 설치 파일을 만들 때는 [설치 도구 ZIP](https://github.com/khi103/e85096-linux-dvs-bringup/releases/tag/dvs-2026.12.18-rc1)과 [전체 설치 안내](IMAGE_KO.md)를 먼저 확인한다. 기존 원본 ext4를 갖고 있다면 드라이버를 다시 빌드할 필요가 없다. 실습용 앱만 재현할 때는 [앱 조립 안내](INSTALL_KO.md)를 따른다.
+새 PC에서 설치 파일을 만들 때는 [최신 정식 릴리스](https://github.com/khi103/e85096-linux-dvs-bringup/releases/latest)와 [전체 설치 안내](IMAGE_KO.md)를 먼저 확인한다. 기존 원본 ext4를 갖고 있다면 드라이버를 다시 빌드할 필요가 없다. 실습용 앱만 재현할 때는 [앱 조립 안내](INSTALL_KO.md)를 따른다.
 
 ## WSL Ubuntu
 

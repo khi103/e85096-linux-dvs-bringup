@@ -3071,3 +3071,17 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/github-readback-qkZZpbES/E850-DVS-installer.zip` | `578dcbb1949676bde43131410af996fe97d343f85e6bcacf8f656576eb095c5d` |
 | `build/github-readback-qkZZpbES/E850-DVS-installer.zip.sha256` | `48c550d8a71e28460264c2d45ef3b8755e37c32b2db11c77408c16b645ead0c1` |
 | `tests/test_release_kit.py` | `9a376645fd8d81227ca9cb21e8570d0aa30523ed18c25f10d33e995dfd88d238` |
+
+## 2026-12-18 17:14 KST · 설치 도구 정식 릴리스 전환
+
+- 사용자 요청으로 [기존 게시물](https://github.com/khi103/e85096-linux-dvs-bringup/releases/tag/dvs-2026.12.18-rc1)에 `gh release edit`의 `--prerelease=false --latest`를 적용하고 제목과 설명을 갱신했다. `gh release list`에서 `E850-96 단안 DVS 설치 도구 · 2026.12.18`의 상태가 `Pre-release`에서 `Latest`로 바뀐 것을 확인했다. 태그와 대상 커밋 `f709d1986aa81eafdeb2945632158f02b1030e6c`은 유지했다.
+- 전환 뒤 `gh release download`로 두 자산을 새 폴더에 받았다. `sha256sum -c`가 통과했고 기존 다운로드본과 각각 `cmp`로 대조해 동일함을 확인했다. 기록한 SHA-256은 전환 전후의 게시 문안 파일과 다운로드 결과에 해당한다. 기존 앱과 재생 ZIP의 동일성은 앞선 재현 시험에서 확인했다. 전체 새 조립본의 루트 UUID와 초기 비밀번호는 새로 생성된다. 새 보드의 기록과 부팅은 미시험이다. 보드와 원본 이미지에는 접근하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `build/github-installer-za9__rj9/release.md` | `98422074bafde91cf88b6b5534ae29c51361fdbc124321e7cd54884c6c0b5555` |
+| `build/release-stable-lvnkk5z9/release.md` | `04e0197e2400fde01e363a70fa87bef4a8e55f5cacce53163f86f2db00f09eb7` |
+| `build/release-stable-lvnkk5z9/download/E850-DVS-installer.zip` | `578dcbb1949676bde43131410af996fe97d343f85e6bcacf8f656576eb095c5d` |
+| `build/release-stable-lvnkk5z9/download/E850-DVS-installer.zip.sha256` | `48c550d8a71e28460264c2d45ef3b8755e37c32b2db11c77408c16b645ead0c1` |
+| `README.md` | `acbc7841d564719f6e68e37b80f2102f17437540739a54a22b8b681110b21400` |
+| `docs/START_HERE_KO.md` | `cfa1a329e34496d26f76af1d9d2d77ea1bca9b46f7ffedfe9bf69beddf60b5aa` |
