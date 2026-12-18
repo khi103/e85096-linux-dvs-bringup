@@ -385,3 +385,86 @@ def correct(board,package,receipt,check,user_code,ssh,remote,cfg=None,out=None):
     code=(trial.telemetry()+values(RELEASE=FIRST,NEW=release,PANEL=panel,TOKEN=token,SIZE=len(data),
           SHA=digest,FILES=files,ARCHIVE=archive)+trial.TRUST+CHECK+INSPECT+staging.UNPACK+repair.SWAP+CORRECT)
     return acm.console(code,BOOT,'dvs-digit-install',check=check,timeout=110,j1_only=True)
+
+WINDOW='35ffdaadcac14c78b65dd57a632af3f7c2bc4b21a9441aecb55d94c236808ac2'
+HEAT_AUDIT=r'''
+def heat_audit(result):
+    result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
+    passive()
+    app=trusted_application()
+    sel=app.selector
+    run=app.RUN
+    current=app.installed(RELEASE)
+    result.update(current)
+    need(current==dict(phase='FAILED',generation=77,release=RELEASE,boot=EXPECTED_BOOT),'stop selection')
+    app.original(app.ROOT)
+    storage()
+    modules(json.loads((app.ROOT/'policy.json').read_bytes())['notes'],True)
+    unowned()
+    sel.safe(run,0o700)
+    p=app.props(app.SERVICE)
+    need(p['ActiveState']=='failed' and p['MainPID']=='0','service not idle')
+    files={}
+    for path in run.iterdir():
+        if path.name=='stopped-74':
+            sel.safe(path,0o700)
+            for child in path.iterdir():
+                sel.trusted(child)
+                files[path.name+'/'+child.name]=actual(child)
+        else:
+            sel.trusted(path)
+            files[path.name]=actual(path)
+    result['files']=files
+    err=json.loads((run/'failure.json').read_bytes())
+    need(err['at']=='LIVE' and err['boot']==EXPECTED_BOOT and
+         err['first']=='RuntimeError: temperature STOP LITTLE1' and
+         err['reason']=='kernel stop at 3046','unknown failure')
+    doc=json.loads((run/'status.json').read_bytes())
+    g=json.loads((run/'protection.json').read_bytes())
+    k=g['kernel']
+    result.update(stages=g['states'],peak=g['peak'],gap=g['max_gap_ms'],history=g['history'],
+        kernel={n:k[n] for n in ('last','hash','power','cis','dma','bytes','saved')},
+        buffers=doc['stats']['counters']['buffers'],view=doc['preview'],shown=doc['screen']['shown'],
+        elapsed_us=doc['stats']['counters']['elapsed_us'],compared=doc['screen']['renderer']['compared'],
+        card=doc['stats']['card'])
+    need(doc['start']==75 and doc['state']=='LIVE' and doc['boot']==EXPECTED_BOOT and
+         doc['release']==RELEASE and doc['stats']['verified'] and not doc['stats']['counters']['error']
+         and g['states'][-1] in (4,5) and k['last']==3046 and k['hash']==files['events.kmsg'] and
+         k['saved']==k['bytes'] and len(k['binding'])==5 and g['history'][3]==4,'last valid report')
+    fd=os.open('/dev/kmsg',os.O_RDONLY|os.O_NONBLOCK|os.O_CLOEXEC)
+    try:
+        os.lseek(fd,0,os.SEEK_SET)
+        last=0
+        rows=[]
+        for _ in range(20000):
+            try:
+                b=os.read(fd,65536)
+            except BrokenPipeError:
+                need(not rows,'lost overlap')
+                continue
+            except BlockingIOError:
+                break
+            m=KMSG.match(b)
+            s=int(m[2])
+            if s<3043:continue
+            need(s==3043+len(rows),'sequence')
+            t=m[4].decode(errors='replace')
+            if s<=3090:rows.append(b)
+            if s>3090:break
+            if BAD.search(t) or re.search('E850_DVS_|DMA off|is_ssx_video_close|NDONE|is_sensor_front_stop',t):
+                result.setdefault('tail',[]).append([s,t[:108]])
+            last=s
+        result['suffix']=[last,digest(b''.join(rows))]
+    finally:
+        os.close(fd)
+    passive()
+    result['end']=state(EXPECTED_BOOT)
+    result['full']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
+    need(result['full'][3]==4,'protection history')
+    return app
+'''
+
+
+def audit_heat(check=False):
+    code=trial.telemetry()+values(RELEASE=WINDOW)+trial.TRUST+CHECK+HEAT_AUDIT+'\nrun_checked(heat_audit,EXPECTED_BOOT)\n'
+    return acm.console(code,BOOT,'dvs-digit-status',check=check,timeout=46,j1_only=True)

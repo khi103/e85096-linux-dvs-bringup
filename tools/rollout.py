@@ -51,7 +51,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',
-         'digit-correct',*ICON_ACTIONS,
+         'digit-correct','digit-heat',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -646,6 +646,7 @@ def checkall():
     digit_update.deploy(None,package,receipt,True,user_code,ssh,remote)
     digit_update.correct(None,package,receipt,True,user_code,ssh,remote)
     digit_update.status(release,True)
+    digit_update.audit_heat(True)
     compile(isolated_panel(boot),'hidden-panel','exec')
     grepair.deploy(None,package,receipt,True,user_code,ssh,remote)
     compile(user_code(dc_check.READY,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=False),'ready','exec')
@@ -804,7 +805,7 @@ def run(action,out):
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
                 network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live',
-                                   'digit-ready','digit-install','digit-status','digit-panel','digit-correct'))
+                                   'digit-ready','digit-install','digit-status','digit-panel','digit-correct','digit-heat'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -841,6 +842,12 @@ def run(action,out):
         print(row,flush=True)
         result.update(row)
         acm.save(out,'success.json',(json.dumps(dict(result,action=action,at_ns=time.time_ns()))+'\n').encode())
+        return
+    if action=='digit-heat':
+        need(boot==digit_update.BOOT and board['active']['e850-dvs']=='failed','unexpected service')
+        result=digit_update.audit_heat()
+        print({k:v for k,v in result.items() if k not in ('boot','files','card','kernel')},flush=True)
+        need(result['ok'],'review protection audit')
         return
     if action=='digit-status':
         need(boot==digit_update.BOOT,'unexpected boot')
