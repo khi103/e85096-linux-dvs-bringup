@@ -10,16 +10,17 @@ import hardware_trial as trial
 import uart_text
 
 
-def run(packets):
+def run(packets,stop=680):
     now=0
     data=bytearray()
-    def tick(dt):
+    def tick():
         nonlocal now
-        now+=dt
+        now+=1
         if now in packets:
             data.extend(packets[now])
+        return now>=stop
     with contextlib.redirect_stdout(io.StringIO()):
-        trial.wait_for_boot(data,lambda:now,tick)
+        trial.wait_for_boot(data,lambda:True,tick)
     return now,trial.stream_stamps(data)
 
 
@@ -31,10 +32,10 @@ def main():
     start=msg(11,b'[@][0][CSI1][VC0][F2] DMA on [7/1/0]')
     stream=setup+start
     t,marks=run({2:header,55:setup,81:start[:-1],82:start[-1:]})
-    assert t==97 and len(marks)==11 and marks[-1]==55.1
-    assert run({})==(170,[])
-    assert run({3:header,10:setup})==(183,[])
-    assert run({169:header,330:stream})==(345,marks)
+    assert t==680 and len(marks)==11 and marks[-1]==55.1
+    assert run({})==(680,[])
+    assert run({3:header,10:setup})==(680,[])
+    assert run({390:header,650:stream})==(680,marks)
     assert trial.stream_stamps(stream.replace(b'[F2]',b'[F3]'))==marks
     for bad in (stream[:-1],stream+start,start+setup,stream.replace(b'F2',b'F4'),
                 stream.replace(b'7/1/0',b'8/1/0'),stream.replace(b'CSI1',b'CSI0'),
@@ -72,7 +73,7 @@ def main():
         else:
             raise AssertionError('unreviewed file accepted')
         assert run({1:wire,78:b'\r\n'+b''.join(msg(i,s) for i,s in
-               enumerate(trial.STREAM_MARKERS) if i>=4)+start})[0]==93
+               enumerate(trial.STREAM_MARKERS) if i>=4)+start})[0]==680
     print('UART_STREAM_HOST_OK first_dma_after_56s fragmented delayed absent duplicate bytes decoder')
 
 

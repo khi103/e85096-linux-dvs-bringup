@@ -2949,3 +2949,16 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `docs/evidence/dvs-power-20261218.txt` | `643976a79968d26fb498314102975ae5747e0b552d5e8c0eec5d8e87d3b745ff` |
 | `evidence-private/UART-20261218-1523/E850-DVS-boot.txt` | `d1e47fef9109ce0e785b78e6ce29b485e982a2df952ba360979f2b11f70983c1` |
 | `evidence-private/run-listen-boot-r_nfhu2j/serial.uart` | `83c23cc62a4ec56ccd60d71496732588e2868806b43daeca1ce32cf0e9d5ca7b` |
+
+## 2026-12-18 15:58~15:59 KST · 현장 부팅 수신의 자동 시간 종료 제거
+
+- 56초 제한에 이어 새로 설정했던 170·180초와 DMA 후 15초 자동 종료 역시 늦은 부팅 또는 긴 확인을 끊을 수 있었다. 현장 수신은 로컬 입력으로만 끝내고 FTDI 단선과 과다 입력, 중복 부팅, 표식 누락을 성공에서 제외했다. 다른 진단 모드의 상한은 그대로다.
+- `test_uart_stream.py --private`의 모의 시각 390초 U-Boot, 650초 전송, 680초 로컬 종료와 15:23 부분 수신 경계를 확인했다. `test_rollout.py`, `rollout.py --check` 통과. 장비에 쓰지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/hardware_trial.py` | `6717bf8b53a20acd1b5498c8af253c5e7e18b0e340fbfaca118ac68f255f9a9f` |
+| `tools/rollout.py` | `0971a5af19386025d4d547e90a805800f2b14efde981ef0ddb1199a21d07ee58` |
+| `tools/uart_receive.py` | `74f1417fdc7797254b4659f97b561f74aa62aaaa452602fe35d7595961bfdb89` |
+| `tests/test_uart_stream.py` | `5d60cf962b583b53c713a6a2bfa7ffff5b924a5bbbafcd1d495c1bd856471ef2` |
+| `docs/SCRIPT_ENGINEERING_KO.md` | `25c4661c77a5e7fb571faf80738c91a6c03e5cc1f3a3ef11aaf134bbc9abc52d` |

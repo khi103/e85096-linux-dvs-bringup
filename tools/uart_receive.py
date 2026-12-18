@@ -18,7 +18,7 @@ def need(test,detail):
 
 
 def main():
-    need(sys.argv[1:]==['--listen'] and sys.flags.isolated and sys.flags.dont_write_bytecode,
+    need(sys.argv[1:] in (['--listen'],['--attended']) and sys.flags.isolated and sys.flags.dont_write_bytecode,
          'use the RX-only launcher')
     path=Path('/dev/ttyUSB0')
     need(stat.S_ISCHR(path.lstat().st_mode),'FTDI char device')
@@ -54,8 +54,8 @@ def main():
             if 0 in ready:
                 need(os.read(0,1)==b'Q','listener control EOF')
                 break
-            # 170 s for physical power, then at most 180 s for service startup.
-            need(time.monotonic()-start<375,'FTDI deadline')
+            if sys.argv[1]=='--listen':
+                need(time.monotonic()-start<375,'FTDI deadline')
     finally:
         if old is not None:
             termios.tcsetattr(fd,termios.TCSANOW,old)

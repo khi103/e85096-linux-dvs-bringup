@@ -23,13 +23,13 @@ HERE=Path(__file__).resolve().parent
 
 
 @contextmanager
-def receive(out):
+def receive(out,*,attended=False):
     """Child opens only ttyUSB0 O_RDONLY. The WSL root identity is for fuser and FTDI."""
     helper=HERE/'uart_receive.py'
     need(helper.resolve(strict=True)==helper and os.environ.get('WSL_DISTRO_NAME')=='Ubuntu-24.04',
          'local WSL receiver identity')
     cmd=['wsl.exe','--distribution','Ubuntu-24.04','--user','root','--exec','/usr/bin/python3',
-         '-IB',str(helper),'--listen']
+         '-IB',str(helper),'--attended' if attended else '--listen']
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     data=bytearray()
     errors=[]
@@ -52,7 +52,7 @@ def receive(out):
              proc.stdout.readline().strip()==b'E850_RX_READY','FTDI admission')
         thread.start()
         started=True
-        yield data
+        yield (data,thread.is_alive) if attended else data
     finally:
         try:
             if proc.poll() is None:
@@ -341,28 +341,40 @@ def stream_stamps(capture):
     return found if len(found)==len(STREAM_MARKERS)+1 else []
 
 
-def wait_for_boot(data,clock=time.monotonic,pause=time.sleep):
-    """Observe a cold boot and its first stream. Never send anything to the tty."""
-    limit=clock()+170
-    seen=drain=None
+def console_finish():
+    if not select.select([sys.stdin],[],[],.25)[0]:
+        return False
+    line=sys.stdin.readline()
+    need(line,'local terminal disconnected')
+    return line.strip()=='finish'
+
+
+def wait_for_boot(data,alive,finish=console_finish):
+    """An attended log ends on a local command, never on elapsed boot time."""
     previous=-1
-    while clock()<limit:
+    announced=set()
+    while True:
+        need(alive(),'receiver ended unexpectedly')
         if len(data)!=previous:
             capture=bytes(data)
             previous=len(capture)
-            need(len(capture)<=4000000 and capture.count(b'U-Boot 2026.01-dirty')<=1,
+            need(previous<=4000000 and capture.count(b'U-Boot 2026.01-dirty')<=1,
                  'oversize or repeated boot')
-            if seen is None and b'U-Boot 2026.01-dirty' in capture:
-                seen=clock()
-                limit=seen+180
-                print('BOOT_OBSERVED',flush=True)
-            if seen is not None and drain is None and b' DMA on [' in capture:
-                if stream_stamps(capture):
-                    drain=clock()+15
-                    print('DVS_DMA_ON_OBSERVED',flush=True)
-        if drain is not None and clock()>=drain:
-            break
-        pause(.25)
+            for tag,needle in (('BOOT',b'U-Boot 2026.01-dirty'),('KERNEL',b'Starting kernel ...'),
+                               ('TMU',b'E850_TMU_INIT COMPLETE read-only'),
+                               ('PORT',STREAM_MARKERS[3]),('CIS',STREAM_MARKERS[4]),
+                               ('STREAM',STREAM_MARKERS[-1]),('DMA',b' DMA on ['),
+                               ('POWER_DOWN',b'reboot: Power down')):
+                if tag not in announced and needle in capture:
+                    announced.add(tag)
+                    print('RX_SEEN',tag,previous,flush=True)
+            if 'DMA' in announced and 'ORDER' not in announced:
+                stamps=stream_stamps(capture)
+                if stamps:
+                    announced.add('ORDER')
+                    print('DVS_DMA_ON_OBSERVED',stamps[-1],flush=True)
+        if finish():
+            return
 
 
 def uart_proof(capture):

@@ -980,17 +980,20 @@ def run(action,out):
         options(False,network=True)
         with (out.parent/'board.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            with trial.receive(out) as data:
-                print('PASSIVE_RX_ONLY',flush=True)
-                if action=='listen-only':
+            if action=='listen-only':
+                with trial.receive(out) as data:
+                    print('PASSIVE_RX_ONLY',flush=True)
                     time.sleep(10)
-                else:
-                    trial.wait_for_boot(data)
+            else:
+                need(sys.stdin.isatty(),'attended local terminal required')
+                with trial.receive(out,attended=True) as (data,alive):
+                    print('PASSIVE_RX_ONLY waiting for local finish',flush=True)
+                    trial.wait_for_boot(data,alive)
         if action=='listen-boot':
             trial.uart_proof(bytes(data))
             times=trial.stream_stamps(bytes(data))
-            print('BOOT_UART_VERIFIED', 'DVS_DMA_ON' if times else 'NO_COMPLETE_STREAM_RECORD',
-                  times[-1:] if times else [],flush=True)
+            need(times,'NO_COMPLETE_STREAM_RECORD')
+            print('BOOT_UART_VERIFIED DVS_DMA_ON',times[-1],flush=True)
             return
         print('DIAGNOSTIC_ONLY',len(data),'bad',bool(shutdown_observer.BAD.search(data)),
               'down',bool(shutdown_observer.MARKERS[-1].search(data)),flush=True)
