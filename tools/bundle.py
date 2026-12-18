@@ -20,7 +20,7 @@ import ram_profile as ram
 import selector
 import pipeline
 
-DRIVER='413872e883756fd92cf60c8a53d33b54946c0fa2581d0628e41fb6660e1e4e8c'
+DRIVER='feb0e73dfd8586ca43abc7e3e6f1fb5f64f5240640bc65d470472a5024ba2e8e'
 NATIVE='bd12184ade527a46da5870bef6304ac4895bafa44c75ea0a3bf085cdc4fdc5a4'
 AUTH='eadd3962ab87ac9a3b4b70cd18880d9ba3e3557169e40f99b2a0cdf818a0d632'
 OV_POWER='/opt/e850-power/e850-power.py'

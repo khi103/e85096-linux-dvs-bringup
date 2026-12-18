@@ -67,6 +67,16 @@ static unsigned run(u32 start, unsigned seq)
 int main(void)
 {
 	unsigned pairs = 0;
+	for (int mode=0; mode<=1; ++mode) {
+		assert(!dvs_dq_error(mode, 0));
+		assert(dvs_dq_error(mode, -EAGAIN) == !mode);
+		assert(dvs_dq_error(mode, -EIO));
+		assert(dvs_dq_error(mode, -EINVAL));
+		assert(dvs_dq_error(mode, -EPIPE));
+		for (unsigned outstanding=0; outstanding<4; ++outstanding)
+			assert(dvs_cancel_pending(mode, outstanding&1, outstanding&2) ==
+			       (!mode && outstanding!=0));
+	}
 	for (unsigned seq=0; seq<256; ++seq)
 		pairs += run(UINT32_MAX-17,seq);
 	assert(!dvs_can_arm(0,true,false,false,0,0xfff00000));

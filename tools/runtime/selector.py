@@ -131,6 +131,27 @@ def check_heartbeat(before):
     need(tick['selection']==before and 0<=time.monotonic()-tick['clock']<4,'standby heartbeat')
 
 
+def reviewed_start(before):
+    """Consume a short-lived local approval for an already fitted, tested sensor."""
+    request=RUN/'field.json'
+    with locked():
+        safe(RUN,0o700)
+        trusted(request)
+        approval=json.loads(request.read_bytes())
+        need(before==load() and before['phase']=='READY' and before['boot']==boot_id() and
+             before['release']==manifest() and before['generation']==18 and
+             approval['ready']==before and approval['status']==actual(RUN/'status.json') and
+             0<=time.monotonic()-approval['time']<10 and not (RUN/'failure.json').exists(),
+             'stale field approval')
+        check_heartbeat(before)
+        # A loss of power at either step leaves no ARMED state for another boot.
+        request.unlink()
+        directory_sync(RUN)
+        current=dict(before,phase='STARTING',generation=before['generation']+1)
+        atomic(STATE/'selection.json',current)
+        return current
+
+
 def poweroff_confirmed(poweroff):
     """Called only after both checks and the authenticated desktop OFF token."""
     from protection import cis, idle, modules, rail_path, state, unowned

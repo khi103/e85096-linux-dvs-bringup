@@ -19,6 +19,7 @@ PINS = {
     "is-groupmgr.c": "bb7b90b4504cf6b05582e206c7d03c66afbcae7d04a7d488a0cf6f92c0af1ed5",
     POWER: "4ade6bc0a1863976287a3d1dc9a0fba03731e1fd4ac0b291c90b2e3b046b04aa",
     "is-video.c": "a51d73cb7ebc8b3773d7aba514f7a85b6f81cfb5fddad5e2cd2c3a35b6d1f49f",
+    "is-video-ssvc0.c": "afdcc656309a08215d9312aeb206e2cb2d37facfc9a36be5a36bdc9418be7992",
     "is-device-ischain.c": "f7c1bdb31c34b3566301dadbab4ff3242938bf25b410c59592453ee6d6fb6077",
     "Makefile": "f3ccdd324d47f43cd3c59c6709a1eae1687d065701ef418ca8f049ba931dd1b4",
     "is-dt.c": "38853024665948eab11e2e9389629db69f36e38bc7be9c18315d261a8bf4ae56",
@@ -199,12 +200,40 @@ static ulong dvs_waiting_line(struct is_frame *frame, void *data)
 
 
 def modify(name, src):
+    if name in ('is-video.c', 'is-video-ssvc0.c'):
+        # Both callers pass O_NONBLOCK in the argument named "blocking".
+        if name == 'is-video.c':
+            anchor = 'int is_video_dqbuf('
+            old = '\t\tmverr("vb2_dqbuf is fail(%d)", vctx,  video, ret);'
+            src = once(src, old, '\t\tif (dvs_dq_error(blocking, ret))\n\t'+old)
+        else:
+            anchor = 'static int is_ssxvc0_video_dqbuf('
+            old = 'if (ret)\n\t\tmerr("dqbuf is fail(%d)", device, ret);'
+            src = once(src, old, old.replace('if (ret)', 'if (dvs_dq_error(blocking, ret))'))
+        return once(src, anchor, '#include "dvs-queue.h"\n\n'+anchor)
     if name in ("is-device-sensor_v2.c", "is-device-csi_v4.c", "is-groupmgr.c"):
         anchor = '#include "is-core.h"'
         src = once(src, anchor, anchor + '\n#include "dvs-queue.h"')
     if name == "is-device-sensor_v2.c":
         return stream_sensor(src)
     if name == "is-groupmgr.c":
+        # After STREAMOFF the sensor can no longer return a shot credit at FEND.
+        # Latch cancellation before releasing any actual, quiescent RAW frame.
+        anchor = 'device = group->device;\n\n\tretry = 150;\n\twhile (--retry && framemgr->queued_count[FS_REQUEST]) {'
+        src = once(src, anchor, '''device = group->device;
+
+	if (head == group && group->slot == GROUP_SLOT_SENSOR &&
+	    group->id == GROUP_ID_SS1 && group->sensor == device->sensor &&
+	    e850_raw_sensor_only(group->sensor) &&
+	    dvs_cancel_pending(test_bit(IS_SENSOR_FRONT_START, &group->sensor->state),
+			       framemgr->queued_count[FS_REQUEST],
+			       framemgr->queued_count[FS_PROCESS])) {
+		set_bit(IS_GROUP_FORCE_STOP, &group->state);
+		is_sensor_group_force_stop(group->sensor, group->id);
+	}
+
+	retry = 150;
+	while (--retry && framemgr->queued_count[FS_REQUEST]) {''')
         return span(src, "/* One pending shot credit,", "\n\t\t\t}",
                     '''/* Only one new VC0 address is programmed per line IRQ. */
 				group->init_shots = 1;

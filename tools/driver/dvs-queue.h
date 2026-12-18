@@ -9,6 +9,16 @@
 #define DVS_LEADERS 3
 #define DVS_PAYLOAD (8192U * 128U)
 
+static inline bool dvs_dq_error(bool nonblock, int result)
+{
+	return result && (!nonblock || result != -EAGAIN);
+}
+
+static inline bool dvs_cancel_pending(bool front, bool requests, bool processing)
+{
+	return !front && (requests || processing);
+}
+
 static inline bool dvs_new_request(bool leader, bool issued)
 {
 	return leader && !issued;

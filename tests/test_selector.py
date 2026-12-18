@@ -121,6 +121,36 @@ def fake_installer(s,stage):
     return m
 
 
+def test_field(s):
+    s.STATE.mkdir(mode=0o700)
+    s.RUN.mkdir(mode=0o700)
+    ready=dict(phase='READY',boot=B1,generation=18,release=B2)
+    s.manifest=lambda:B2
+    s.boot_id=lambda:B1
+    s.atomic(s.STATE/'selection.json',ready)
+    s.atomic(s.RUN/'status.json',dict(state='TESTED'))
+    ticket=s.RUN/'field.json'
+    s.atomic(s.RUN/'heartbeat.json',dict(selection=ready,clock=s.time.monotonic()))
+    proof=dict(ready=ready,status=s.actual(s.RUN/'status.json'),time=s.time.monotonic())
+    for bad in (dict(proof,status=B0),dict(proof,time=0),dict(proof,ready=dict(ready,boot=B3))):
+        s.atomic(ticket,bad)
+        reject(lambda:s.reviewed_start(ready),'stale field')
+        assert s.load()==ready
+    s.atomic(ticket,proof)
+    for phase in ('HOLD','FAILED','TESTED','ARMED','STOPPED'):
+        wrong=dict(ready,phase=phase)
+        s.atomic(s.STATE/'selection.json',wrong)
+        reject(lambda:s.reviewed_start(wrong),'stale field')
+    s.atomic(s.STATE/'selection.json',ready)
+    start=s.reviewed_start(ready)
+    assert start==dict(ready,generation=19,phase='STARTING') and not ticket.exists()
+    assert s.choose(start,B3,B2)=='HOLD'
+    s.atomic(ticket,proof)
+    reject(lambda:s.reviewed_start(ready),'stale field')
+    live=s.update(start,'LIVE',B1)
+    assert s.update(live,'STOPPED',B1)['generation']==21
+
+
 def verify_host(m,s):
     # Only systemd's local parser. No daemon, bus calls, system unit installation or startup.
     for unit in ('e850-access.service','e850-debug-kinfo.service','e850-wifi.service',
@@ -183,6 +213,8 @@ def test_install(s,base,z,interrupt=False):
 
 def main():
     folder=Path(sys.argv[1])
+    with tempfile.TemporaryDirectory() as d:
+        test_field(fake_files(Path(d)))
     with tempfile.TemporaryDirectory() as d:
         test_state(fake_files(Path(d)))
     with zipfile.ZipFile(folder/'install.zip') as z:

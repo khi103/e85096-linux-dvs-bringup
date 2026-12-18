@@ -148,6 +148,12 @@ def standby(guard,shutdown,screen_ready):
         need(data['phase'] in ('TESTED','READY','STOPPED') and data['boot']==guard.boot,
              'standby selection changed')
         selector.atomic(RUN/'heartbeat.json',dict(selection=data,clock=time.monotonic()))
+        if data['phase']=='READY' and (RUN/'field.json').exists() and not shutdown.is_set():
+            guard.checkpoint()
+            protect.idle(guard.rail)
+            protect.unowned()
+            need(protect.cis()==0,'prior transfer')
+            return selector.reviewed_start(data)
         return data
 
     if screen_ready and not shutdown.is_set():
@@ -155,6 +161,8 @@ def standby(guard,shutdown,screen_ready):
             screen=pipeline.Screen(Idle(),link,guard)
             while not shutdown.is_set() and not link.stopped:
                 data=pulse()
+                if data['phase']=='STARTING':
+                    return data
                 if data['phase']=='ARMED':
                     break
                 approved=data['phase']=='READY'
@@ -163,7 +171,9 @@ def standby(guard,shutdown,screen_ready):
                 screen.message('READY' if approved else 'STANDBY',hint)
                 shutdown.wait(1)
     while not shutdown.is_set():
-        pulse()
+        data=pulse()
+        if data['phase']=='STARTING':
+            return data
         shutdown.wait(1)
 
 
@@ -233,7 +243,15 @@ def main():
                 save(dict(state='TESTED',result=result,protection=guard.summary()))
                 change('TESTED')
                 print('E850_DVS_PASSIVE_TEST_PASS',flush=True)
-            else:
+                resumed=standby(guard,shutdown,True)
+                if resumed is None:
+                    return
+                current=resumed
+                need(not stop.is_set() and current['phase']=='STARTING','field cancelled')
+                with guard.lock:
+                    guard.profile='LIVE'
+                guard.checkpoint()
+            if current['phase']=='STARTING':
                 def publish(report):
                     if current['phase']=='STARTING':
                         change('LIVE')
@@ -246,7 +264,7 @@ def main():
                 save(result)
                 change('STOPPED')
                 print('E850_DVS_STREAM_STOPPED',flush=True)
-            standby(guard,shutdown,trial)
+            standby(guard,shutdown,False)
     except BaseException as e:
         traceback.print_exc()
         previous=selector.load()

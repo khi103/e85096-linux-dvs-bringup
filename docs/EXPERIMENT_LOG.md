@@ -802,3 +802,38 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-status-_vxgxb0w/revision` | `6438d9090789a6b7f524627d4fd2dc5d0fc2fd5e04d39433bee58dd347540ad8` |
 | `evidence-private/run-status-_vxgxb0w/success.json` | `c6eaf0453d48918f6d7763b7935005491fe89fac4e6513d9cdc91614c890c937` |
 | `evidence-private/dvs-status-hrkfc8t9/result.json` | `5fd1adffe6866bd9fd379a05365a4634cba15a2475d904afc3226b75b91c891c` |
+
+## 2026-12-18 10:41~10:48 KST · PC 연결 복구와 비차단 대기·중단 처리 교정
+
+- `--resume-viewer`에서 기존 실행기의 단일 실행 잠금과 파일을 확인하고 뷰어 1개를 관찰했다. `--history`는 미발행 코드 검사에서 멈춰 원격 명령은 실행되지 않았다.
+- 첫 전송 때 VC0의 -11 대기 로그가 실제 감시 중단으로 이어졌다. SS1과 동일하게 O_NONBLOCK에서만 대기 로그를 내지 않는다. 원본 poll은 이미 EPOLLERR를 구분한다. 프런트가 정지한 단독 SS1에서 기존 강제 정리 함수의 CSI 및 DMA 소유권 검사를 유지하고, 프레임 반환 전에 취소를 설정했다. 커널 오류 감시 규칙과 DVFS·TMU·PMIC·CRC 보호는 바꾸지 않았다.
+- 큐 256순서 262144쌍과 비차단 오류 구분, ARM64 모듈 3개 ABI·CRC와 DTB 일치, 이전에 검토한 미사용 RGB 보조 함수 경고 8개 일치. 새 패키지에서 바뀐 6개 파일은 모듈 3개와 정책 지문, 부팅 서비스와 선택기다. 모의 선택·회수·전송·화면·실물 보고서 오류 주입과 제어기 정적 검사를 통과했다. 실제 배치 전 단계다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/build_pablo.py` | `86629e889bb0164c2a6071ed7639b675c65adb6473939cf82b270d198243ab2b` |
+| `tools/driver/dvs-queue.h` | `959f8cc658c0f8e2755a9170845c7d67a0fe608fe5c258091ca11b31d0f801b5` |
+| `tools/bundle.py` | `6d27790681c60e7430ccfa5c45b526220c5d6d4e86c7c52e47e025a070ca0b22` |
+| `tools/field_repair.py` | `8cbc9839f66a10025994aaea9811f03b5136b871f45c0b687cdd8886722f899b` |
+| `tools/rollout.py` | `b40bf829b04d0f10191e628585587d564c45fbfac44bf6cbac1787f8c698d387` |
+| `tools/hardware_trial.py` | `7db3f252a4e9af09945bccd13eaacc5c2f9052bf0186730288cf8c4f82c3052e` |
+| `tools/runtime/boot.py` | `0bf5b437c5e78aa4dcdf170f311fc38cc2ba35a4ea8d7a3b1e24a504c5cc3c90` |
+| `tools/runtime/selector.py` | `2acb22ed45bfa0c35089e52414c0361a6fd783babb0d5aef16d36bcd6e1375a5` |
+| `tools/sensor_report.py` | `cc11b7427da173796371ca1432cc1d1b4f6a08866011652a51ca7adfe00309bd` |
+| `tests/queue.c` | `a198ba028d9c503a75d121735f8a09fffb4538e75ddf4d19e537b8b1c879442a` |
+| `tests/test_selector.py` | `76d85df2246f58ac282f5f3376c619da9a69c95ff0aacedf1551d72ce3cc5245` |
+| `build/driver-6js411ip/inputs.json` | `d656404ee5e35c4d809c36be5917a746ca0f4cb73ce985714d6fa5d2d14d210a` |
+| `build/driver-6js411ip/modules.json` | `feb0e73dfd8586ca43abc7e3e6f1fb5f64f5240640bc65d470472a5024ba2e8e` |
+| `build/driver-6js411ip/sources.json` | `58551ce00889c1a331da4bd646f570e5e5379ff007c3e0e735124a9138a199c8` |
+| `build/driver-6js411ip/e850-dvs-ports.ko` | `ddda6b37841b042ec2d60195ca7df9455b800c8f81ccc4fe5a8502b6e321bbd1` |
+| `build/driver-6js411ip/fimc-is.ko` | `c21790689e8f68325376f8d903fffdd70a8e21cf418a921d67ffc8b2f9b7cafe` |
+| `build/driver-6js411ip/is-cis-s5krc1s.ko` | `cf1b63c4b3d41ea3c84f7bc456a3908a156e22c47e42290651b059cb26d1f99d` |
+| `build/driver-6js411ip/ports.dtb` | `3367578bdbf5843861af19d22320011261f5dc3e2b25265cde857d8c26110a99` |
+| `build/driver-6js411ip/pablo.err` | `308a832d944c168aa507227303d5c1911d1493f430171dfc8a62589a7a809f5d` |
+| `build/delivery-2jehlf5d/install.zip` | `33f02b6a528678845d60456cd5342488e3d9ede7a74a804143aa981ab8ea57c7` |
+| `build/delivery-2jehlf5d/receipts.json` | `9d8eb7b49f2ba5a6bee68b2b052744b7457635950c0eaef26ccb6b6b82b8203c` |
+| `build/delivery-2jehlf5d/replay.zip` | `3017041d8f2dc584cd85a1bd9219dfa80941f5a97f1f1cfde4e842225054348c` |
+| `evidence-private/run-resume-viewer-yde95wd5/err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-resume-viewer-yde95wd5/out` | `4e0e12521ea6dba09e65b80058fe1ee5db41e088d97cc9ecea7e85539607c7a5` |
+| `evidence-private/run-resume-viewer-yde95wd5/resume.ps1` | `cb136167f889b69d89af28200d5041b218aa463432a987b8e37c315dc1f0d1d3` |
+| `evidence-private/run-resume-viewer-yde95wd5/revision` | `27661a4a082f31933b09145c7a6df485dbd50bf8c8cf928adfb016be644dbd83` |
