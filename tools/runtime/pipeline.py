@@ -26,8 +26,8 @@ PROOFS=(19,43,67,91,115,139,163,187)
 
 
 class Engine:
-    def __init__(self,lib,guard,simulated):
-        self.decoder=decoder.Decoder(lib)
+    def __init__(self,lib,guard,simulated,parser=None):
+        self.decoder=parser if parser is not None else decoder.Decoder(lib)
         self.classifier=motion.Motion(lib)
         self.guard=guard
         self.simulated=simulated
@@ -257,7 +257,7 @@ class Analysis:
     def __init__(self,process,stop):
         self.process=process
         self.stop=stop
-        self.queue=queue.Queue(32)
+        self.queue=queue.Queue(64)
         self.error=None
         self.cancel=threading.Event()
         self.worker=threading.Thread(target=self.run,name='DVS decode',daemon=True)
@@ -295,7 +295,8 @@ class Analysis:
         self.peak=max(self.peak,self.queue.qsize())
 
     def stats(self):
-        return dict(peak=self.peak,delay_us=self.delay//1000,interval_us=self.interval//1000)
+        return dict(peak=self.peak,delay_us=self.delay//1000,interval_us=self.interval//1000,
+                    bands=4)
 
     def __enter__(self):
         self.worker.start()
@@ -316,17 +317,17 @@ class Analysis:
 
 
 def test_queue(guard,lib,stop):
-    """Full RAW8 rows, two events per group, one scan per row. No device access."""
+    """Full RAW8 rows with 4 events per group. No device access."""
     import struct
-    body=b''.join(struct.pack('>II',1<<26|i%960,1<<31|(i%90)<<18|0x0201)
+    body=b''.join(struct.pack('>II',1<<26|i%960,1<<31|(i%90)<<18|0x0603)
                   for i in range(1022))+struct.pack('>I',1<<26)
-    engine=Engine(lib,guard,True)
+    engine=Engine(lib,guard,True,decoder.Parallel(lib))
     def process(payload,tag,drain):
         need(engine.decoder.metrics()['buffers']==tag and not drain,'FIFO order')
         for _ in engine.feed(payload):
             guard.check()
     start=time.monotonic()
-    with Analysis(process,stop) as fifo:
+    with engine.decoder, Analysis(process,stop) as fifo:
         for tag in range(32):
             guard.check()
             need(not stop.is_set(),'queue test cancelled')
@@ -336,9 +337,9 @@ def test_queue(guard,lib,stop):
                 rows.append(struct.pack('>II',2<<26|ref,2<<26|1<<23|sub)+body+
                             struct.pack('>I',3<<26|(i%256)<<11))
             fifo.submit(b''.join(rows),tag,False)
-            stop.wait(max(0,start+(tag+1)*.063232-time.monotonic()))
+            stop.wait(max(0,start+(tag+1)*.033-time.monotonic()))
     metrics=engine.decoder.metrics()
-    need(fifo.count==metrics['buffers']==32 and metrics['on']==metrics['off']==1022*4096 and
+    need(fifo.count==metrics['buffers']==32 and metrics['on']==metrics['off']==2*1022*4096 and
          metrics['words']==8388608 and metrics['ends']==4096 and not metrics['error'] and
          not guard.records.power and not guard.records.dma and not guard.records.transitions,
          'dense stream proof')
@@ -347,9 +348,9 @@ def test_queue(guard,lib,stop):
 
 
 def physical(guard,lib,screen,stop,save):
-    engine=Engine(lib,guard,False)
+    engine=Engine(lib,guard,False,decoder.Parallel(lib))
     updated=0.
-    with Latest(screen,stop) as latest:
+    with engine.decoder, Latest(screen,stop) as latest:
         def consume(payload,tag,draining):
             nonlocal updated
             for frame in engine.feed(payload,tag,draining):

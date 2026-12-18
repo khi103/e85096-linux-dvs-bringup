@@ -122,7 +122,7 @@ def reject(lib, buffers, index, pos, bad, reason):
 def arm(tape, windows):
     library = ROOT/'build/exercises/arm.so'
     fingerprint = hashlib.sha256(library.read_bytes()).hexdigest()
-    assert fingerprint == 'bd12184ade527a46da5870bef6304ac4895bafa44c75ea0a3bf085cdc4fdc5a4'
+    assert fingerprint == '4305fcefdfb0fbd67441cff8b3aed904a59f1e2c3bcf05db7e68ef7782598379'
     with tempfile.TemporaryDirectory(dir=ROOT/'build') as directory:
         executable = Path(directory)/'check-stream'
         subprocess.run(['aarch64-linux-gnu-gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
@@ -191,6 +191,12 @@ def main():
         arm(tape, ref.edge // 60000 - 1)
         print('SYNTHETIC_ARM sha256=' + digest.hexdigest(), 'oracle=' + hashlib.sha256(tape).hexdigest())
         return
+    scalar=decoder.Decoder(lib)
+    with decoder.Parallel(lib) as parallel:
+        for i,block in enumerate(buffers):
+            assert parallel.feed(block)==scalar.feed(block),('band plane',i)
+            assert parallel.metrics()==scalar.metrics(),('band counters',i)
+            assert parallel.verified()==scalar.verified()
     index, pos = at_last[0]
     reject(lib, buffers, index, pos, 0x088003e8, 'sub-time')
     reject(lib, buffers, index, pos, 0x00800000, 'unknown-packet')

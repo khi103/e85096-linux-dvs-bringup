@@ -22,6 +22,8 @@ struct stream;
 typedef int (*dvs_sink)(const struct stream *, uint64_t, void *);
 size_t dvs_size(void);
 void dvs_init(struct stream *);
+int dvs_band(struct stream *, unsigned);
+int dvs_collect(unsigned, const unsigned char *, const unsigned char *, unsigned char *, unsigned char *);
 void dvs_bind(struct stream *, dvs_sink, void *);
 void dvs_clear(struct stream *);
 int dvs_feed(struct stream *, const unsigned char *, size_t);

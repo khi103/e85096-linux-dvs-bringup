@@ -139,7 +139,7 @@ def reviewed_start(before):
         trusted(request)
         approval=json.loads(request.read_bytes())
         need(before==load() and before['phase']=='READY' and before['boot']==boot_id() and
-             before['release']==manifest() and before['generation'] in (18,25) and
+             before['release']==manifest() and before['generation'] in (18,25,32) and
              approval['ready']==before and approval['status']==actual(RUN/'status.json') and
              0<=time.monotonic()-approval['time']<10 and not (RUN/'failure.json').exists(),
              'stale field approval')
@@ -167,7 +167,7 @@ def poweroff_confirmed(poweroff):
     unowned()
     modules(json.loads((ROOT/'policy.json').read_bytes())['notes'],True)
     idle(rail_path())
-    need(cis()==(0 if data['phase']=='READY' and data['generation']!=25 else 5),'CIS not at rest')
+    need(cis()==(0 if data['phase']=='READY' and data['generation'] not in (25,32) else 5),'CIS not at rest')
     check_heartbeat(data)
     armed=update(data,'ARMED',boot)
     try:

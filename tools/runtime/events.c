@@ -8,11 +8,15 @@
 #define WINDOW_US 60000U
 #define GROUPS (SENSOR_Y / 8)
 
-typedef unsigned char plane[SENSOR_X+2][GROUPS+2];
+/* Two padding bytes after the last group keep each neighborhood read in bounds. */
+typedef unsigned char plane[SENSOR_X+2][GROUPS+3];
+enum { BANDS=4, COLUMNS_PER_BAND=SENSOR_X/BANDS };
+_Static_assert(SENSOR_X % (6*BANDS)==0, "both output planes must align at band boundaries");
 
 struct stream {
     uint64_t m[METRICS];
     uint32_t ref, col, slot;
+    unsigned begin, end;
     uint64_t boundary;
     dvs_sink sink;
     void *user;
@@ -31,6 +35,30 @@ void dvs_init(struct stream *s)
 {
     memset(s, 0, sizeof *s);
     s->boundary = WINDOW_US;
+    s->end = SENSOR_X;
+}
+
+int dvs_band(struct stream *s, unsigned band)
+{
+    if (!s || band>=BANDS || s->m[BUFFERS] || s->m[ERROR]) return -1;
+    s->begin = band*COLUMNS_PER_BAND;
+    s->end = s->begin+COLUMNS_PER_BAND;
+    return 0;
+}
+
+int dvs_collect(unsigned band, const unsigned char *map, const unsigned char *grid,
+                unsigned char *out, unsigned char *bins)
+{
+    if (band>=BANDS || !map || !grid || !out || !bins) return -1;
+    for (unsigned y=0; y<FRAME_Y; ++y) {
+        size_t at=y*FRAME_X+band*(FRAME_X/BANDS);
+        memcpy(out+at, map+at, FRAME_X/BANDS);
+    }
+    for (unsigned y=0; y<2*INPUT_Y; ++y) {
+        size_t at=sizeof(uint32_t)*(y*INPUT_X+band*(INPUT_X/BANDS));
+        memcpy(bins+at, grid+at, sizeof(uint32_t)*(INPUT_X/BANDS));
+    }
+    return 0;
 }
 
 void dvs_bind(struct stream *s, dvs_sink fn, void *user)
@@ -53,7 +81,13 @@ static inline uint32_t word_at(const unsigned char *p)
 
 static inline unsigned neighborhood(const unsigned char *p)
 {
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    uint32_t window;
+    memcpy(&window, p-1, sizeof window);
+    return (window >> 7) & 1023u;
+#else
     return (p[-1] >> 7) | ((unsigned)*p << 1) | ((unsigned)(p[1]&1) << 9);
+#endif
 }
 
 static inline unsigned supported(const struct stream *s, unsigned x, unsigned y)
@@ -81,6 +115,11 @@ static inline int emit(struct stream *s, unsigned base, unsigned mask, unsigned 
         return CLEAN;
     }
     unsigned x = s->col;
+    if (x < s->begin || x >= s->end) {
+        /* Each neighbor contributes its raw history but never a second event. */
+        s->recent[s->slot][x+1][base+1] |= (unsigned char)mask;
+        return CLEAN;
+    }
     unsigned neighbors = supported(s, x, base+1) | (mask << 1);
     s->recent[s->slot][x+1][base+1] |= (unsigned char)mask;
     while (mask) {
@@ -126,7 +165,7 @@ static int sub_time(struct stream *s, uint32_t sub)
         unsigned slot = (unsigned)((s->m[ELAPSED_US]/1000) & 1);
         if (s->slot != slot) {
             s->slot = slot;
-            memset(s->recent[slot], 0, sizeof s->recent[slot]);
+            memset(s->recent[slot]+s->begin, 0, (s->end-s->begin+2)*sizeof s->recent[slot][0]);
         }
         if (s->sink && s->m[ELAPSED_US] >= s->boundary) {
             if (s->sink(s, s->boundary, s->user))
@@ -146,6 +185,8 @@ static int sub_time(struct stream *s, uint32_t sub)
 static inline int packet(struct stream *s, uint32_t w)
 {
     if (w & 0x80000000U) {
+        if (s->have_column && s->have_time && (s->col+1<s->begin || s->col>s->end))
+            return CLEAN;
         unsigned base = (w>>18)&127U, offset = (w>>26)&31U;
         int rc = emit(s, base, w&255U, offset ? ((w>>16)&1U) : 0U);
         if (rc != CLEAN)

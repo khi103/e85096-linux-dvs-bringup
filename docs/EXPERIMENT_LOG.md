@@ -911,3 +911,37 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-fault-log-q_j1rt25/fault.out` | `1301cd951c0f88bdbf75af70ae5e09d2717542c921005236c322ba4e2760128b` |
 | `evidence-private/dvs-field-audit-zisa8w6g/result.json` | `c4ef439655c0ca47f2f649ccc8df93e29503b61ec62255a95771add14185e904` |
 | `evidence-private/dvs-status-9chv7wsi/result.json` | `007f7babcc8c8a9d87670f3a43a6dd3fc01647faa1452b2c65d5009cba059d2b` |
+
+## 2026-12-18 11:04~11:09 KST · 실물 지연 분석과 네 구역 병렬 해석
+
+- 이번 실행만 분리한 기록에서도 정리 전 원래 예외 문구는 보존되지 않았다. 완료 버퍼가 쌓인 앞선 실패와 달리 이번에는 분석 지연이 0.95초에 이르렀다. 960열을 240열씩 나누고 인접 경계 1열은 이력만 유지한다. 각 구역에서 동일하게 스캔과 행·프레임 순서를 확인하고 소유 열의 이벤트만 합산한다. 실제 수신 스레드와 화면 스레드를 유지했다. 최대 64개를 넘으면 수신 자료를 버리지 않고 중단한다. 기존 드라이버, 장치 구성과 보호 코드는 그대로다.
+- 합성 이벤트 1162427개를 PC에서 독립 기준과 기존 단일 해석, 새 병렬 해석으로 대조했다. ARM64 에뮬레이터는 같은 자료의 단일 해석을 검사했다. 호스트 임시 파일의 시간 불일치로 만료 시험이 다른 조건까지 가린 것을 확인하여 모의 시계를 해당 파일 기준으로 고정했다. 실제 보드의 보고서 만료 검사는 그대로다. 183개 회수와 74건의 오류 주입, 모의 전원 주기와 선택기 시험을 통과했다. 이전 라이브러리 두 개를 별도 보존했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/dvs-field-audit-1hr7gkgu/result.json` | `b76168339e7fb03b85b2712155e8fde93f9e219fdad7091a7ec8231aec200806` |
+| `evidence-private/dvs-field-audit-1hr7gkgu/target.py` | `64497cf64ee2029d78dff6d02acd57cff11a9841bc8571ea70cfc321689edcb2` |
+| `tools/runtime/boot.py` | `3862525fdcc1471cd10e89d7336675eb3da24a3c336ebac7e1673ed38eb1860a` |
+| `tools/runtime/decoder.py` | `03a60c54f09ad9f7cfd7a581f14ec0c357a764c141b2b3deb9f10f62bb189878` |
+| `tools/runtime/events.c` | `7c2646dfcccc34c7bb1baec7608eb4a48fa0ec9bd234d398dbd7df7d270a17fa` |
+| `tools/runtime/events.h` | `314e268c050bea4c8be1854898f351eee1c389b2d61142f1548149a8236f7274` |
+| `tools/runtime/pipeline.py` | `36e20f105f676e19c6f21bbfa38ad0e76556b927efe5a30232bd5d81e25b74b9` |
+| `tools/runtime/selector.py` | `a735f326d04d5ca6881902d15ba57e1c3a0ed65bea3556ac10b600ccc9106659` |
+| `tools/rollout.py` | `667817c7b68fc64372057804d5a9d79c0bbc3df292095c4f5648cc86067e8188` |
+| `tools/field_repair.py` | `dfda3287c919acaa99e6767fd057ef4ea7f5e73dc82ca535f7f12aa1d534f860` |
+| `tools/hardware_trial.py` | `13d1ada197d2e152e99415ee7135805b6f1914301db95c308c2644859885f3df` |
+| `tools/sensor_report.py` | `50a9bbf22063609b273761126f6e56a2731203e261d5d4a81da74b8706f33745` |
+| `tools/bundle.py` | `e4c12ade0f56e0507575fc89b75b7b0847ea63a4befc2cb19ae9bcb4fbec463a` |
+| `tests/test_acquisition.py` | `10ebeff68a6260a1f9b5fae6b60be3bf7a45615d32a612ae49b83703c3b7fe46` |
+| `tests/test_stream.py` | `50752aede256ebc88bfca8116f6549a6cd0143d258ae2d76d93b072347178eaf` |
+| `tests/test_evidence.py` | `8aba94c64273e5070aa49faf12d2c2d1542bbd1e10badbbbd0289c8b691db86f` |
+| `build/exercises/arm.so` | `4305fcefdfb0fbd67441cff8b3aed904a59f1e2c3bcf05db7e68ef7782598379` |
+| `build/exercises/host.so` | `c0396bdf14f2089a2d214412f8f214420dc59d5e592ca89068c4282f2a1832dd` |
+| `build/trace-367f54a-before-bands/build/exercises/arm.so` | `bd12184ade527a46da5870bef6304ac4895bafa44c75ea0a3bf085cdc4fdc5a4` |
+| `build/trace-367f54a-before-bands/build/exercises/host.so` | `5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79` |
+| `build/delivery-lchdplhh/install.zip` | `c3f881919a1b27cd73795a4910b9cc0e94b663160db8ad837b554a932beb0935` |
+| `build/delivery-lchdplhh/receipts.json` | `7942a13b965dd260417c2734590a195dce8699c4d36e8b9197aeb05ab95cb061` |
+| `build/delivery-lchdplhh/replay.zip` | `bb852b3c0da34926efabfb12ca89a4fda3bd9f1dd8231c1346adbd144c74eb33` |
+| `build/bands-acq.log` | `31c64129ecd378e7858bad51a76f9f4192520819479eda335b75596a22543b3e` |
+| `build/bands-test_acquisition.log` | `746c11e0594eb8e10d1a39fdd4ca20dbdb07a908283fd5c916726ba89511847a` |
+| `build/bands-test_power_cycle.log` | `0651d83fb8095e18d3ed8441ce68f21b60d905f1056a49dc133f24a060d7a9bf` |

@@ -312,6 +312,8 @@ def transport(folder,release,raw,log,broken=None):
         d.mkdir(mode=0o700)
     sel.atomic(sel.STATE/'selection.json',current)
     sel.atomic(sel.RUN/'status.json',doc)
+    # Anchor the fixture to the file clock, independent of host clock corrections.
+    now=(sel.RUN/'status.json').stat().st_mtime+1
     sel.atomic(sel.RUN/'heartbeat.json',dict(selection=current,clock=time.monotonic()))
     assert (sel.RUN/'status.json').read_bytes()==raw
     (sel.ROOT/'policy.json').write_bytes(b'{"notes":{}}')
@@ -351,7 +353,8 @@ def transport(folder,release,raw,log,broken=None):
              boot_id=lambda:B1,hardware=lambda *a:TEMP.copy(),state=lambda b:TEMP.copy(),
              trusted_application=app,modules=noop,unowned=noop,read=lambda q:read(Path(q)),
              cis=lambda:5 if stopped else 4,rail_path=noop,rail=noop,idle=noop,command=command,
-             run_checked=task,digest=device.digest,need=device.need,os=os,time=time,json=json,
+             run_checked=task,digest=device.digest,need=device.need,os=os,
+             time=SimpleNamespace(time=lambda:now),json=json,
              MODULE=folder/'MODULE',SENSOR=folder/'SENSOR',stat=device.stat,base64=base64)
     exec(report.READ,env)
     assert len(base64.b64encode(json.dumps(result,sort_keys=True,separators=(',',':')).encode()))<=6000
@@ -433,9 +436,9 @@ def main():
     import threading
     fifo=pipeline.Analysis(None,threading.Event())
     packet=bytes(decoder.DMA)
-    for i in range(32):
+    for i in range(64):
         fifo.submit(packet,i,False)
-    reject(lambda:fifo.submit(packet,32,False),'queue full')
+    reject(lambda:fifo.submit(packet,64,False),'queue full')
     reject(lambda:fifo.submit(bytearray(packet),33,False),'independent DMA copy')
     data,_,release=rollout.package('install')
     for name,wanted in rollout.LIBS.items():

@@ -212,7 +212,7 @@ def postboot(result):
     app=trusted_application()
     sel=app.selector
     current=app.installed(RELEASE)
-    need(current==dict(phase='TESTED',generation=24 if RETAINED else 17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
+    need(current==dict(phase='TESTED',generation=31 if RETAINED else 17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
                        boot=EXPECTED_BOOT,release=RELEASE),
          'trial incomplete')
     sel.safe(run,0o700)
@@ -246,7 +246,7 @@ def postboot(result):
     row=body['result']
     if RETAINED:
         test=row['queue_test']
-        need(test['words']==8388608 and 0<=test['peak']<=32 and 1.9<=test['seconds']<4,'dense test')
+        need(test['words']==8388608 and test['bands']==4 and 0<=test['peak']<=32 and 1<=test['seconds']<4,'dense test')
         result['queue_test']=test
     screen=row['screen']
     need(row['source']=='generated' and row['windows']==screen['shown']==192 and row['inferences']==56

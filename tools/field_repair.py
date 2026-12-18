@@ -290,9 +290,10 @@ def execute(action,board,cfg,out,package,receipt,ssh,code,remote,check=False):
          'field review required')
     return result
 
-TRANSFER='fd0fac045f0d7b0dc33d40e4ac46c67c1b636e6eb90dc3fe5f1edcd707a16f8b'
-REVIEW='1d5eb6cf263e4a685585bbbb1a05cb2e90247ea410812289c96e4e570336693c'
-CHANGES={'boot.py','pipeline.py','protection.py','selector.py'}
+TRANSFER='df539ced12f57e53df2f19f334ecff906c73ea334cffdfa38e557ed53532c55e'
+REVIEW='b76168339e7fb03b85b2712155e8fde93f9e219fdad7091a7ec8231aec200806'
+RETAIN_SEND=SEND.replace('need(not any(', 'need(all(').replace("'is_cis_ov5647',","").replace(
+    "'camera already registered'","'expected retained DVS')\nneed(not Path('/sys/module/is_cis_ov5647').exists(),'OV conflict'")
 
 QUEUE=r'''
 def replace_consumer(result):
@@ -302,7 +303,7 @@ def replace_consumer(result):
     app=trusted_application()
     sel=app.selector
     root,base,run=app.ROOT,app.STATE,app.RUN
-    current=dict(phase='FAILED',generation=21,boot=EXPECTED_BOOT,release=RELEASE)
+    current=dict(phase='FAILED',generation=28,boot=EXPECTED_BOOT,release=RELEASE)
     need(EXPECTED_BOOT==FIELD_BOOT and app.installed(RELEASE)==current,'unexpected state')
     app.original(root)
     storage()
@@ -322,7 +323,7 @@ def replace_consumer(result):
         need(actual(run/name)==want,'old record changed')
     last=json.loads((run/'status.json').read_bytes())
     need(last['state']=='LIVE' and last['release']==RELEASE and last['boot']==EXPECTED_BOOT and
-         last['stats']['verified'] and last['stats']['counters']['buffers']==16,'previous capture')
+         last['stats']['verified'] and last['stats']['counters']['buffers']==202,'previous capture')
     result['history']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
     need(result['history'][3]==4,'protection markers')
     p=app.props(app.SERVICE)
@@ -333,17 +334,24 @@ def replace_consumer(result):
          not command('systemctl','list-jobs','--no-legend','--no-pager') and
          [s.split()[0] for s in command('systemctl','--failed','--plain','--no-legend',
          '--no-pager').splitlines()]==[app.SERVICE],'foreign jobs or failures')
-    prev=base/'failure-21'
-    archived=run.with_name('.e850-dvs-failure-21')
+    prev=base/'failure-28'
+    archived=run.with_name('.e850-dvs-failure-28')
     candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
-    approval=base/'queue-review.json'
+    approval=base/'review-29.json'
     for path in (prev,archived,candidate,approval):
         need(not os.path.lexists(path),'existing repair')
+    need(actual(base/'failure-21/events.kmsg')=='3cba1b2be0ebc450acce1ab046c2fb2de2efc773ecb678c0ef1dcd28353fabc0',
+         'original binding log')
+'''+READ+r'''
+    temp=run.parent/('e850-dvs-bands-'+TOKEN)
+    unpack(data,temp,'install',NEW)
+    need(sel.manifest(temp)==NEW,'band release')
+    MANIFEST=(temp/'manifest.json').read_bytes()
     old=json.loads((root/'manifest.json').read_bytes())['files']
     new=json.loads(MANIFEST)['files']
     need(digest(MANIFEST)==NEW and old.keys()==new.keys() and
-         {n for n in old if new[n]!=old[n]}==FIXES.keys()==
-         {'boot.py','pipeline.py','protection.py','selector.py'},'unreviewed changes')
+         {n for n in old if new[n]!=old[n]}==
+         {'boot.py','pipeline.py','decoder.py','selector.py','events.so'},'unreviewed changes')
     space=os.statvfs(root.parent)
     need(space.f_frsize*space.f_bavail>96*1024*1024,'disk space')
     with app.capture.exclusive(),sel.locked():
@@ -352,7 +360,7 @@ def replace_consumer(result):
         app.new_directory(candidate,0o755)
         for n,want in new.items():
             check()
-            blob=FIXES[n] if n in FIXES else (root/n).read_bytes()
+            blob=(temp/n).read_bytes()
             need(digest(blob)==want,'file digest')
             if n.endswith('.py'):
                 compile(blob,n,'exec')
@@ -364,7 +372,7 @@ def replace_consumer(result):
             app.create(prev/name,(run/name).read_bytes(),0o600)
             need(actual(prev/name)==want,'archive verification')
         sel.atomic(prev/'selection.json',current)
-        sel.atomic(approval,dict(boot=EXPECTED_BOOT,release=NEW,failed=21,retained=FILES['events.kmsg']))
+        sel.atomic(approval,dict(boot=EXPECTED_BOOT,release=NEW,failed=28,retained=actual(base/'failure-21/events.kmsg')))
         need(app.installed(RELEASE)==current,'selection race')
         modules(note,True)
         check()
@@ -375,7 +383,7 @@ def replace_consumer(result):
         os.rename(run,archived)
         sel.directory_sync(run.parent)
         check()
-        pending=dict(current,phase='REVIEWED',generation=22,release=NEW)
+        pending=dict(current,phase='REVIEWED',generation=29,release=NEW)
         sel.atomic(base/'selection.json',pending)
         need(app.installed(NEW)==pending,'review verification')
     app.original(root)
@@ -387,15 +395,15 @@ def replace_consumer(result):
         check()
         now=sel.load()
         result['phase']=now['phase']
-        if now==dict(pending,phase='TESTED',generation=24) and (run/'heartbeat.json').is_file():
+        if now==dict(pending,phase='TESTED',generation=31) and (run/'heartbeat.json').is_file():
             break
-        need(now in (pending,dict(pending,phase='TESTING',generation=23),
-             dict(pending,phase='TESTED',generation=24)) and time.monotonic()<limit,
+        need(now in (pending,dict(pending,phase='TESTING',generation=30),
+             dict(pending,phase='TESTED',generation=31)) and time.monotonic()<limit,
              'queue test stopped')
         time.sleep(.2)
     sel.check_heartbeat(now)
     check()
-    result.update(end=state(EXPECTED_BOOT),generation=24,
+    result.update(end=state(EXPECTED_BOOT),generation=31,
                   queue=json.loads((run/'status.json').read_bytes())['result']['queue_test'])
 
 
@@ -403,19 +411,18 @@ run_checked(replace_consumer,EXPECTED_BOOT)
 '''
 
 
-def queue_step(mode,board,package,receipt,check):
-    import io,zipfile
-    data,_,release=package('install')
-    prepare=mode=='queue-test'
+def queue_step(mode,board,package,receipt,check,user_code,ssh,remote,cfg=None,out=None):
+    data,digest,release=package('install')
+    prepare=mode=='bands-test'
     files={}
     status='0'*64
     if not check:
         origin(receipt)
-        receipt('field-start',BOOT,TRANSFER)
-        prev=json.loads(baseline.check_file(acm.ROOT/'evidence-private/dvs-field-audit-qb4lekfc/result.json',
+        receipt('queue-start',BOOT,TRANSFER)
+        prev=json.loads(baseline.check_file(acm.ROOT/'evidence-private/dvs-field-audit-1hr7gkgu/result.json',
                                            REVIEW))
         need(prev['ok'] and prev['selection']==dict(phase='FAILED',boot=BOOT,release=TRANSFER,
-             generation=21) and 'RuntimeError: premature or duplicate DMA off' in prev['causes'],
+             generation=28) and prev['stats']['counters']['buffers']==202 and prev['queue']['peak']==29,
              'prior stop unconfirmed')
         files=prev['files']
         need(board['boot']==BOOT and set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'}
@@ -423,22 +430,24 @@ def queue_step(mode,board,package,receipt,check):
              all(v=='active' for k,v in board['active'].items() if k!='e850-dvs'),'field services')
         if not prepare:
             tested=receipt('confirm',BOOT,release)
-            need(tested['phase']=='READY' and tested['generation']==25 and
+            need(tested['phase']=='READY' and tested['generation']==32 and
                  tested['queue_test']['words']==8388608,'queue stage')
-            need(not list((acm.ROOT/'evidence-private').glob('dvs-queue-start-*/request.json')),
+            need(not list((acm.ROOT/'evidence-private').glob('dvs-bands-start-*/request.json')),
                  'previous queue launch')
             status=tested['status']
     if prepare:
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            manifest=z.read('manifest.json')
-            fixes={n:z.read(n) for n in sorted(CHANGES)}
+        token=secrets.token_hex(8)
+        send=user_code(RETAIN_SEND,BOOT,TOKEN=token,SIZE=len(data),SHA=digest)
+        remote(send)
+        if not check:
+            need(ssh(cfg,out,'send',send,base64.b64encode(data)).strip()==digest.encode(),'transfer')
         code=(trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=TRANSFER,NEW=release,
-              MANIFEST=manifest,FIXES=fixes,FILES=files)+trial.TRUST+SWAP+QUEUE)
+              TOKEN=token,SIZE=len(data),SHA=digest,FILES=files)+trial.TRUST+staging.UNPACK+SWAP+QUEUE)
     else:
-        start=START.replace("generation=18","generation=25").replace("generation=19","generation=26")
-        start=start.replace("generation=20","generation=27").replace("need(cis()==0","need(cis()==5")
-        start=start.replace("sel.STATE/('hold-'+OLD[:16]+'.json')","sel.STATE/'failure-21/selection.json'")
-        start=start.replace("phase='HOLD'","phase='FAILED'").replace('generation=14','generation=21')
+        start=START.replace("generation=18","generation=32").replace("generation=19","generation=33")
+        start=start.replace("generation=20","generation=34").replace("need(cis()==0","need(cis()==5")
+        start=start.replace("sel.STATE/('hold-'+OLD[:16]+'.json')","sel.STATE/'failure-28/selection.json'")
+        start=start.replace("phase='HOLD'","phase='FAILED'").replace('generation=14','generation=28')
         code=trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=release,STATUS=status,
              OLD=TRANSFER)+trial.TRUST+start
     return acm.console(code,BOOT,'dvs-'+mode,check=check,timeout=110)

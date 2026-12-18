@@ -82,9 +82,10 @@ def audit(entries, tracked, private):
         if sha(local(name)) == digest:
             counts['archive' if internal else 'current'] += 1
             continue
-        # A pair of intermediate libraries was superseded by the tracker build.
+        # Earlier scalar and pre-tracker libraries are kept byte-for-byte.
         if name in ('build/exercises/host.so', 'build/exercises/arm.so'):
-            candidates = ROOT.glob('build/trace-487e4b8-*/' + name)
+            candidates = (p for rev in ('487e4b8','367f54a')
+                          for p in ROOT.glob('build/trace-'+rev+'-*/'+name))
             require(any(sha(local(str(p.relative_to(ROOT)))) == digest for p in candidates),
                     'missing historical build ' + name)
             counts['rebuilt'] += 1

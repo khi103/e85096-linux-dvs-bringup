@@ -37,18 +37,18 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('e41a1fa694c1d8c82031901eaa7ec7abc607b401459f5a2ad278234a3edbb1d6',
-              'eb7d4f7205c034f49ab60b9f184e4636aa7ae8ac1437e0b6b774a0827685f46d'),
-    'install':('375cee24097beb7f9558a2bd6ce9fda7751e4c97d8b9b5cc55be116b0da33232',
-               'df539ced12f57e53df2f19f334ecff906c73ea334cffdfa38e557ed53532c55e'),
+    'replay':('bb852b3c0da34926efabfb12ca89a4fda3bd9f1dd8231c1346adbd144c74eb33',
+              'f857c71c5e77cd93b60aa8c8194dd6081440863eb645e81267b31a0932f440a2'),
+    'install':('c3f881919a1b27cd73795a4910b9cc0e94b663160db8ad837b554a932beb0935',
+               '2c5df0e597462229b5fec88f53ba5bb04502de8fd47b5928b68e7bca87cae798'),
 }
-LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb79',
+LIBS={'host.so':'c0396bdf14f2089a2d214412f8f214420dc59d5e592ca89068c4282f2a1832dd',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
-         'resume-viewer','field-prepare','field-start','field-audit','queue-test','queue-start',*STANDBY,*field.VIEWS)
+         'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -231,7 +231,7 @@ def observe(action,board,release,cfg,out):
     stage=0 if span else field.VIEWS[action]
     previous=receipt('confirm',release=release)
     if stage and previous['boot']==repair.BOOT:
-        receipt('queue-start',repair.BOOT,release)
+        receipt('bands-start',repair.BOOT,release)
         previous=dict(previous,boot=recovery.FAULT_BOOT)
     need(previous['phase']=='READY' and (boot==previous['boot'])==(stage==0) and
          all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
@@ -268,7 +268,7 @@ def read_report(board,release,out):
     field_run=prior['boot']==repair.BOOT
     previous=prior['boot']
     if field_run:
-        receipt('queue-start',repair.BOOT,release)
+        receipt('bands-start',repair.BOOT,release)
         previous=recovery.FAULT_BOOT
     need(boot!=previous and prior['phase']=='READY' and
          all(v=='active' for v in board['active'].values()) and
@@ -280,7 +280,7 @@ def read_report(board,release,out):
     row=sensor_report.probe(boot,previous,release,False)
     if not row['ok']:
         print('SENSOR_REPORT_STOP',row.get('phase'),row.get('error'),flush=True)
-    need(prior['generation']==(25 if field_run else 11 if prior['boot']==recovery.CURRENT else 6),'standby origin')
+    need(prior['generation']==(32 if field_run else 11 if prior['boot']==recovery.CURRENT else 6),'standby origin')
     raw,summary=sensor_report.verify(row,boot,previous,release,dtb,
                                      ready_generation=prior['generation'])
     acm.save(out,'status.json',raw)
@@ -406,8 +406,8 @@ def checkall():
     release=PINS['install'][1]
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
-    for mode in ('queue-test','queue-start'):
-        repair.queue_step(mode,None,package,receipt,True)
+    for mode in ('bands-test','bands-start'):
+        repair.queue_step(mode,None,package,receipt,True,user_code,ssh,remote)
     offline(boot,release,True)
     recovery.probe(release,True)
     recovery.blocked(True)
@@ -546,12 +546,12 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('files','boot','selection')},flush=True)
         need(result['ok'],'stopped-state audit incomplete')
         return
-    if action in ('queue-test','queue-start'):
-        result=repair.queue_step(action,board,package,receipt,False)
+    if action in ('bands-test','bands-start'):
+        result=repair.queue_step(action,board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print(result,flush=True)
         need(result['ok'] and result['release']==release and (result['phase'],result['generation'])==
-             (('TESTED',24) if action=='queue-test' else ('LIVE',27)),'inspect field receipt')
+             (('TESTED',31) if action=='bands-test' else ('LIVE',34)),'inspect field receipt')
     elif action in ('field-prepare','field-start'):
         result=repair.execute(action,board,cfg,out,package,receipt,ssh,user_code,remote)
     elif action=='recover-passive':
@@ -608,8 +608,8 @@ def run(action,out):
         recovered=confirm and boot==recovery.CURRENT
         fitted=confirm and boot==repair.BOOT
         if fitted:
-            record=receipt('queue-test',boot,release)
-            need(record['phase']=='TESTED' and record['generation']==24,'fresh field trial required')
+            record=receipt('bands-test',boot,release)
+            need(record['phase']=='TESTED' and record['generation']==31,'fresh field trial required')
             original=recovery.FAULT_BOOT
         elif recovered:
             replay=receipt('recover-passive',boot,release)

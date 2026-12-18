@@ -1,5 +1,6 @@
 """Binding to the checked packet decoder. Capture never awaits the desktop."""
 import ctypes as C
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
 import mmap
@@ -27,6 +28,7 @@ def native(path=HERE/'events.so'):
         ('feed',C.c_int,[P,P,C.c_size_t]),('metrics',C.POINTER(C.c_uint64),[P]),
         ('map',P,[P]),('grid',P,[P]),('rgb',None,[P,P]),
         ('scrub',C.c_int,[P,C.c_size_t,C.c_int]),
+        ('band',C.c_int,[P,C.c_uint]),('collect',C.c_int,[C.c_uint,P,P,P,P]),
     ):
         f=getattr(lib,'dvs_'+name)
         f.restype,f.argtypes=ret,args
@@ -117,6 +119,55 @@ class Decoder:
                 and s['subs']>=200 and s['ends']>=200 and s['refs']>0
                 and self.windows>=2 and s['on']>0 and s['off']>0 and s['supported']>0
                 and 247<=s['min_step']<=s['max_step']<=741)
+
+
+class Parallel:
+    """Four independent column bands see the same packet headers and scan boundaries."""
+    def __init__(self,lib):
+        self.lib=lib
+        self.bands=[Decoder(lib) for _ in range(4)]
+        for i,part in enumerate(self.bands):
+            need(lib.dvs_band(part.ptr,i)==0,'column range')
+        self.pool=ThreadPoolExecutor(max_workers=3,thread_name_prefix='DVS columns')
+        self.windows=self.maximum_ns=0
+        self.totals=self.bands[0].metrics()
+        self.map=C.create_string_buffer(PIXELS)
+        self.grid=C.create_string_buffer(8*GRID)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self,*_):
+        self.pool.shutdown(wait=True,cancel_futures=True)
+
+    def metrics(self):
+        return self.totals.copy()
+
+    def verified(self):
+        return Decoder.verified(self)
+
+    def feed(self,data):
+        start=time.monotonic_ns()
+        pending=[self.pool.submit(part.feed,data) for part in self.bands[1:]]
+        frames=[self.bands[0].feed(data)]+[job.result() for job in pending]
+        counts=[part.metrics() for part in self.bands]
+        for name in NAMES:
+            if name in ('on','off','supported'):
+                self.totals[name]=sum(c[name] for c in counts)
+            else:
+                need(all(c[name]==counts[0][name] for c in counts[1:]),'band metadata '+name)
+                self.totals[name]=counts[0][name]
+        out=[]
+        for group in zip(*frames,strict=True):
+            edge=group[0].us
+            for i,f in enumerate(group):
+                need(f.us==edge and self.lib.dvs_collect(i,f.pixels,f.grid,self.map,self.grid)==0,
+                     'band time or geometry')
+            out.append(Slice(edge,self.map.raw,self.grid.raw,sum(f.on for f in group),
+                             sum(f.off for f in group),sum(f.kept for f in group)))
+        self.windows+=len(out)
+        self.maximum_ns=max(self.maximum_ns,time.monotonic_ns()-start)
+        return out
 
 
 def samples():

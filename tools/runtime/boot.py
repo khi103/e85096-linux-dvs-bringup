@@ -128,7 +128,7 @@ def links(guard):
 def retained_links(guard,review):
     # Recover registration evidence from this same boot. The new live log
     # contains only the events after the application was replaced.
-    prior=STATE/('failure-'+str(review['failed']))
+    prior=STATE/'failure-21'
     selector.safe(prior,0o700)
     path=prior/'events.kmsg'
     selector.trusted(path)
@@ -221,12 +221,12 @@ def main():
     review=None
     retained=False
     if data['phase']=='REVIEWED' and data['boot']==boot:
-        retained=data['generation']==22
-        proof=STATE/('queue-review.json' if retained else 'registration.json')
+        retained=data['generation'] in (22,29)
+        proof=STATE/(f"review-{data['generation']}.json" if retained else 'registration.json')
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
         need(data['release']==review['release']==release and review['boot']==boot and
-             (data['generation']==3 or retained and review['failed']==21 and review['retained']),
+             (data['generation']==3 or retained and review['failed']==data['generation']-1 and review['retained']),
              'invalid registration approval')
         phase='TESTING'
         current=selector.update(data,phase,boot)
@@ -315,11 +315,13 @@ def main():
         if previous['boot']==boot and previous['phase']!='ARMED':
             selector.update(previous,'FAILED',boot)
         if read('/sys/fs/ext4/mmcblk0p24/errors_count')=='0':
+            chain=[]
             first=e
-            while first.__context__ is not None:
-                first=first.__context__
+            while first is not None and len(chain)<20:
+                chain.append(type(first).__name__+': '+str(first)[:160])
+                first=first.__cause__ or first.__context__
             selector.atomic(RUN/'failure.json',dict(boot=boot,at=current['phase'],reason=str(e)[:240],
-                                                    first=str(first)[:240]))
+                                                    first=chain[-1],chain=chain))
         raise
 
 
