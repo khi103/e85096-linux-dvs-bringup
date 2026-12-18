@@ -212,7 +212,7 @@ def postboot(result):
     app=trusted_application()
     sel=app.selector
     current=app.installed(RELEASE)
-    need(current==dict(phase='TESTED',generation=31 if RETAINED else 17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
+    need(current==dict(phase='TESTED',generation=60 if COLD_TRIAL else 31 if RETAINED else 17 if FIELD else 10 if RECOVERED else 5 if CORRECTED else 2,
                        boot=EXPECTED_BOOT,release=RELEASE),
          'trial incomplete')
     sel.safe(run,0o700)
@@ -339,7 +339,7 @@ def rehearse(out,boot,release,previous,check):
     acm.save(out,'requested.json',(json.dumps(permit)+'\n').encode())
 
 
-def postboot(boot,original,release,calibration,confirm,check,corrected=False,recovered=False,field=False,retained=False):
+def postboot(boot,original,release,calibration,confirm,check,corrected=False,recovered=False,field=False,retained=False,cold_trial=False):
     script=telemetry()+values(RELEASE=release,ORIGINAL=original,CONFIRM=confirm,
-                              CALIBRATION=calibration,CORRECTED=corrected,RECOVERED=recovered,FIELD=field,RETAINED=retained)+TRUST+POSTBOOT
+                              CALIBRATION=calibration,COLD_TRIAL=cold_trial,CORRECTED=corrected,RECOVERED=recovered,FIELD=field,RETAINED=retained)+TRUST+POSTBOOT
     return acm.console(script,boot,'dvs-confirm' if confirm else 'dvs-status',check=check,timeout=60)

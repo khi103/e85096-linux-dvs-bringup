@@ -1379,3 +1379,40 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/rollout.py` | `87f282db9245b29826dfefdfc385acc61ec785b80219ac17591cb480f22e249c` |
 | `tools/recovery.py` | `286838d76cc937d8cbd7ce5e626c6364e80e4e1414f8159ed35e06381db0d468` |
 | `build/wlan56-off-static.log` | `62e469182196f10d2a7596c814a72e746dbd587dc437777431cb185d4c29e0d6` |
+
+## 2026-12-18 13:15~13:18 KST · 사용자 정상 종료, 복구 부팅과 무선 접속 확인
+
+- 저장된 최초 예외는 STOPPED의 watchdog kernel stop at 3927이며 발생 시각은 7705.229초다. 같은 시점의 wlan0 송신 대기열 경고와 일치한다. 센서 정지와 보호·소유권 대조 뒤 사용자 종료를 받았다. UART 24,928바이트에서 동기화부터 Power down까지 7개 필수 표식을 확인했다. 보드 전원은 사용자가 조작했다.
+- 새 부팅 원문 201,279바이트에서 원래 U-Boot와 인수, TMU 3개와 보호 완료를 확인했다. 자동 뷰어 1개와 SSH, 기존 서비스, 카메라 비활성, 온도 37~43°C를 확인했다. 이전 기록 장치 2MiB는 보관했으며 이 자료에서 직전 무선 경고의 원문은 찾지 못했다. 기존 SSH 원본과 실패 기록을 근거로 사용했다. HOLD 57에서 58~60의 무전송 검사와 61 확인 경로를 정적으로 검증했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/dvs-wifi-off-f630_ktd/target.py` | `433c643fc6b985025933f06f9eb17259cafe8883ebbe816238e95877ed4152a0` |
+| `evidence-private/dvs-wifi-off-f630_ktd/result.json` | `6c7ed952b461dc7cdb3440458072564810f3d976301d476d209cc22169667192` |
+| `evidence-private/run-wifi-off-28y7x2ep/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-wifi-off-28y7x2ep/revision` | `69821730e44bf04d6c0d13443e7ac6da1189ec5e0c3591c1770f442780dbd5b7` |
+| `evidence-private/run-wifi-off-28y7x2ep/serial.uart` | `18c95bc5f96e23be208ccfea007baa45d3106f290a1a1bfbbedbc2f2e0a1fbeb` |
+| `evidence-private/run-wifi-off-28y7x2ep/success.json` | `409d24e4899a7018b0b664b14a1df0846746afc775d688e2b65e826da921e95f` |
+| `evidence-private/run-listen-boot-jr9zmcsx/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-listen-boot-jr9zmcsx/revision` | `69821730e44bf04d6c0d13443e7ac6da1189ec5e0c3591c1770f442780dbd5b7` |
+| `evidence-private/run-listen-boot-jr9zmcsx/serial.uart` | `5b6412c2d4d456026b27883108509b8e7ad3b02ec9d88582597605259a69d29d` |
+| `evidence-private/run-status-yfwt1wb2/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-status-yfwt1wb2/identity.out` | `b4171314677f5543bfa950bb944f1686ab1c53ed387d150b1854243a29652222` |
+| `evidence-private/run-status-yfwt1wb2/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-status-yfwt1wb2/outcome.json` | `0dc2943738c7b2a8bee7742a60883fa55ab399fc187d7bf46e9e9a7f23ee7c5b` |
+| `evidence-private/run-status-yfwt1wb2/revision` | `69821730e44bf04d6c0d13443e7ac6da1189ec5e0c3591c1770f442780dbd5b7` |
+| `evidence-private/run-status-yfwt1wb2/success.json` | `8c3729c156a07f4c05ba95ea46c13fd0b1526f413593bd3a19fd543850105173` |
+| `evidence-private/run-history-pplzgq4d/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-history-pplzgq4d/identity.out` | `f3378d050c7915eeca5c8cb7569967daef1726f4f0c1f37ef8d4dd2a808caa71` |
+| `evidence-private/run-history-pplzgq4d/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-history-pplzgq4d/last.kmsg` | `5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee` |
+| `evidence-private/run-history-pplzgq4d/previous.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-history-pplzgq4d/previous.out` | `2abe67f804fabad855adeac30fed1d8c0d91177c06b88f330efc3220dd98acf0` |
+| `evidence-private/run-history-pplzgq4d/previous.py` | `0a163b8ff4be1c9e150d94e3f2615638ac43fb96d27c4c325749bb4dd008d07c` |
+| `evidence-private/run-history-pplzgq4d/revision` | `69821730e44bf04d6c0d13443e7ac6da1189ec5e0c3591c1770f442780dbd5b7` |
+| `evidence-private/dvs-status-z99i1lv2/target.py` | `800ea3df81b8d776f7a2b7ab0078d87c1a18db6125055a35cb8cf37f25ff50d1` |
+| `evidence-private/dvs-status-z99i1lv2/result.json` | `9e5e33932899a40ec566752c3a713708d26ee62b6aa1d9652aa3d304f409c692` |
+| `tools/rollout.py` | `af1cb92864be05fd90f3c9e7cd15eb0419902b43f392bd37a9c9a62e9ae89058` |
+| `tools/hardware_trial.py` | `b2b6b01c9185f9c126f9cbf7a3f92ad72ef7a261560c3c484d3a87de8c85b08b` |
+| `tools/recovery.py` | `a77add20c841f8adef47e25e6b8dc53074a305641aebb063cc6fad9872cb1ac3` |
+| `build/wlan57-passive.log` | `4d7ff80ffd6348b136cbd338cfd1458682bdf1c4e297e0af6770c3673171687c` |

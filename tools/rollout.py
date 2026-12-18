@@ -49,7 +49,7 @@ STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'repair-stream','dc-preflight','dc-live',*ICON_ACTIONS,
-         'continue-review','wifi-off','observe-off','sensor-report','diagnose','offline-status','listen-only',
+         'continue-review','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
@@ -556,6 +556,7 @@ def checkall():
     offline(boot,release,True)
     recovery.probe(release,True)
     recovery.blocked(True)
+    recovery_trial(recovery.COLD,release,True)
     recovery.wifi_off(boot,release,'0'*64,True)
     recovery.orderly(None,release,True)
     for mode in ('replay','prepare','withdraw'):
@@ -605,6 +606,28 @@ throw "no viewer"
     acm.save(out,'err',result.stderr)
     need(result.returncode==0 and result.stdout.strip()==b'VIEWER_RUNNING','PC viewer unavailable')
     print('PC_VIEWER_RUNNING')
+
+
+def recovery_trial(boot,release,check=False):
+    # Enforce the exact prior STOPPED and FAILED incident, and an entirely
+    # new boot. The entry point can issue only a passive registration.
+    origin=repair.BOOT
+    if not check:
+        down=receipt('wifi-off',origin,release)
+        hold=receipt('status',boot)
+        need(down['generation']==56 and down['shutdown']['markers']==7 and
+             hold['at_ns']>down['at_ns'] and hold['phase']=='HOLD' and hold['generation']==57 and
+             hold['recorded_release']==release and not hold['loaded'] and
+             hold['rail']==['disabled','0'] and 'E850_DVS_HOLD no start permit' in hold['journal'],
+             'expected a new inactive boot')
+        wire=baseline.check_file(ROOT/'evidence-private/run-listen-boot-jr9zmcsx/serial.uart',
+                                 '5b6412c2d4d456026b27883108509b8e7ad3b02ec9d88582597605259a69d29d')
+        baseline.check_file(ROOT/'evidence-private/run-history-pplzgq4d/last.kmsg',recovery.COLD_DSS)
+        trial.uart_proof(wire)
+        need(b'E850_DVS_PROFILE' not in wire,'unexpected camera bind')
+    need(boot!=origin,'new boot required')
+    return recovery.cold_trial(origin,boot,release,check)
+
 
 
 def run(action,out):
@@ -709,7 +732,15 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('files','boot','selection')},flush=True)
         need(result['ok'],'stopped-state audit incomplete')
         return
-    if action=='repair-stream':
+    if action=='wifi-trial':
+        need(boot==recovery.COLD and board['active']['e850-dvs']=='inactive' and not board['modules']
+             and all(v=='active' for k,v in board['active'].items() if k!='e850-dvs'),'fresh idle boot')
+        result=recovery_trial(boot,release)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print('COLD_TRIAL',result,flush=True)
+        need(result['ok'] and result['phase']=='TESTED' and result['generation']==60,'passive test stopped')
+        result['release']=release
+    elif action=='repair-stream':
         result=repair.desktop_upgrade(board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print(result,flush=True)
@@ -792,7 +823,12 @@ def run(action,out):
         corrected=False
         recovered=confirm and boot==recovery.CURRENT
         fitted=confirm and boot==repair.BOOT
-        if fitted:
+        cold_trial=confirm and boot==recovery.COLD
+        if cold_trial:
+            record=receipt('wifi-trial',boot,release)
+            need(record['phase']=='TESTED' and record['generation']==60,'Wi-Fi recovery evidence')
+            original=repair.BOOT
+        elif fitted:
             record=receipt('bands-test',boot,release)
             need(record['phase']=='TESTED' and record['generation']==31,'fresh field trial required')
             original=recovery.FAULT_BOOT
@@ -812,7 +848,7 @@ def run(action,out):
             need(boot!=original and all(v=='active' for v in board['active'].values()) and
                  set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
                  'unexpected postboot profile')
-        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected,recovered,fitted,retained=fitted)
+        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected,recovered,fitted,retained=fitted,cold_trial=cold_trial)
         if confirm:
             result['release']=release
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())

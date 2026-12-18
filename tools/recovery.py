@@ -36,7 +36,7 @@ def recover(result):
     unowned()
     app=trusted_application()
     sel=app.selector
-    held=dict(phase='HOLD',boot=EXPECTED_BOOT,generation=7,release=RELEASE)
+    held=dict(phase='HOLD',boot=EXPECTED_BOOT,generation=HELD+0,release=RELEASE)
     need(EXPECTED_BOOT==RECOVERY and EXPECTED_BOOT!=PREVIOUS and app.installed(RELEASE)==held,
          'unexpected recovery record')
     app.original(app.ROOT)
@@ -58,7 +58,7 @@ def recover(result):
          'Restart','--value')=='no','service changed')
     # Reissue ONLY a passive rehearsal from the verified pre-fault boot.
     # The consuming service stamps the actual new boot before loading modules.
-    pending=dict(phase='TRIAL',generation=8,boot=PREVIOUS,release=RELEASE)
+    pending=dict(phase='TRIAL',generation=HELD+1,boot=PREVIOUS,release=RELEASE)
     need(sel.choose(pending,EXPECTED_BOOT,RELEASE)=='TESTING','not a passive trial')
     with sel.locked():
         need(sel.load()==held,'stale hold')
@@ -74,9 +74,9 @@ def recover(result):
         rail(rail_path(),False)
         now=sel.load()
         result['phase']=now['phase']
-        if now==dict(phase='TESTED',boot=EXPECTED_BOOT,generation=10,release=RELEASE):
+        if now==dict(phase='TESTED',boot=EXPECTED_BOOT,generation=HELD+3,release=RELEASE):
             break
-        need((now==pending or now==dict(phase='TESTING',boot=EXPECTED_BOOT,generation=9,
+        need((now==pending or now==dict(phase='TESTING',boot=EXPECTED_BOOT,generation=HELD+2,
              release=RELEASE)) and time.monotonic()<until,'passive trial stopped')
         time.sleep(.2)
     while not (app.RUN/'heartbeat.json').is_file():
@@ -96,7 +96,7 @@ run_checked(recover,EXPECTED_BOOT)
 '''
 
 def probe(release,check):
-    source=trial.telemetry()+values(PREVIOUS=PREVIOUS,RECOVERY=CURRENT,DSS=DSS,RELEASE=release)
+    source=trial.telemetry()+values(PREVIOUS=PREVIOUS,RECOVERY=CURRENT,DSS=DSS,RELEASE=release,HELD=7)
     return acm.console(source+trial.TRUST+PASSIVE,CURRENT,'dvs-recover',check=check,timeout=70)
 
 
@@ -284,3 +284,13 @@ run_checked(diagnostic,EXPECTED_BOOT)
 def wifi_off(boot,release,status,check):
     code=trial.telemetry()+values(RELEASE=release,STATUS=status)+trial.TRUST+WIFI_OFF
     return acm.console(code,boot,'dvs-wifi-off',check=check,timeout=45)
+
+
+COLD='daced62d72e11ee0b594ed343d48a725a3496999c20c75a0973f4854beb7cf4d'
+COLD_DSS='5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee'
+
+
+def cold_trial(previous,boot,release,check):
+    need(boot==COLD and previous!=boot,'unexpected cold trial')
+    source=trial.telemetry()+values(PREVIOUS=previous,RECOVERY=boot,DSS=COLD_DSS,RELEASE=release,HELD=57)
+    return acm.console(source+trial.TRUST+PASSIVE,boot,'dvs-wifi-trial',check=check,timeout=70)
