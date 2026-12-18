@@ -1773,3 +1773,41 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/digit72-mock.log` | `b7be3965a431ab93732330a5ae1de490f6d876af1cd062747389944e74bdce03` |
 | `build/digits/install.log` | `a953856e74a970f14715ba57c64704d833373d1a526bd2ce0c35b14d8a7da9d4` |
 | `build/digits/finalcontrol.log` | `4a1585e889634d155ad15fb3314b0e0049282000bcc34d4c36982d40f5c921bb` |
+
+## 2026-12-18 14:03~14:05 KST · 화면 준비 시 자식 프로세스 종료
+
+- 249664a의 J1 전용 설치가 이전 세대 71의 기록 및 설치본을 보존하고 새 배포의 대기 검사에서 중단됐다. 직전 커널 0~2916, 보호 표식 4개. --digit-status의 첫 진단으로 전원 레일 비활성·사용자 0, 42°C 이하, 부모 측 X11 panel IPC closed와 실패 73을 확인했다. 최초 진단의 마지막 18행에 화면 프로세스 원인이 남지 않아 해당 서비스의 앞선 예외와 보호 원문 해시를 추가로 읽게 했다. 촬영과 부팅 조작은 없다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/digit_update.py` | `57ee133421f28d699d1456b3fbaadf68865c43ca1672f536d041af85707e23f1` |
+| `build/digits/diagnostic-check.log` | `d259c7df910ca5ec30a13d5a8c45aae256f71f7f58566a8ff940212707c6f2ed` |
+| `build/digits/evidence-pre.log` | `cac69b2faa8155629334c8112a256e8431d7be85e6471409c8498c97b2430b45` |
+| `evidence-private/run-digit-install-bh6hcxvb/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-install-bh6hcxvb/identity.out` | `a092136a4a1d2785632d67ff4ce993db883fa4c761c73e155492c12d146839e1` |
+| `evidence-private/run-digit-install-bh6hcxvb/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-install-bh6hcxvb/outcome.json` | `c87292cae42e6d3b86e2fa1b7d55380588c0d9d09c5ec8ab5c8db698a588c72f` |
+| `evidence-private/run-digit-install-bh6hcxvb/revision` | `7f35b2ec952844da0460427ef8b3fc8506d4877b38904b24c2ff283c0db8d001` |
+| `evidence-private/run-digit-install-bh6hcxvb/send.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-install-bh6hcxvb/send.out` | `6f7d6ae4e1327e16c90a2a2546a551b62176cf7a181b0978ca72b2db171c499a` |
+| `evidence-private/run-digit-install-bh6hcxvb/send.py` | `b6d003cb8b7ef087db00c627c3f5e42f345f83c8be28fcdf61f306a103d5c661` |
+| `evidence-private/dvs-digit-install-nhcybefd/request.json` | `1019dea6a6cbb74de22f1f1b27eca5243415e090b26e61479fa83088e7b30065` |
+| `evidence-private/dvs-digit-install-nhcybefd/result.json` | `b735aa0ecd34e15b8b3c6559ecdb29075e1fafa7c5e92e087117608b64a1df9d` |
+| `evidence-private/dvs-digit-install-nhcybefd/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-install-nhcybefd/start-ns` | `9839789172d40aeee2497ef177180321ba8ef83b74716c2de01c605eeafb1d96` |
+| `evidence-private/dvs-digit-install-nhcybefd/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-install-nhcybefd/stdout` | `305ef497cdd4857af7c198ecb55fd473d64f798c221e12f3104c5b819e50d298` |
+| `evidence-private/dvs-digit-install-nhcybefd/target.py` | `c28b1690ef5737c263db93779a1d6624e3160a1b0f463af876bae260ca0cb381` |
+| `evidence-private/dvs-digit-install-nhcybefd/transport.ps1` | `9e110627186aa09509fea1a7d466fe23ab1fd3766aaa42a4f106bca28f280f5f` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/request.json` | `fb7ca71fd98597512418d6f985c35b919d063ab839c988a914d4f72b9a323dc7` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/result.json` | `8f723f4c3335814fa73f3102ef6b5f2d18e7a825a17883828906e10acfb0298f` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/start-ns` | `8e6421f4f86b228d32c8a6b52706ab4c0a075421e95bd3f14ecab56e9bb28252` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/stdout` | `9f01328f8eb5ae763c2dc43d240aae3dfd855bac657567b488e819bb5a11091c` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/target.py` | `81a0e0c24cb80682ed731e6c8b0dfce308d3b25165dc23b2105e534d2a1a490d` |
+| `evidence-private/dvs-digit-status-lsc6fp2d/transport.ps1` | `a52fcb22157f3b5d1ea10786be955f2391375fcd43d6862c0c6dcb36b4ba2391` |
+| `evidence-private/run-digit-status-dro82gdt/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-status-dro82gdt/identity.out` | `2a07be06cd37754482bc6049bb18035dac5de402ecfcae32bbaf92e871516e17` |
+| `evidence-private/run-digit-status-dro82gdt/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-status-dro82gdt/revision` | `7f35b2ec952844da0460427ef8b3fc8506d4877b38904b24c2ff283c0db8d001` |

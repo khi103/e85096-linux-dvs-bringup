@@ -223,6 +223,52 @@ def deploy(board,package,receipt,check,user_code,ssh,remote,cfg=None,out=None):
     return acm.console(code,BOOT,'dvs-digit-install',check=check,timeout=110,j1_only=True)
 
 
+FIRST='afa54b8c5cd0ff42b3a9eb56536f96b42638893de30a604974fbd4c862148a0f'
+
+INSPECT=r'''
+def inspect(result):
+    result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
+    passive()
+    app=trusted_application()
+    sel=app.selector
+    current=app.installed(RELEASE)
+    result.update(current)
+    need(current==dict(phase='FAILED',generation=73,release=RELEASE,boot=EXPECTED_BOOT),'desktop state')
+    app.original(app.ROOT)
+    storage()
+    modules(json.loads((app.ROOT/'policy.json').read_bytes())['notes'],True)
+    unowned()
+    sel.safe(app.RUN,0o700)
+    p=app.props(app.SERVICE)
+    need(p['ActiveState']=='failed' and p['MainPID']=='0','service not idle')
+    result['files']={}
+    for path in app.RUN.iterdir():
+        sel.trusted(path)
+        result['files'][path.name]=actual(path)
+    journal=command('journalctl','-b','-u',app.SERVICE,'-o','cat','--no-pager','-n','110')
+    last=journal.rsplit('Traceback (most recent call last):',1)[0]
+    result['viewer']=last.rsplit('Traceback (most recent call last):',1)[-1][-1350:]
+    err=json.loads((app.RUN/'failure.json').read_bytes())
+    need(err['at']=='STOPPED' and err['boot']==EXPECTED_BOOT and
+         err['first']=='RuntimeError: X11 panel IPC closed','unexpected failure')
+    g=json.loads((app.RUN/'protection.json').read_bytes())
+    result['protection']=g
+    k=g['kernel']
+    need(not k['power'] and not k['cis'] and not k['dma'] and k['saved']==k['bytes'] and
+         result['files']['events.kmsg']==k['hash'] and len(k['binding'])==5 and g['states']==[5]
+         and max(g['peak'].values())<76000 and g['max_gap_ms']<800,'registration or guard')
+    result['history']=kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})
+    need(result['history'][3]==4,'protection markers')
+    passive()
+    result['end']=state(EXPECTED_BOOT)
+    return app
+'''
+
+
 def status(release,check=False):
-    code=trial.telemetry()+values(RELEASE=release,CONFIRM=False)+trial.TRUST+trial.POSTBOOT
+    code=trial.telemetry()+values(RELEASE=release,CONFIRM=False)+trial.TRUST
+    if release==FIRST:
+        code+=CHECK+INSPECT+'\nrun_checked(inspect,EXPECTED_BOOT)\n'
+    else:
+        code+=trial.POSTBOOT
     return acm.console(code,BOOT,'dvs-digit-status',check=check,timeout=42,j1_only=True)
