@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="210mm" height="297mm" viewBox="0 0 210 297">
+  <title>E850-96 DVS focus chart</title>
+  <desc>Print on matte white A4 paper. Use Focus 2x and slowly rotate the sheet at the working distance.</desc>
+  <defs>
+    <!-- 5 degree wedge of an 82 mm radius disk. Each quadrant has 9 line pairs. -->
+    <path id="sector" d="M0 0 V-82 A82 82 0 0 1 7.146771 -81.687965 Z"/>
+    <g id="third">
+      <use xlink:href="#sector"/>
+      <use xlink:href="#sector" transform="rotate(10)"/>
+      <use xlink:href="#sector" transform="rotate(20)"/>
+    </g>
+    <g id="quadrant">
+      <use xlink:href="#third"/>
+      <use xlink:href="#third" transform="rotate(30)"/>
+      <use xlink:href="#third" transform="rotate(60)"/>
+    </g>
+    <g id="mark" fill="none" stroke="black" stroke-width="1.1"><path d="M0 9V0H9"/></g>
+    <path id="pair" d="M0 0h2v19H0zM4 0h2v19H4zM8 0h2v19H8zM12 0h2v19H12zM16 0h2v19H16z"/>
+    <g id="stripes">
+      <use xlink:href="#pair"/>
+      <use xlink:href="#pair" x="20"/>
+    </g>
+  </defs>
+  <rect width="210" height="297" fill="white"/>
+  <g fill="black" font-family="DejaVu Sans,sans-serif">
+    <text x="14" y="17" font-size="3.4" font-weight="bold" letter-spacing=".45">E850-96   /   DVS</text>
+    <text x="196" y="17" font-size="3.4" text-anchor="end">03   /   FOCUS  2×</text>
+    <path d="M14 22H196" stroke="black" stroke-width=".5"/>
+    <text x="14" y="33" font-size="7.5" font-weight="bold">Focus target</text>
+    <text x="196" y="33" text-anchor="end" font-size="3.7">36 line pairs</text>
+    <use xlink:href="#mark" transform="translate(15 43)"/>
+    <use xlink:href="#mark" transform="translate(195 43) rotate(90)"/>
+    <use xlink:href="#mark" transform="translate(15 216) rotate(-90)"/>
+    <use xlink:href="#mark" transform="translate(195 216) rotate(180)"/>
+    <g transform="translate(105 129.5)">
+      <use xlink:href="#quadrant"/>
+      <use xlink:href="#quadrant" transform="rotate(90)"/>
+      <use xlink:href="#quadrant" transform="rotate(180)"/>
+      <use xlink:href="#quadrant" transform="rotate(270)"/>
+      <circle r="2.4" fill="white"/>
+      <circle r="1.2"/>
+    </g>
+    <g transform="translate(15 226)">
+      <use xlink:href="#pair" transform="scale(2 1)"/>
+      <use xlink:href="#stripes" x="47"/>
+      <g transform="translate(94 0) scale(.5 1)">
+        <use xlink:href="#stripes"/><use xlink:href="#stripes" x="40"/>
+      </g>
+      <g transform="translate(141 0) scale(.25 1)">
+        <use xlink:href="#stripes"/><use xlink:href="#stripes" x="40"/>
+        <use xlink:href="#stripes" x="80"/><use xlink:href="#stripes" x="120"/>
+      </g>
+    </g>
+    <g font-size="3.5" text-anchor="middle">
+      <text x="33" y="252">4 mm</text><text x="81" y="252">2 mm</text>
+      <text x="128.5" y="252">1 mm</text><text x="175.75" y="252">0.5 mm</text>
+    </g>
+    <path d="M14 260H196" stroke="black" stroke-width=".5"/>
+    <text x="14" y="269" font-size="4.2" font-weight="bold">Slowly rotate the sheet at the intended distance.</text>
+    <text x="14" y="276" font-size="3.5">Look for thin, separate edges close to the center.</text>
+    <text x="14" y="284" font-size="3.2">A4   /   PRINT AT 100%</text>
+    <path d="M146 283h50M146 281v4M196 281v4" stroke="black" stroke-width=".45"/>
+    <text x="171" y="281" text-anchor="middle" font-size="3.2">50 mm</text>
+  </g>
+</svg>

@@ -2,7 +2,7 @@
 
 E850-96의 기존 Debian 시스템에 이벤트 센서를 연결해 실제 이벤트를 수집하고 원격 Xfce 화면에 표시하는 독립 프로젝트다. 기존 이미지 센서용 시스템의 동작과 복구 경로는 유지한다.
 
-[교체 순서](docs/BEFORE_SWAP_KO.md) · [검증 보고서](docs/REPORT_EVIDENCE_KO.md) · [첫 실물 시험](docs/FIELD_KO.md) · [실험 이력](docs/EXPERIMENT_LOG.md)
+[교체 순서](docs/BEFORE_SWAP_KO.md) · [검증 보고서](docs/REPORT_EVIDENCE_KO.md) · [첫 실물 시험](docs/FIELD_KO.md) · [A4 초점표 PDF](docs/dvs-focus.pdf) · [실험 이력](docs/EXPERIMENT_LOG.md)
 
 ## 단안 DVS 실측과 사용법
 

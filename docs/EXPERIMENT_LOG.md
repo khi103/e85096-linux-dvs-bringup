@@ -1083,3 +1083,26 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-report-lml7v2tu/result.json` | `f0519ea30323d386ffb64051cf743eeff99274fac82403d60cc3061915cea5c9` |
 | `evidence-private/run-icon-on-s1g9ml2z/control.py` | `4443f46cc74043f313a3b93e2d725befbd4995c8032299eab8dd3a75a8a3c98c` |
 | `evidence-private/run-icon-off-903sevia/control.py` | `883de67e0647b8a3b8623394c60049f98510b6e245c80e1045b896e3ee87525b` |
+
+## 2026-12-18 11:56~11:59 KST · 재개 후 5분 이상 실물 수신과 보드 내 확대 검사
+
+- 0925fd8 제어기가 Xfce 사용자로 별도의 숨은 Tk 창을 만들고 기존 설치본의 보기 3종을 호출했다. 합성 입력으로 청록·주황 극성과 중앙 240×180의 양 끝과 내부 시험점 3개가 480×360의 흰색 12픽셀로 보이는지 확인했다. 실물 화면 녹화 및 타 창 조작은 없었다. 자체 작성한 36쌍 방사형 눈금과 평행선 SVG를 rsvg-convert로 PDF 변환했다. pdfinfo로 A4 한 장, pdftoppm으로 배치와 무늬를 확인했다. 실제 출력 크기는 하단 50mm 기준선으로 확인한다.
+- 같은 실물 재개에서 334.754479초 시점까지 3,239쌍, 414,592행, ON 312335987, OFF 261175992, 이웃 지지 15350717개, 5,579창 중 5,374회 표시. 큐 최대 1/64개, 지연 최대 4380µs, 감시 간격 최대 165.56ms, 최고 55°C, CRC 0, shot 경고 1건, CPU·GPU 대조 342회 일치. Quiet 5578창과 Tracking 1창이며 실제 추론은 0건이다. 미측정 GPU 표본도 0건으로 이전 오류 발생 당시의 값은 복원되지 않았다. 배치본으로 새 부팅 모의, 패키지와 서비스 선택 검사도 통과했다. 현장에서 전원을 바꾸지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `docs/dvs-focus.svg` | `948feea00d27464cbb28235d47759781250d26cf544f69c8907cbf7ca93a5760` |
+| `docs/dvs-focus.pdf` | `5b1dd6c96306b7c5f33d45e0d8fd28f6bb159a0844919c1f9557acf34994a430` |
+| `build/focus-preview.png` | `b5515e61c071e9dbd581c7b29c1271bac56246b0170f23c48c44fc9943275731` |
+| `build/desktop-current-power_cycle.log` | `650df3fcbe4f11078bf7c0c62181b19477b3c202ff2117cb5cc987c02366eabc` |
+| `build/desktop-current-rollout.log` | `4147ce149ee1fb7633e6d9c45a8e7c38472303ca8960be17e9b5da8897ac7ba9` |
+| `build/desktop-current-selector.log` | `752cfe16dab9c6ca6fd33dd3952bd0e0681e1e194d05d97dd10354492136e849` |
+| `evidence-private/run-icon-preview-pq541goz/control.py` | `c39b4fb9317831eb2729385cd6b93453d21c8206bfbe4c23e93f79f4ec88e54e` |
+| `evidence-private/run-icon-preview-pq541goz/success.json` | `a7bae519ba8123ce6db5ef7dd7e197b6eacebe622eef641ceab1055239a17b2f` |
+| `evidence-private/dvs-report-_qn1txtl/result.json` | `02a5711fb28e497da868c3946da41a4e53f771e2a60aefdda0d8921fc83a8a7e` |
+| `evidence-private/run-sensor-report-n2j0qej9/status.json` | `8de6e195772e63f81ce467fa3d9591913883ccd9e2e0df8c32242a9e1036186d` |
+| `evidence-private/run-sensor-report-n2j0qej9/success.json` | `243ec915820f58f6daba636767b4ddaa96cfb03057cb4d122fe9de9bf1fd5177` |
+| `evidence-private/run-sensor-report-771oq_nw/status.json` | `bfb46b6157541c7a7058aff17532e37d0f838baf24c5333b5c84bd69579f2003` |
+| `evidence-private/run-sensor-report-771oq_nw/success.json` | `5f78a64ca6edf4dee81f70b34e3f2cef0597bcd0db5b493f0601283827c10ac0` |
+| `evidence-private/dvs-report-z0oja79w/target.py` | `5066bc1e7352aa2719974bc0fce2f57419b731a52824927181b38670bce92919` |
+| `evidence-private/dvs-report-z0oja79w/result.json` | `d537a96c87d191a201c69687857358c08c730c9b7ed3e29891cded6e6fcb92ed` |
