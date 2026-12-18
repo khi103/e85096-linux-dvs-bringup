@@ -8,6 +8,7 @@ from pathlib import Path
 import pwd
 import select
 import socket
+import stat
 import struct
 import subprocess
 import sys
@@ -37,6 +38,83 @@ GOLD='#ffd078'
 LINE='#2b4256'
 PURPLE='#beaeff'
 PAPER='#091522'
+DESKTOP=Path('/run/e850-desktop-e850/workspace/Desktop')
+ENDPOINT=b'\0e850-dvs-control-v1'
+ICON=b"""[Desktop Entry]
+Type=Application
+Name=DVS On-Off
+Comment=Start or stop the DVS monitor
+Icon=camera-video
+Exec=/usr/bin/python3 -IB /opt/e850-dvs/panel.py --toggle
+Terminal=false
+StartupNotify=false
+"""
+
+
+def launcher(create=False):
+    uid=os.geteuid()
+    need(uid==1000,'desktop user')
+    for path in (DESKTOP.parent.parent,DESKTOP.parent,DESKTOP):
+        st=path.lstat()
+        need(path.resolve(strict=True)==path and stat.S_ISDIR(st.st_mode) and
+             st.st_uid==uid and stat.S_IMODE(st.st_mode)==0o700,'desktop directory')
+    path=DESKTOP/'DVS.desktop'
+    if create and not os.path.lexists(path):
+        with path.open('xb') as f:
+            need(f.write(ICON)==len(ICON),'desktop write')
+            f.flush()
+            os.fchmod(f.fileno(),0o700)
+    st=path.lstat()
+    need(stat.S_ISREG(st.st_mode) and st.st_nlink==1 and st.st_uid==uid and
+         stat.S_IMODE(st.st_mode)==0o700 and st.st_size==len(ICON) and
+         path.read_bytes()==ICON,'existing launcher preserved')
+
+
+def install():
+    account=pwd.getpwnam('e850')
+    need(account.pw_uid==1000,'desktop identity')
+    subprocess.run(['/usr/bin/python3','-IB',str(HERE/'panel.py'),'--install'],
+                   cwd=DESKTOP.parent.parent,env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'},
+                   user=1000,group=account.pw_gid,extra_groups=(),check=True,timeout=6,
+                   stdin=subprocess.DEVNULL)
+
+
+def control(command):
+    launcher()
+    need(command in ('toggle','on','off','status'),'control action')
+    with socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET) as client:
+        client.settimeout(3)
+        client.connect(ENDPOINT)
+        need(struct.unpack('3i',client.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))[1]==0,
+             'control peer')
+        client.sendall(command.encode())
+        response=client.recv(128).decode('ascii')
+        need(response and len(response)<128,'control response')
+        return response
+
+
+def toggle():
+    try:
+        answer=control('toggle')
+        if answer in ('STARTING','STOPPING','BUSY'):
+            return
+    except (OSError,RuntimeError):
+        answer='Control unavailable'
+    from tkinter import Tk,messagebox
+    root=Tk()
+    root.withdraw()
+    messagebox.showwarning('DVS On-Off',answer+'\nCheck the DVS service before starting.',parent=root)
+    root.destroy()
+
+
+def focus(rgb):
+    # Both polarities have green > 21. Show edges without assigning a brightness sign.
+    gray=rgb[1::3].translate(bytes(22)+bytes([245])*234)
+    out=bytearray(N)
+    out[::3]=out[1::3]=out[2::3]=gray
+    return out
+
+
 MODE={'REPLAY':('REPLAY',GOLD),'STANDBY':('STANDBY',GOLD),'READY':('READY',CYAN),
       'CHECK':('CHECKING',PURPLE),'LIVE':('LIVE',CYAN),'STOP':('STOPPED',ORANGE)}
 LABELS={'walk':'Walk','sit_down':'Sit down','stand_up':'Stand up','bend':'Bend',
@@ -123,7 +201,11 @@ class View:
                               highlightthickness=0,borderwidth=0)
         self.canvas.pack()
         self.picture=tk.PhotoImage(width=W,height=H)
-        self.canvas.create_image(X,Y,anchor='nw',image=self.picture)
+        self.magnified=tk.PhotoImage(width=W,height=H)
+        self.image=self.canvas.create_image(X,Y,anchor='nw',image=self.picture)
+        self.choice=1
+        self.live=False
+        self.buttons={}
         self.items={}
         self.ended=False
         self.fatal=None
@@ -185,6 +267,19 @@ class View:
         self.label('off',191,442)
         self.label('kept',493,442,'',DIM,12,'normal','e')
         self.label('hint',15,473,'',GOLD,13,'bold')
+        for i,(key,name) in enumerate(((1,'1   Clean'),(0,'2   Raw'),(2,'3   Focus  2×'))):
+            x=15+i*114
+            tag='choice'+str(key)
+            rect=c.create_rectangle(x,457,x+106,489,outline=LINE,fill=LINE,tags=(tag,'controls'))
+            label=self.label('',x+53,473,name,INK,12,'bold','center')
+            c.addtag_withtag(tag,label)
+            c.addtag_withtag('controls',label)
+            self.buttons[key]=(rect,label)
+            callback=lambda event,k=key:self.choose(k)
+            c.tag_bind(tag,'<Button-1>',callback)
+            self.window.bind(str(i+1),callback)
+        self.label('span',491,473,'',DIM,12,'normal','e')
+        c.itemconfigure('controls',state='hidden')
         self.label('',524,74,'MOTION CANDIDATE',DIM,11,'bold')
         self.label('action',524,101,'',INK,22,'bold')
         self.label('method',524,125,'Synthetic training  /  60 ms',PURPLE,12)
@@ -209,6 +304,18 @@ class View:
         self.label('link',524,474,'',DIM,12)
         self.window.bind('<Control-q>',self.stop)
 
+    def choose(self,key):
+        if self.live and not self.ended and key!=self.choice:
+            self.choice=key
+            self.sock.sendall(str(key).encode())
+            self.tabs()
+
+    def tabs(self):
+        for key,(rect,label) in self.buttons.items():
+            self.canvas.itemconfigure(rect,fill=CYAN if key==self.choice else LINE)
+            self.canvas.itemconfigure(label,fill=BG if key==self.choice else INK)
+        self.update('span',('60 ms   /   all','6 ms   /   edges','3 ms   /   center')[self.choice])
+
     def stop(self,*_):
         if not self.ended:
             self.ended=True
@@ -217,6 +324,15 @@ class View:
 
     def draw(self,d,rgb):
         status,color=MODE[d['mode']]
+        live=d['mode']=='LIVE'
+        if live!=self.live:
+            self.live=live
+            self.canvas.itemconfigure('controls',state='normal' if live else 'hidden')
+            self.canvas.itemconfigure(self.items['hint'],state='hidden' if live else 'normal')
+            if live:
+                self.tabs()
+            else:
+                self.update('span','')
         self.update('mode',status,color)
         self.update('time',time.strftime('%H:%M:%S'))
         self.update('hint',clean(d['hint']),color)
@@ -244,7 +360,12 @@ class View:
         self.update('gpu',f"{hw['gpu']}%     {hw['gpu_khz']/1000:.0f} MHz")
         self.update('jobs',f"{g['backend']}    /    {g['gpu']:,} GPU jobs")
         self.update('kernel',f"Kernel {g['kernel_us']*.001:.2f}   Total {g['gpu_us']*.001:.2f} ms")
-        self.picture.configure(data=b'P6\n480 360\n255\n'+rgb,format='PPM')
+        zoom=live and self.choice==2
+        self.picture.configure(data=b'P6\n480 360\n255\n'+(focus(rgb) if zoom else rgb),format='PPM')
+        if zoom:
+            self.picture.tk.call(str(self.magnified),'copy',str(self.picture),
+                                 '-from',120,90,360,270,'-zoom',2,2)
+        self.canvas.itemconfigure(self.image,image=self.magnified if zoom else self.picture)
         self.canvas.delete('marker')
         if d['mode'] in ('STANDBY','READY'):
             ready=d['mode']=='READY'
@@ -292,7 +413,8 @@ class View:
             actual=pixels(self.canvas,X,Y,W,H)
             need(actual==rgb,'X11 preview mismatch')
             proof=hashlib.sha256(actual).digest()
-        self.outline(d['box'])
+        if not self.live or self.choice!=2:
+            self.outline(d['box'])
         self.canvas.update_idletasks()
         if d['snapshot']:
             need(d['verify'],'unchecked snapshot')
@@ -317,13 +439,17 @@ class Link:
         self.sequence=0
         self.proofs=set()
         self.stopped=False
+        self.mode=1
         self.saved=None
         need(receive(sock,5)==b'READY','panel handshake')
 
     def next(self):
         op=receive(self.sock,1)
-        if op==b'X':
-            self.stopped=True
+        while op in (b'X',b'0',b'1',b'2'):
+            if op==b'X':
+                self.stopped=True
+            else:
+                self.mode=int(op)
             op=receive(self.sock,1)
         return op
 
@@ -386,6 +512,16 @@ def window(output):
 
 
 if __name__=='__main__':
+    need(os.geteuid()==1000 and sys.flags.isolated,'desktop identity')
+    if sys.argv[1:]==['--install']:
+        launcher(True)
+        sys.exit(0)
+    if sys.argv[1:]==['--toggle']:
+        toggle()
+        sys.exit(0)
+    if len(sys.argv)==2 and sys.argv[1] in ('--on','--off','--status'):
+        print(control(sys.argv[1][2:]))
+        sys.exit(0)
     need(os.geteuid()==1000 and sys.flags.isolated and len(sys.argv)==3 and
          sys.argv[1]=='--viewer','panel environment')
     import tkinter as tk

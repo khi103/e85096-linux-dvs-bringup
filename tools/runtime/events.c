@@ -16,7 +16,7 @@ _Static_assert(SENSOR_X % (6*BANDS)==0, "both output planes must align at band b
 struct stream {
     uint64_t m[METRICS];
     uint32_t ref, col, slot;
-    unsigned begin, end;
+    unsigned begin, end, preview_us;
     uint64_t boundary;
     dvs_sink sink;
     void *user;
@@ -43,6 +43,13 @@ int dvs_band(struct stream *s, unsigned band)
     if (!s || band>=BANDS || s->m[BUFFERS] || s->m[ERROR]) return -1;
     s->begin = band*COLUMNS_PER_BAND;
     s->end = s->begin+COLUMNS_PER_BAND;
+    return 0;
+}
+
+int dvs_preview(struct stream *s, unsigned us)
+{
+    if (!s || (us!=0 && us!=6000 && us!=3000)) return -1;
+    s->preview_us=us;
     return 0;
 }
 
@@ -121,6 +128,7 @@ static inline int emit(struct stream *s, unsigned base, unsigned mask, unsigned 
         return CLEAN;
     }
     unsigned neighbors = supported(s, x, base+1) | (mask << 1);
+    bool show = !s->preview_us || s->m[ELAPSED_US]+s->preview_us >= s->boundary;
     s->recent[s->slot][x+1][base+1] |= (unsigned char)mask;
     while (mask) {
         unsigned bit = (unsigned)__builtin_ctz(mask);
@@ -128,10 +136,12 @@ static inline int emit(struct stream *s, unsigned base, unsigned mask, unsigned 
         mask &= mask-1;
         unsigned pos = (y/2)*FRAME_X + x/2;
         ++s->m[off ? OFF : ON];
-        s->view[pos] |= (unsigned char)(1U << off);
+        if (!s->preview_us)
+            s->view[pos] |= (unsigned char)(1U << off);
         if (neighbors & (1U<<bit)) {
             ++s->m[SUPPORTED];
-            s->view[pos] |= 4;
+            if (show)
+                s->view[pos] |= (unsigned char)(4U | (1U << off));
             size_t j = off*GRID + (y/6)*INPUT_X + x/6;
             if (s->bins[j] == UINT32_MAX)
                 return SYNC_LOST;

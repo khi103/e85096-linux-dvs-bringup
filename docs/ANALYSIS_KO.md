@@ -99,3 +99,12 @@ python3 -IB tests/test_protection.py
 python3 -IB tests/test_capture.py
 python3 -IB tests/test_pipeline.py build/my-training/samples.gz
 ```
+
+
+## 실물 수신에서의 병렬 처리
+
+[캡처 코드](../tools/runtime/capture.py)가 SS1과 VC0의 같은 번호를 확인하고 동기화한 뒤 해석용 사본을 만든다. 영상 장치와 DMA의 소유자는 한 곳이다. [분석 스레드](../tools/runtime/pipeline.py)가 사본을 순서대로 처리하는 동안 수신 스레드는 다음 버퍼를 돌려준다. 사본 64개가 모두 대기 중이면 수신을 중단한다. 표시가 밀릴 때는 이전 표시 요청을 최신 것으로 바꿀 수 있으므로 수신 묶음, 분석 구간, 실제 표시 횟수를 구분한다.
+
+[해석기](../tools/runtime/decoder.py)는 960열을 240열씩 네 구역으로 나눈다. 구역마다 양옆 한 열의 원래 신호 이력을 사용해 경계에서도 3×3 이웃 검사를 유지한다. 소유한 열의 이벤트만 합산한다. 센서 시각과 행, 프레임 순서가 네 구역에서 모두 일치해야 한다. 60 ms 경계마다 480×360 극성 지도와 160×120 두 채널 격자를 복원한다. [독립 기준과 비교하는 시험](../tests/test_stream.py)은 구역 결합 결과와 단일 해석의 모든 구간 및 계수를 대조한다.
+
+GPU는 이벤트 지도의 색상을 계산하며 CPU 결과와 주기적으로 비교한다. 보정에서 전송까지 포함한 시간이 짧은 장치를 기본으로 선택한다. 동작 모델은 CPU에서 추론한다. 분류 결과가 Quiet, Tracking, Multiple에 머물면 분류기의 실제 추론 횟수도 별도로 확인한다.

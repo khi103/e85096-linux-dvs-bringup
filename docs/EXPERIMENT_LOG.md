@@ -945,3 +945,74 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/bands-acq.log` | `31c64129ecd378e7858bad51a76f9f4192520819479eda335b75596a22543b3e` |
 | `build/bands-test_acquisition.log` | `746c11e0594eb8e10d1a39fdd4ca20dbdb07a908283fd5c916726ba89511847a` |
 | `build/bands-test_power_cycle.log` | `0651d83fb8095e18d3ed8441ce68f21b60d905f1056a49dc133f24a060d7a9bf` |
+
+## 2026-12-18 11:10~11:15 KST · 단안 실물 3,651쌍 연속 처리와 사용자 Stop 확인
+
+- 앞선 대기 지연을 줄이기 위해 116340f의 병렬 처리기를 동일 부팅에서 배치했다. 기존 모듈과 부팅 경로는 그대로 유지했다. 센서 전원 차단 상태에서 합성 고밀도 8,388,608단어 1.059초, FIFO 최대 1개와 CPU·Mali 대조를 확인한 뒤 수동으로 단 한 번 실물 입력을 시작했다.
+- 178.550040초 동안 SS1·VC0 3,651쌍, 467,328행, 밝아짐 619,552,259개, 어두워짐 613,664,416개, 공간·시간 이웃을 만족한 455,587,989개. 평균 초당 6,906,841개, 20.448쌍, 스캔 간격 493.737µs. FIFO 최대 14/64개, 최대 대기 220,756µs. 60ms 분석 2,975창 중 화면 2,913회, 표시 최신화로 49건 생략, 종료 시점 등 나머지 13건 미표시. CPU 2,919건, Mali 189건 모두 CPU와 일치했다. 29회 추론은 전부 불확실로 분류했다. 실제 동작 정확도는 입증되지 않았다.
+- 사용자가 화면에서 Stop을 눌렀다. 최종 상태와 커널 기록에서 모든 쌍 회수, 온도 최고 70°C, 보호 최대 간격 158.08ms, CRC·IRQ 오류 0과 shot 경고 1건을 구분했다. 이후 CIS 5, 전원 꺼짐과 정지 화면의 최고 48°C를 확인했다. 화면 수치는 전용 직사각형만 읽었고 실물 영상은 저장하지 않았다. 사용자가 보고한 화면의 잡음 원인은 이 누적치만으로 확정할 수 없다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/dvs-bands-test-ru5zm_b1/target.py` | `4d4f72287b29ca74ea6124dbe2557fea907f9da460ef10f920fb4ce53b992117` |
+| `evidence-private/dvs-bands-test-ru5zm_b1/result.json` | `0f7be66ad5a48d7a0ebbe191600aec7f0f38d168d83cb0295d58af738e4ce136` |
+| `evidence-private/run-bands-test-f0v11kug/success.json` | `5147a0de5ccdfaf4fe72f29187cdb6fb0b0c1a15138561c319ac637e60265fd7` |
+| `evidence-private/run-confirm-sf2trf3c/success.json` | `b9719be2a5d856050a95a54cde011bea71da75871d2299b2a30d97d74ab667a2` |
+| `evidence-private/run-bands-start-torjhip_/success.json` | `53755707fa5debaf20e107cc1866b20227c1a6f030f624e501847fb244fa65da` |
+| `evidence-private/dvs-bands-start-7smjrufm/target.py` | `e1b619c12756fe31790cca1b27bb622718cc6a493033e982d601f6b896309d71` |
+| `evidence-private/run-view-live-rzlq6b_x/success.json` | `966eac1c184c420b05c8698131dba63e16fb8be8bdc9652cf802636265ba547e` |
+| `evidence-private/run-view-live-rzlq6b_x/view.out` | `313d0ef45abec3c59ef7fddd20e097bd8b9129f8482c1c2a29aaf43be2121f2e` |
+| `evidence-private/run-view-live-ahllwoz7/success.json` | `b516095b32f1fc9eb9d19cf7d544985c2a7a68f55ca204da7e66a72f5f7768fb` |
+| `evidence-private/run-view-live-ahllwoz7/view.out` | `358c3506e9e5e3d25d088570920a17a9727c2a101ee8a5ef255188364fa508f1` |
+| `evidence-private/run-sensor-report-3x_uwphv/success.json` | `ee4a9a3e528c515b1219982df745c1674879b109b6dc9e1ba7d7255c6dac6f25` |
+| `evidence-private/run-sensor-report-3x_uwphv/status.json` | `cc2e9409a25cd0f1cb0014e844aedccaee6c1bce50984e82fdb7b5bf9fb2592b` |
+| `evidence-private/run-sensor-report-spimdn01/success.json` | `42a178de037c4194c67f66cf4467f08f347ef4da7c375b8fed28e7cce60b2b24` |
+| `evidence-private/run-sensor-report-spimdn01/status.json` | `942f00501745b48b0dedd1aea3772bc4f15ebafd541576a0a8db2265dbe2d895` |
+| `evidence-private/run-sensor-report-kyq3oqql/success.json` | `90c4ce61f7693771345c94dd36c05270e0e251e18a3e539fbe785d7aa94e43a6` |
+| `evidence-private/run-sensor-report-kyq3oqql/status.json` | `aa08a61afa1f16478f039b1631ebda743999f9b746240e1abb6d1eadec88105c` |
+| `evidence-private/run-sensor-report-5f2z4ses/success.json` | `f9024dd80df58e043fc8e021981388ad9de405b428dcafef8911cf40c3c216ac` |
+| `evidence-private/run-sensor-report-5f2z4ses/status.json` | `67eba2156ac106f233c683498ac537bf3c8782b4f65d871f255579b3c1fa355e` |
+| `evidence-private/run-sensor-report-zd2v6kx6/success.json` | `a4501d00e293148ba0ad860f175c7b179234be3870a0d1eeb107756ef5b5a971` |
+| `evidence-private/run-sensor-report-zd2v6kx6/status.json` | `79939a7599167e210312dceabc3789bdab0e73ecb063777b4408cd19c6ece4a9` |
+| `evidence-private/dvs-report-zt4ig6en/target.py` | `310c01207b120c771444b35ea09bcc12956477d13e6d2480f1181fcc81212713` |
+| `evidence-private/dvs-report-zt4ig6en/result.json` | `d9696425601cb8d532b81a737f2ca95a74482eb314e40a044ebd5993c3407668` |
+| `evidence-private/run-view-stopped-y6q_a_a6/success.json` | `9163b993eca6f2389d1f5fbfdf1d10bea0eb7fea0065eabab33d572492d4003d` |
+
+## 2026-12-18 11:18~11:37 KST · 수동 재개와 초점 보기의 PC 검증
+
+- 기존 방식은 Stop 이후 같은 부팅에서 시작할 경로가 없었다. UID 1000의 DVS On-Off 실행만 처리하는 로컬 소켓과 일회성 상태 검사를 추가했다. 오류, 오래된 요청, 이전 부팅의 허가는 거부한다. 기존 커널 기록 순번은 이어 받고 각 촬영의 기록은 분리한다. OV 원본과 드라이버에는 변경이 없다.
+- 기존 60ms 표시가 지나치게 조밀하다는 사용자 관찰로 두 가지 보기를 추가했다. 같은 합성 18창에서 표시 점 수 Raw 793580, Clean 28938, Focus 14624. 분석 격자, 시각, 전체 이벤트와 두 극성 누적값은 동일했다. ARM64 QEMU 기존 경계 시험도 통과했다. 물리적 잡음의 원인과 초점은 이 비교로 판단하지 않는다.
+- PC 모의로 수동 일회 시작, 정지, 금지 상태 6종, 오래된 요청, 로그 보존, 흑백 변환, 소켓 응답 순서를 확인했다. 183쌍 가상 기동과 정지, 오류 5종, 보고서 거부 74건, 전원 모의, 현장 관찰과 설치 경계를 확인했다. 소켓 모의 시험은 호스트 샌드박스가 로컬 sendall을 막아 승인된 PC 환경에서 실행했다. 새 수신증 검사에 기존 시험 입력이 들어오면 누락 필드를 명시적으로 거부하도록 고쳤다. 아직 보드 동작을 뜻하지 않는다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/runtime/boot.py` | `bb54f1b863e225e5c61d8cf54bd660dcb9be67811977788d8aa955b842e69626` |
+| `tools/runtime/protection.py` | `534ff6d008b0287082eba6b6e9f5a7b4f35c9f6d068fe1ca50f81a76e1a81606` |
+| `tools/runtime/selector.py` | `b085b59c5acd3a7ef79855b6adf628205528e7f812078be8e5ee977d39fd5f9a` |
+| `tools/runtime/panel.py` | `4ef3d5c099dd6616c32900a82de1b53f99159beb4be67882394c8d094c62eaf1` |
+| `tools/runtime/pipeline.py` | `82e539934b5f55f69cf3f5335a1e9eced191d2dda944c9f8758a9c2e02f50509` |
+| `tools/runtime/events.c` | `f86a8a17bb72ed85d457fae49a515c49a0144090d99c05984daeb195a3ac08fc` |
+| `tools/runtime/events.h` | `9ce5f9f25ac54db9dcd4d1afee096e05b5a8523d7229a55a75016603ce78fae3` |
+| `tools/runtime/decoder.py` | `ce657e14c1c36f6de58fead573cd6e5f6fbb77b3c12b03e4dbeb9c2b6a623ca4` |
+| `tools/field_repair.py` | `f1ad990ded4d361e05e80568eef6058ea18529f84fc7d6391a8b392bab3a33be` |
+| `tools/sensor_report.py` | `0fa4c48b82d0e382469d7c8cad8755f198f38199493c427983a6d5ca4fb29f16` |
+| `tools/rollout.py` | `6f95818bdb01900ac33e8521e6507caaf126769d90a8e1b54226002fa6284908` |
+| `tools/bundle.py` | `249b2c1d15c734a28440f12b9adbcb80e802d26957dc22fe96814faa5b6c9e16` |
+| `tests/test_acquisition.py` | `a6819679d00c20f83cb86313770dcd6dd21c1610a91b52f5b3ba8543cc73293b` |
+| `tests/test_icon.py` | `48d50169316563eade437737721865aa7e17b3ad0ecf96dde5572737a948a196` |
+| `tests/test_stream.py` | `048f2ff698a1d450dcb39fd27251910bc1361c191b518dee2ce75d8fc8edbbb2` |
+| `tests/test_evidence.py` | `2d32734c09045294702f3f5c97394c79de28a6633b1a48b2c328dc0dde61ac42` |
+| `build/trace-116340f-before-ui/build/exercises/arm.so` | `4305fcefdfb0fbd67441cff8b3aed904a59f1e2c3bcf05db7e68ef7782598379` |
+| `build/trace-116340f-before-ui/build/exercises/host.so` | `c0396bdf14f2089a2d214412f8f214420dc59d5e592ca89068c4282f2a1832dd` |
+| `build/exercises/arm.so` | `80655847c485432ccba8a3d6b362f532d256b969dfa9e921dc8f9f32e7ffdcd6` |
+| `build/exercises/host.so` | `e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1` |
+| `build/delivery-7mtu66ae/install.zip` | `c403a43b64fee067cab965ea3645ec8a6df336ba66191191db12872620d2f4d4` |
+| `build/delivery-7mtu66ae/receipts.json` | `375aa1b6da40addc7665f80a8b7fff45a32466cfbe32e7ec7d8ad58efc7a5a1b` |
+| `build/delivery-7mtu66ae/replay.zip` | `4aaff9850393f8e32894341a56c143a93a15fcbe0784de64ced3beebb3fc73d2` |
+| `build/icon-test_acquisition.log` | `ec0b492bae1eafc4dd519a8bf190f406fbf701c1e139e5567eb3a2437ffe5cfc` |
+| `build/icon-test_power_cycle.log` | `3febac5e6ef564e3eaa7970359df64ef90bda4f729fb59fe331f1ac889796977` |
+| `build/icon-test_stream.log` | `a7ba36a24596b50196c79e1f0bfe505b74b1f580e2963607262360dfb0c109ad` |
+| `build/icon-field-ok.log` | `203e36a0065edb0ed2269540a5cc046bb8644cb17a7e50dc46c5925a8d73945c` |
+| `build/icon-field.log` | `932c01faa1755bb2a5a39ecf3bab6361dbf6b99a6fcc684eaa14734e14d2eb07` |
+| `build/icon-selector.log` | `752cfe16dab9c6ca6fd33dd3952bd0e0681e1e194d05d97dd10354492136e849` |
+| `build/icon-check.log` | `5b4573b45ef8ac90977f459e05cb9e096099cbb9d10db6e910f6c068c5dbff0c` |

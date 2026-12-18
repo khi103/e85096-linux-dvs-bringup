@@ -353,16 +353,19 @@ def physical(guard,lib,screen,stop,save):
     with engine.decoder, Latest(screen,stop) as latest:
         def consume(payload,tag,draining):
             nonlocal updated
+            engine.decoder.preview(getattr(screen.link,'mode',1))
             for frame in engine.feed(payload,tag,draining):
                 if not stop.is_set():
                     latest.submit(frame)
             if engine.verified and not stop.is_set() and time.monotonic()-updated>=5:
                 updated=time.monotonic()
                 save(dict(state='LIVE',stats=engine.summary(),screen=screen.summary(),
-                          protection=guard.summary(),display_skips=latest.skipped,queue=analysis.stats()))
+                          protection=guard.summary(),display_skips=latest.skipped,queue=analysis.stats(),
+                          preview=engine.decoder.mode))
         need(not stop.is_set(),'cancelled before capture')
         with Analysis(consume,stop) as analysis:
             n=capture.run(guard,lib,analysis.submit,analysis.stopping)
     need(n==analysis.count==engine.decoder.metrics()['buffers'] and engine.verified,'physical completion')
     return dict(state='STOPPED',stats=engine.summary(),screen=screen.summary(),
-                display_skips=latest.skipped,protection=guard.summary(),queue=analysis.stats())
+                display_skips=latest.skipped,protection=guard.summary(),queue=analysis.stats(),
+                preview=engine.decoder.mode)

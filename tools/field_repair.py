@@ -451,3 +451,137 @@ def queue_step(mode,board,package,receipt,check,user_code,ssh,remote,cfg=None,ou
         code=trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=release,STATUS=status,
              OLD=TRANSFER)+trial.TRUST+start
     return acm.console(code,BOOT,'dvs-'+mode,check=check,timeout=110)
+
+BANDS='2c5df0e597462229b5fec88f53ba5bb04502de8fd47b5928b68e7bca87cae798'
+STOPPED='79939a7599167e210312dceabc3789bdab0e73ecb063777b4408cd19c6ece4a9'
+
+DESKTOP=r'''
+def desktop_upgrade(result):
+    os.umask(0o077)
+    result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
+    def check():
+        state(EXPECTED_BOOT)
+        idle(rail_path())
+        csi()
+        need(cis()==5,'sensor not stopped')
+    check()
+    app=trusted_application()
+    sel=app.selector
+    root,base,run=app.ROOT,app.STATE,app.RUN
+    current=dict(boot=EXPECTED_BOOT,release=RELEASE,generation=35,phase='STOPPED')
+    need(EXPECTED_BOOT==FIELD_BOOT and app.installed(RELEASE)==current,'stop first')
+    app.original(root)
+    app.no_sessions()
+    units=app.units(True,False)
+    app.check_shutdown(root)
+    storage()
+    notes=json.loads((root/'policy.json').read_bytes())['notes']
+    modules(notes,True)
+    unowned()
+    sel.safe(run,0o700)
+    sel.check_heartbeat(current)
+    status=run/'status.json'
+    sel.trusted(status)
+    need(actual(status)==STATUS and not os.path.lexists(run/'failure.json'),'unexpected capture')
+    log=base/'failure-21/events.kmsg'
+    sel.trusted(log)
+    need(actual(log)=='3cba1b2be0ebc450acce1ab046c2fb2de2efc773ecb678c0ef1dcd28353fabc0',
+         'registration proof')
+    need(kmsg(re.compile(FAULT,re.I),re.compile(BENIGN),{})[3]==4,'protection markers')
+    need(command('systemctl','show',app.SERVICE,'-p','Restart','--value')=='no' and
+         command('systemctl','show',app.SERVICE,'-p','SendSIGKILL','--value')=='no','stop policy')
+    candidate=root.with_name('.e850-dvs-before-'+RELEASE[:16])
+    archived=run.with_name('.e850-dvs-stopped-35')
+    approval=base/'desktop-review.json'
+    prev=base/'stopped-35'
+    for path in (candidate,archived,approval,base/'desktop-consumed.json',prev):
+        need(not os.path.lexists(path),'prior desktop update')
+'''+READ+r'''
+    temp=run.parent/('e850-dvs-desktop-'+TOKEN)
+    unpack(data,temp,'install',NEW)
+    need(sel.manifest(temp)==NEW,'unpack verification')
+    old=json.loads((root/'manifest.json').read_bytes())['files']
+    new=json.loads((temp/'manifest.json').read_bytes())['files']
+    need(old.keys()==new.keys() and {n for n in old if new[n]!=old[n]}==
+         {'boot.py','decoder.py','events.so','panel.py','pipeline.py','protection.py','selector.py'},
+         'desktop change boundary')
+    space=os.statvfs(root.parent)
+    need(space.f_frsize*space.f_bavail>96*1024*1024,'disk space')
+    app.new_directory(candidate,0o755)
+    for name,want in dict(new,**{'manifest.json':NEW}).items():
+        check()
+        blob=(temp/name).read_bytes()
+        need(digest(blob)==want,'package digest')
+        if name.endswith('.py'):
+            compile(blob,name,'exec')
+        app.create(candidate/name,blob,0o644 if name in app.PUBLIC else 0o600)
+    pending=dict(current,generation=36,release=NEW)
+    with app.capture.exclusive(),sel.locked():
+        check()
+        unowned()
+        sel.check_heartbeat(current)
+        need(app.installed(RELEASE)==current and actual(status)==STATUS,'selection race')
+        result['phase']='standby'
+        subprocess.run(['/usr/bin/systemctl','stop',app.SERVICE],check=True,timeout=35)
+        check()
+        p=app.props(app.SERVICE)
+        need(p['ActiveState']=='inactive' and p['SubState']=='dead' and p['MainPID']=='0' and
+             command('systemctl','show',app.SERVICE,'-p','Result','--value')=='success' and
+             sel.load()==current and not os.path.lexists(run/'failure.json'),'service did not stop cleanly')
+        modules(notes,True)
+        unowned()
+        result['phase']='archiving'
+        app.new_directory(prev,0o700)
+        sel.atomic(prev/'selection.json',current)
+        for name in ('status.json','events.kmsg','protection.json'):
+            check()
+            sel.trusted(run/name)
+            app.create(prev/name,(run/name).read_bytes(),0o600)
+            need(actual(run/name)==actual(prev/name),'prior record')
+        sel.atomic(approval,dict(selection=pending,retained=actual(log)))
+        check()
+        swap(candidate,root)
+        sel.directory_sync(root.parent)
+        need(sel.manifest()==NEW and actual(candidate/'manifest.json')==RELEASE,'exchange')
+        os.rename(run,archived)
+        sel.directory_sync(run.parent)
+        sel.atomic(base/'selection.json',pending)
+        need(app.installed(NEW)==pending,'pending selection')
+    result.update(prior=RELEASE,release=NEW,phase='install')
+    check()
+    subprocess.run(['/usr/bin/systemctl','start',app.SERVICE],check=True,timeout=15)
+    deadline=time.monotonic()+30
+    while not (run/'heartbeat.json').is_file():
+        check()
+        need(sel.load()==pending and time.monotonic()<deadline,'standby did not return')
+        time.sleep(.2)
+    sel.check_heartbeat(pending)
+    check()
+    need(sel.load()==pending and app.units(True,False)==units,'unexpected service change')
+    app.original(root)
+    modules(notes,True)
+    unowned()
+    result.update(end=state(EXPECTED_BOOT),phase='STOPPED',generation=36)
+
+
+run_checked(desktop_upgrade,EXPECTED_BOOT)
+'''
+
+
+def desktop_upgrade(board,package,receipt,check,user_code,ssh,remote,cfg=None,out=None):
+    data,digest,release=package('install')
+    token=secrets.token_hex(8)
+    send=user_code(RETAIN_SEND,BOOT,TOKEN=token,SIZE=len(data),SHA=digest)
+    remote(send)
+    if not check:
+        prior=receipt('sensor-report',BOOT,BANDS)
+        idle=receipt('view-stopped',BOOT,BANDS)
+        need(prior['summary']['state']=='STOPPED' and prior['summary']['generation']==35 and
+             prior['sha256']==STOPPED and idle['summary']['mode']=='IDLE_AFTER_STREAM' and
+             idle['at_ns']>prior['at_ns'] and board['boot']==BOOT and release!=BANDS and
+             set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'} and
+             all(v=='active' for v in board['active'].values()),'unverified idle')
+        need(ssh(cfg,out,'send',send,base64.b64encode(data)).strip()==digest.encode(),'transfer')
+    code=(trial.telemetry()+staging.values(FIELD_BOOT=BOOT,RELEASE=BANDS,NEW=release,
+         TOKEN=token,SIZE=len(data),SHA=digest,STATUS=STOPPED)+trial.TRUST+staging.UNPACK+SWAP+DESKTOP)
+    return acm.console(code,BOOT,'dvs-install-icon',check=check,timeout=110)

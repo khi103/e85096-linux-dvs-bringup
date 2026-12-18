@@ -476,6 +476,36 @@ class Guard:
         self.sample()
         self.check()
 
+    def restart(self,generation):
+        """Keep the original kmsg fd and sequence across explicitly requested runs."""
+        self.checkpoint()
+        unowned()
+        modules(self.policy['notes'],True)
+        idle(self.rail)
+        need(self.phase=='idle' and self.profile=='LIVE' and self.done_stream and cis()==5,
+             'previous capture not stopped')
+        space=os.statvfs(self.folder)
+        need(space.f_frsize*space.f_bavail>32*1024*1024,'log space')
+        archive=self.folder/('stopped-'+str(generation))
+        archive.mkdir(mode=0o700)
+        with self.lock:
+            self.drain()
+            old=self.records
+            need(len(old.binding)==5,'prior binding')
+            self.out.close()
+            for name in ('events.kmsg','status.json'):
+                path=self.folder/name
+                if path.exists():
+                    path.rename(archive/name)
+            self.out=(self.folder/'events.kmsg').open('xb',buffering=0)
+            self.records=Records(self.policy,self.out)
+            self.records.last=old.last
+            self.records.binding.extend(old.binding)
+            self.done_stream=False
+            self.rest=5
+            self.stages=[5]
+        self.checkpoint()
+
     def start_capture(self):
         need(self.profile=='LIVE' and self.phase=='idle' and not self.done_stream,
              'physical capture not enabled')

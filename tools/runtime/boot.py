@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import signal
+import socket
+import struct
 import subprocess
 import sys
 import threading
@@ -167,6 +169,85 @@ def sleep_until_network(stop):
         need(not stop.wait(.2) and time.monotonic()<deadline,'wireless not ready')
 
 
+class Switch:
+    """A local desktop can request one change. Only the capture owner starts a stream."""
+    def __init__(self,guard,stop,shutdown):
+        self.guard=guard
+        self.shutdown=shutdown
+        self.stop=stop
+        self.finished=threading.Event()
+        self.lock=threading.Lock()
+        self.pending=None
+        self.last=-10.
+
+    def request(self,op):
+        with self.lock:
+            self.guard.check()
+            data=selector.load()
+            phase=data['phase']
+            if self.shutdown.is_set() or data['boot']!=self.guard.boot:
+                return 'UNAVAILABLE'
+            if op==b'status':
+                return phase+' '+str(data['generation'])
+            if op not in (b'on',b'off',b'toggle'):
+                return 'UNKNOWN'
+            now=time.monotonic()
+            if self.pending or (op==b'toggle' and now-self.last<1):
+                return 'BUSY'
+            if phase=='LIVE' and op!=b'on' and not self.stop.is_set():
+                self.stop.set()
+                self.last=now
+                return 'STOPPING'
+            if phase=='STOPPED' and op!=b'off':
+                selector.check_heartbeat(data)
+                self.pending=(data,now)
+                self.last=now
+                return 'STARTING'
+            return 'BUSY'
+
+    def take(self):
+        with self.lock:
+            current,self.pending=self.pending,None
+            return current
+
+    def serve(self):
+        while not self.finished.is_set():
+            try:
+                conn,_=self.sock.accept()
+            except TimeoutError:
+                continue
+            with conn:
+                try:
+                    conn.settimeout(.3)
+                    peer=struct.unpack('3i',conn.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
+                    if peer[1]==1000:
+                        conn.sendall(self.request(conn.recv(32)).encode())
+                except (OSError,RuntimeError,ValueError) as exc:
+                    print('E850_DVS_CONTROL',str(exc)[:120],flush=True)
+
+    def __enter__(self):
+        self.sock=socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        try:
+            self.sock.bind(panel.ENDPOINT)
+            self.sock.listen(4)
+            self.sock.settimeout(.2)
+            panel.install()
+            self.guard.checkpoint()
+            self.worker=threading.Thread(target=self.serve,name='DVS desktop',daemon=True)
+            self.worker.start()
+            self.guard.switch=self
+            return self
+        except BaseException:
+            self.sock.close()
+            raise
+
+    def __exit__(self,*_):
+        self.finished.set()
+        self.worker.join(2)
+        self.sock.close()
+        need(not self.worker.is_alive(),'desktop control busy')
+
+
 def standby(guard,shutdown,screen_ready):
     class Idle:
         @staticmethod
@@ -181,6 +262,14 @@ def standby(guard,shutdown,screen_ready):
         need(data['phase'] in ('TESTED','READY','STOPPED') and data['boot']==guard.boot,
              'standby selection changed')
         selector.atomic(RUN/'heartbeat.json',dict(selection=data,clock=time.monotonic()))
+        if data['phase']=='STOPPED' and not shutdown.is_set():
+            ticket=guard.switch.take()
+            if ticket:
+                guard.checkpoint()
+                protect.idle(guard.rail)
+                protect.unowned()
+                need(protect.cis()==5 and guard.done_stream,'prior capture incomplete')
+                return selector.manual_start(data,ticket)
         if data['phase']=='READY' and (RUN/'field.json').exists() and not shutdown.is_set():
             guard.checkpoint()
             protect.idle(guard.rail)
@@ -207,7 +296,7 @@ def standby(guard,shutdown,screen_ready):
         data=pulse()
         if data['phase']=='STARTING':
             return data
-        shutdown.wait(1)
+        shutdown.wait(.25 if data['phase']=='STOPPED' else 1)
 
 
 def main():
@@ -220,7 +309,19 @@ def main():
     release=selector.manifest()
     review=None
     retained=False
-    if data['phase']=='REVIEWED' and data['boot']==boot:
+    if data['phase']=='STOPPED' and data['boot']==boot:
+        proof=STATE/'desktop-review.json'
+        selector.trusted(proof)
+        review=json.loads(proof.read_bytes())
+        used=STATE/'desktop-consumed.json'
+        need(data['generation']==36 and data['release']==release and review['selection']==data
+             and review['retained'] and not os.path.lexists(used),'invalid desktop upgrade')
+        proof.rename(used)
+        selector.directory_sync(STATE)
+        retained=True
+        current=data
+        phase='STOPPED'
+    elif data['phase']=='REVIEWED' and data['boot']==boot:
         retained=data['generation'] in (22,29)
         proof=STATE/(f"review-{data['generation']}.json" if retained else 'registration.json')
         selector.trusted(proof)
@@ -295,20 +396,35 @@ def main():
                 with guard.lock:
                     guard.profile='LIVE'
                 guard.checkpoint()
-            if current['phase']=='STARTING':
-                def publish(report):
+            if phase=='STOPPED':
+                guard.done_stream=True
+            with Switch(guard,stop,shutdown):
+                source='field' if trial else 'power'
+                while True:
                     if current['phase']=='STARTING':
-                        change('LIVE')
-                    save(report)
-                with pipeline.ready(guard,RUN,lib) as screen:
-                    result=pipeline.physical(guard,lib,screen,stop,publish)
-                guard.checkpoint()
-                protect.idle(guard.rail)
-                protect.unowned()
-                save(result)
-                change('STOPPED')
-                print('E850_DVS_STREAM_STOPPED',flush=True)
-            standby(guard,shutdown,False)
+                        start=current['generation']
+                        def publish(report):
+                            if current['phase']=='STARTING':
+                                change('LIVE')
+                            save(dict(report,source=source,start=start))
+                        with pipeline.ready(guard,RUN,lib) as screen:
+                            result=pipeline.physical(guard,lib,screen,stop,publish)
+                        guard.checkpoint()
+                        protect.idle(guard.rail)
+                        protect.unowned()
+                        save(dict(result,source=source,start=start))
+                        change('STOPPED')
+                        print('E850_DVS_STREAM_STOPPED',flush=True)
+                    resumed=standby(guard,shutdown,False)
+                    if resumed is None:
+                        break
+                    need(resumed==dict(current,phase='STARTING',generation=current['generation']+1),
+                         'desktop generation')
+                    stop.clear()
+                    need(not shutdown.is_set(),'shutdown before desktop start')
+                    guard.restart(current['generation'])
+                    current=resumed
+                    source='icon'
     except BaseException as e:
         traceback.print_exc()
         previous=selector.load()

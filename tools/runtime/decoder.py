@@ -29,6 +29,7 @@ def native(path=HERE/'events.so'):
         ('map',P,[P]),('grid',P,[P]),('rgb',None,[P,P]),
         ('scrub',C.c_int,[P,C.c_size_t,C.c_int]),
         ('band',C.c_int,[P,C.c_uint]),('collect',C.c_int,[C.c_uint,P,P,P,P]),
+        ('preview',C.c_int,[P,C.c_uint]),
     ):
         f=getattr(lib,'dvs_'+name)
         f.restype,f.argtypes=ret,args
@@ -133,6 +134,14 @@ class Parallel:
         self.totals=self.bands[0].metrics()
         self.map=C.create_string_buffer(PIXELS)
         self.grid=C.create_string_buffer(8*GRID)
+        self.mode=0
+
+    def preview(self,mode):
+        need(type(mode) is int and 0<=mode<=2,'preview setting')
+        if mode!=self.mode:
+            for part in self.bands:
+                need(self.lib.dvs_preview(part.ptr,(0,6000,3000)[mode])==0,'preview range')
+            self.mode=mode
 
     def __enter__(self):
         return self

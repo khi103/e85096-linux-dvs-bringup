@@ -37,15 +37,17 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('bb852b3c0da34926efabfb12ca89a4fda3bd9f1dd8231c1346adbd144c74eb33',
-              'f857c71c5e77cd93b60aa8c8194dd6081440863eb645e81267b31a0932f440a2'),
-    'install':('c3f881919a1b27cd73795a4910b9cc0e94b663160db8ad837b554a932beb0935',
-               '2c5df0e597462229b5fec88f53ba5bb04502de8fd47b5928b68e7bca87cae798'),
+    'replay':('4aaff9850393f8e32894341a56c143a93a15fcbe0784de64ced3beebb3fc73d2',
+              'dc5e3fd9f81cbe69413de7f80f6a17d44d77dd6e1d0db669113d6f208c29113d'),
+    'install':('c403a43b64fee067cab965ea3645ec8a6df336ba66191191db12872620d2f4d4',
+               '88de9d832cc52c857bb8f295c2171270d5fe053ebc1cc61d8bdedd3872e71022'),
 }
-LIBS={'host.so':'c0396bdf14f2089a2d214412f8f214420dc59d5e592ca89068c4282f2a1832dd',
+LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
+ICON_ACTIONS=('icon-status','icon-on','icon-off')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
+         'install-icon',*ICON_ACTIONS,
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -225,15 +227,60 @@ def field_code(boot,previous,stage):
                      NAMES=names,CODES=viewer_files(),ICON=desktop.ICON)
 
 
+ICON_CHECK=r'''
+import time,subprocess
+need(identity()==BOOT,'desktop identity')
+path=root/'panel.py'
+def read_state():
+    answer=panel.control('status').split()
+    need(len(answer)==2 and answer[1].isdigit(),'control response')
+    return answer[0],int(answer[1])
+phase,generation=read_state()
+if ACTION in ('on','off'):
+    start=ACTION=='on'
+    need(phase==('STOPPED' if start else 'LIVE') and generation>=36,'wrong start state')
+    expected=('LIVE',generation+2) if start else ('STOPPED',generation+1)
+    response=subprocess.check_output(['/usr/bin/python3','-IB',str(path),'--'+ACTION],
+                                      timeout=6,text=True).strip()
+    need(response==('STARTING' if start else 'STOPPING'),'desktop action rejected')
+    deadline=time.monotonic()+24
+    while True:
+        time.sleep(.25)
+        next_state=read_state()
+        if next_state==expected:
+            phase,generation=next_state
+            break
+        need(next_state in ((phase,generation),('STARTING',generation+1)) and
+             time.monotonic()<deadline and identity()==BOOT,'desktop action incomplete')
+need(identity()==BOOT,'desktop changed')
+print(json.dumps(dict(phase=phase,generation=generation,icon=digest(panel.ICON))))
+'''
+
+
+def icon_code(boot,action):
+    need(action in ICON_ACTIONS,'icon action')
+    return user_code(desktop.DISPLAY.split("x=C.CDLL(")[0]+ICON_CHECK,boot,CODES=viewer_files(),
+                     ICON=desktop.ICON,ACTION=action.split('-')[1])
+
+
+def desktop_origin(boot,release):
+    origin=receipt('install-icon',repair.BOOT,release)
+    need(origin.get('prior')==repair.BANDS and origin['phase']=='STOPPED' and origin['generation']==36,
+         'new boot and desktop deployment required')
+    return recovery.FAULT_BOOT if boot==repair.BOOT else repair.BOOT
+
+
 def observe(action,board,release,cfg,out):
     boot=board['boot']
     span=action=='standby-span'
     stage=0 if span else field.VIEWS[action]
-    previous=receipt('confirm',release=release)
-    if stage and previous['boot']==repair.BOOT:
-        receipt('bands-start',repair.BOOT,release)
-        previous=dict(previous,boot=recovery.FAULT_BOOT)
-    need(previous['phase']=='READY' and (boot==previous['boot'])==(stage==0) and
+    if stage:
+        previous=desktop_origin(boot,release)
+    else:
+        ready=receipt('confirm',release=release)
+        need(ready['phase']=='READY','standby state')
+        previous=ready['boot']
+    need((boot==previous)==(stage==0) and
          all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
          set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
          'check the new boot, services and sensor selection')
@@ -246,10 +293,10 @@ def observe(action,board,release,cfg,out):
         need(info['unit']['ActiveState']=='active' and info['unit']['SubState']=='running' and
              info['unit']['Result']=='success' and info['cis']=='0 0 0000 0' and
              info['rail']['state']=='disabled','standby service or sensor')
-    code=field_code(boot,previous['boot'],stage)
+    code=field_code(boot,previous,stage)
     data=json.loads(ssh(cfg,out,'view',code))
     summary=(field.continuity(earlier,data,info,boot) if span else
-             field.accepted(data,stage,boot,previous['boot']))
+             field.accepted(data,stage,boot,previous))
     print('SSH_OBSERVED',summary,flush=True)
     return dict(boot=boot,ok=True,release=release,summary=summary)
 
@@ -264,13 +311,8 @@ def diagnose(board,cfg,out):
 
 def read_report(board,release,out):
     boot=board['boot']
-    prior=receipt('confirm',release=release)
-    field_run=prior['boot']==repair.BOOT
-    previous=prior['boot']
-    if field_run:
-        receipt('bands-start',repair.BOOT,release)
-        previous=recovery.FAULT_BOOT
-    need(boot!=previous and prior['phase']=='READY' and
+    previous=desktop_origin(boot,release)
+    need(boot!=previous and
          all(v=='active' for v in board['active'].values()) and
          set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
          'no new sensor acquisition')
@@ -280,9 +322,10 @@ def read_report(board,release,out):
     row=sensor_report.probe(boot,previous,release,False)
     if not row['ok']:
         print('SENSOR_REPORT_STOP',row.get('phase'),row.get('error'),flush=True)
-    need(prior['generation']==(32 if field_run else 11 if prior['boot']==recovery.CURRENT else 6),'standby origin')
-    raw,summary=sensor_report.verify(row,boot,previous,release,dtb,
-                                     ready_generation=prior['generation'])
+    raw,summary=sensor_report.verify(row,boot,previous,release,dtb,ready_generation=36)
+    if boot==repair.BOOT:
+        need(summary['source']=='icon' and
+             (summary['generation']-38)%3==int(summary['state']=='STOPPED'),'desktop sequence')
     acm.save(out,'status.json',raw)
     print('SENSOR_REPORT',summary,flush=True)
     return dict(boot=boot,ok=True,release=release,summary=summary,sha256=sha(raw))
@@ -406,6 +449,9 @@ def checkall():
     release=PINS['install'][1]
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
+    repair.desktop_upgrade(None,package,receipt,True,user_code,ssh,remote)
+    for mode in ICON_ACTIONS:
+        compile(icon_code(boot,mode),'desktop-action','exec')
     for mode in ('bands-test','bands-start'):
         repair.queue_step(mode,None,package,receipt,True,user_code,ssh,remote)
     offline(boot,release,True)
@@ -524,7 +570,7 @@ def run(action,out):
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
-                network=action in (*field.VIEWS,'diagnose','standby-span'))
+                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -546,7 +592,20 @@ def run(action,out):
         print({k:v for k,v in result.items() if k not in ('files','boot','selection')},flush=True)
         need(result['ok'],'stopped-state audit incomplete')
         return
-    if action in ('bands-test','bands-start'):
+    if action=='install-icon':
+        result=repair.desktop_upgrade(board,package,receipt,False,user_code,ssh,remote,cfg,out)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print(result,flush=True)
+        need(result['ok'] and result['phase']=='STOPPED' and result['generation']==36 and
+             result['release']==release,'desktop upgrade incomplete')
+    elif action in ICON_ACTIONS:
+        desktop_origin(boot,release)
+        need(all(v=='active' for v in board['active'].values()) and
+             set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'service or driver')
+        summary=json.loads(ssh(cfg,out,'control',icon_code(boot,action)))
+        print('DESKTOP',summary,flush=True)
+        result.update(summary)
+    elif action in ('bands-test','bands-start'):
         result=repair.queue_step(action,board,package,receipt,False,user_code,ssh,remote,cfg,out)
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
         print(result,flush=True)
@@ -563,8 +622,14 @@ def run(action,out):
         need(result['ok'] and result['phase']=='TESTED','passive recovery incomplete')
         result['release']=release
     elif action=='observe-off':
-        for source in ('confirm','power-check','power-dry','view-ready'):
-            receipt(source,boot,release)
+        desktop_origin(boot,release)
+        stopped=receipt('sensor-report',boot,release)
+        need(stopped['summary']['state']=='STOPPED' and
+             receipt('view-stopped',boot,release)['summary']['mode']=='IDLE_AFTER_STREAM',
+             'verify normal stop first')
+        current_icon=json.loads(ssh(cfg,out,'control',icon_code(boot,'icon-status')))
+        need(current_icon['phase']=='STOPPED' and
+             current_icon['generation']==stopped['summary']['generation'],'changed after stop')
         need(all(v=='active' for v in board['active'].values()) and
              set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'expected standby')
         result['shutdown']=shutdown_observer.listen(out,board['uptime'])

@@ -122,7 +122,7 @@ def reject(lib, buffers, index, pos, bad, reason):
 def arm(tape, windows):
     library = ROOT/'build/exercises/arm.so'
     fingerprint = hashlib.sha256(library.read_bytes()).hexdigest()
-    assert fingerprint == '4305fcefdfb0fbd67441cff8b3aed904a59f1e2c3bcf05db7e68ef7782598379'
+    assert fingerprint == '80655847c485432ccba8a3d6b362f532d256b969dfa9e921dc8f9f32e7ffdcd6'
     with tempfile.TemporaryDirectory(dir=ROOT/'build') as directory:
         executable = Path(directory)/'check-stream'
         subprocess.run(['aarch64-linux-gnu-gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
@@ -192,11 +192,23 @@ def main():
         print('SYNTHETIC_ARM sha256=' + digest.hexdigest(), 'oracle=' + hashlib.sha256(tape).hexdigest())
         return
     scalar=decoder.Decoder(lib)
-    with decoder.Parallel(lib) as parallel:
+    seen=[0,0,0]
+    with decoder.Parallel(lib) as parallel,decoder.Parallel(lib) as clean,decoder.Parallel(lib) as focus:
+        clean.preview(1)
+        focus.preview(2)
         for i,block in enumerate(buffers):
-            assert parallel.feed(block)==scalar.feed(block),('band plane',i)
-            assert parallel.metrics()==scalar.metrics(),('band counters',i)
+            frames=parallel.feed(block)
+            assert frames==scalar.feed(block),('band plane',i)
+            for trio in zip(frames,clean.feed(block),focus.feed(block),strict=True):
+                assert len({(w.us,w.grid,w.on,w.off,w.kept) for w in trio})==1
+                for j,w in enumerate(trio):
+                    seen[j]+=len(w.pixels)-w.pixels.count(0)
+                assert set(trio[1].pixels+trio[2].pixels)<={0,5,6,7}
+                assert all((a&b)==b and (b&c)==c for a,b,c in zip(*(w.pixels for w in trio)))
+            assert parallel.metrics()==scalar.metrics()==clean.metrics()==focus.metrics(),('band counters',i)
             assert parallel.verified()==scalar.verified()
+    assert seen[0]>seen[1]>seen[2]>0
+    print('PREVIEW_ONLY raw clean focus',*seen)
     index, pos = at_last[0]
     reject(lib, buffers, index, pos, 0x088003e8, 'sub-time')
     reject(lib, buffers, index, pos, 0x00800000, 'unknown-packet')

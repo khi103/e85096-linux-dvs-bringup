@@ -264,7 +264,8 @@ def exercise(folder,package,release,lib,fault,*,startup=None):
                os=SimpleNamespace(geteuid=lambda:0,umask=lambda mask:None,path=os.path),
                sys=SimpleNamespace(flags=sys.flags,argv=['boot.py','--run']),
                signal=SimpleNamespace(SIGINT=2,SIGTERM=15,signal=lambda *a:None),
-               boot_id=lambda:B1,load=fake_load,actual=actual,standby=standby,**phase))
+               boot_id=lambda:B1,load=fake_load,actual=actual,standby=standby,
+               Switch=lambda *a:nullcontext(),**phase))
         use(patch.multiple(device,hardware=lambda *a:TEMP.copy(),storage=lambda:None,
                            thermal=lambda:TEMP.copy()))
         use(patch.multiple(p,**roots,Guard=lambda *a:guard,idle=idle,rail=rail,read=read,

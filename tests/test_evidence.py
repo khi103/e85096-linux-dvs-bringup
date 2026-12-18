@@ -84,7 +84,7 @@ def audit(entries, tracked, private):
             continue
         # Earlier scalar and pre-tracker libraries are kept byte-for-byte.
         if name in ('build/exercises/host.so', 'build/exercises/arm.so'):
-            candidates = (p for rev in ('487e4b8','367f54a')
+            candidates = (p for rev in ('487e4b8','367f54a','116340f')
                           for p in ROOT.glob('build/trace-'+rev+'-*/'+name))
             require(any(sha(local(str(p.relative_to(ROOT)))) == digest for p in candidates),
                     'missing historical build ' + name)

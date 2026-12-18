@@ -131,6 +131,20 @@ def check_heartbeat(before):
     need(tick['selection']==before and 0<=time.monotonic()-tick['clock']<4,'standby heartbeat')
 
 
+def manual_start(before,request):
+    """Consume only the live service's in-memory, single-use desktop request."""
+    with locked():
+        safe(RUN,0o700)
+        need(before==load() and before['phase']=='STOPPED' and before['boot']==boot_id() and
+             before['release']==manifest() and before['generation']<2**32-3 and
+             request[0]==before and 0<=time.monotonic()-request[1]<4 and
+             not os.path.lexists(RUN/'failure.json'),'invalid desktop request')
+        check_heartbeat(before)
+        current=dict(before,phase='STARTING',generation=before['generation']+1)
+        atomic(STATE/'selection.json',current)
+        return current
+
+
 def reviewed_start(before):
     """Consume a short-lived local approval for an already fitted, tested sensor."""
     request=RUN/'field.json'
