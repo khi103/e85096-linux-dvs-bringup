@@ -10,6 +10,7 @@ sys.path[:0]=[str(HERE),str(HERE/'runtime')]
 import baseline
 import device_health
 import hardware_trial
+import uart_text
 
 # Match a small collection of fixed events. Never pass through a free text field.
 MARKERS=(
@@ -24,7 +25,10 @@ MARKERS=(
     (b'E850_TMU_INIT COMPLETE read-only','E850_TMU_INIT COMPLETE read-only'),
     (b'E850_DVS_PROFILE sha256=','E850_DVS_PROFILE'),
     (b'E850_CAMERA_CORE_READY','E850_CAMERA_CORE_READY'),
+    (b'E850_CAMERA_SENSOR_READY device_id=1','E850_CAMERA_SENSOR_READY device_id=1'),
+    (b'sensor_module_probe(S5KRC1S)','S5KRC1S probe'),
     (b'E850_DVS_PORT_READY device_id=1 sensor=42','E850_DVS_PORT_READY device_id=1 sensor=42'),
+    (b'sensor_module_probe(0)','sensor_module_probe(0)'),
     (b'E850_DVS_CIS_BOUND port=1 addr=10 no transfer','E850_DVS_CIS_BOUND port=1 addr=10 no transfer'),
 )
 
@@ -53,6 +57,15 @@ def timeline(data):
         match=re.search(rb'E850_TMU_INIT zone=(LITTLE0|LITTLE1|G3D) [^\n]*?cached_temp=([0-9]+)',row)
         if match:
             result.append(f'| {idx} | {t} | {match[1].decode()} {int(match[2])}°C |')
+    if baseline.sha(data)==uart_text.WIRE:
+        result[2:2]=['[시간 순서대로 읽기 · 2,455줄](dvs-power-20261218.txt) · '
+                     '[이어지는 실제 수신 확인](../REPORT_EVIDENCE_KO.md#촬영이-멈춘-뒤의-기동과-분석-대기열)','',
+                     '첫 두 줄은 비어 있다. 3번째 줄이 U-Boot, 39번째 줄부터 커널 경과 시간이다. '
+                     '원문에 섞인 NUL과 터미널 제어문자를 정리하고 이름, 네트워크 값, 프로세스 정보 등을 제외했다. '
+                     '원본 1·1123·1124·1128·1129번째 줄에 NUL이 있었다. 사라진 문자를 추정해 채우지 않았다.','',
+                     '이 기록의 끝인 47.143079초는 마지막으로 수신한 커널 시각이다. 당시 수신 도구가 '
+                     'U-Boot를 감지하고 56초가 지나 저장을 끝냈다. 같은 부팅의 가동 64초에 Wi-Fi로 '
+                     '실제 수신을 확인했다. 이 확인은 UART 기록에 이어 붙이지 않았다.','']
     return '\n'.join(result)+'\n'
 
 

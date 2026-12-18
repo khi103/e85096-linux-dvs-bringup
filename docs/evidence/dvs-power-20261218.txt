@@ -1,0 +1,2455 @@
+
+
+[U-Boot] U-Boot 2026.01-dirty [build details withheld]
+
+[U-Boot] Model: WinLink E850-96 board
+[U-Boot] DRAM:  2 GiB (total 4 GiB)
+[U-Boot] Core:  170 devices, 21 uclasses, devicetree: separate
+[U-Boot] MMC:   mmc@12100000: 0
+[U-Boot] Loading Environment from MMC... Reading from MMC(0)... OK
+[U-Boot] In:    serial@13820000
+[U-Boot] Out:   serial@13820000
+[U-Boot] Err:   serial@13820000
+[U-Boot] Loading LDFW firmware (from mmc 0)...
+[U-Boot] NOTICE:  LDFW Decryption success
+[U-Boot] NOTICE:  LDFW Decryption success
+[U-Boot] NOTICE:  LDFW Decryption success
+[U-Boot] NOTICE:  LDFW Decryption success
+[U-Boot] NOTICE:  LDFW Decryption success
+[U-Boot] Net:   No ethernet found.
+[U-Boot] Hit any key to stop autoboot:  5
+[U-Boot] Hit any key to stop autoboot: 4
+[U-Boot] Hit any key to stop autoboot: 3
+[U-Boot] Hit any key to stop autoboot: 2
+[U-Boot] Hit any key to stop autoboot: 1
+[U-Boot] Hit any key to stop autoboot: 0
+[U-Boot] 46926148 bytes read in 540 ms (82.9 MiB/s)
+[U-Boot] 161412 bytes read in 4 ms (38.5 MiB/s)
+[U-Boot] 2764600 bytes read in 33 ms (79.9 MiB/s)
+[U-Boot] Working FDT set to 8c000000
+[U-Boot] ## Flattened Device Tree blob at 8c000000
+[U-Boot]    Booting using the fdt blob at 0x8c000000
+[U-Boot] Working FDT set to 8c000000
+[U-Boot]    Loading Ramdisk to 8fd5d000, end 8fffff38 ... OK
+[U-Boot]    Loading Device Tree to <address>, end <address> ... OK
+[U-Boot] Working FDT set to 8fd31000
+
+[U-Boot] Starting kernel ...
+
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd051]
+[    0.000000] Linux version 5.10.157-debian-r3-g3b6b9ca51034-dirty [build details withheld]
+[    0.000000] Machine model: Samsung ERD3830 board based on EXYNOS3830
+[    0.000000] Stack Depot is disabled
+[    0.000000] KVM is not available. Ignoring kvm-arm.mode
+[    0.000000] printk: debug: skip boot console de-registration.
+[    0.000000] earlycon: exynos4210 at MMIO32 <address> (options '')
+[    0.000000] printk: bootconsole [exynos4210] enabled
+[    0.000000] efi: UEFI not found.
+[    0.000000] Reserved memory: created CMA memory pool at <address>, size 24 MiB
+[    0.000000] OF: reserved mem: initialized node ext_ui, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: <address>..<address> ( 24576 KB ) map reusable ext_ui
+[    0.000000] OF: reserved mem: <address>..<address> ( 8 KB ) map non-reusable log_backtrace
+[    0.000000] Reserved memory: created CMA memory pool at <address>, size 32 MiB
+[    0.000000] OF: reserved mem: initialized node vscaler, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: <address>..<address> ( 32768 KB ) map reusable vscaler
+[    0.000000] Reserved memory: created CMA memory pool at <address>, size 12 MiB
+[    0.000000] OF: reserved mem: initialized node tui, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: <address>..<address> ( 12288 KB ) map reusable tui
+[    0.000000] Reserved memory: created CMA memory pool at <address>, size 32 MiB
+[    0.000000] OF: reserved mem: initialized node crypto, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: <address>..<address> ( 32768 KB ) map reusable crypto
+[    0.000000] OF: reserved mem: <address>..<address> ( 12288 KB ) map non-reusable wifibt_if
+[    0.000000] OF: reserved mem: <address>..<address> ( 20480 KB ) map non-reusable abox-rmem
+[    0.000000] Reserved memory: created CMA memory pool at <address>, size 88 MiB
+[    0.000000] OF: reserved mem: initialized node vframe, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: <address>..<address> ( 90112 KB ) map reusable vframe
+[    0.000000] OF: reserved mem: <address>..<address> ( 4096 KB ) map non-reusable abox-dbg
+[    0.000000] OF: reserved mem: <address>..<address> ( 40960 KB ) map non-reusable abox-slog
+[    0.000000] Reserved memory: created CMA memory pool at <address>, size 28 MiB
+[    0.000000] OF: reserved mem: initialized node vstream, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: <address>..<address> ( 28672 KB ) map reusable vstream
+[    0.000000] OF: reserved mem: <address>..<address> ( 300 KB ) map non-reusable ect_binary
+[    0.000000] OF: reserved mem: <address>..<address> ( 512 KB ) map non-reusable el3mon_reserve
+[    0.000000] OF: reserved mem: <address>..<address> ( 512 KB ) map non-reusable seclog_mem
+[    0.000000] OF: reserved mem: <address>..<address> ( 139264 KB ) map non-reusable cp_rmem
+[    0.000000] OF: reserved mem: <address>..<address> ( 6144 KB ) map non-reusable gnss_rmem
+[    0.000000] OF: reserved mem: <address>..<address> ( 64 KB ) nomap non-reusable log_itmon
+[    0.000000] OF: reserved mem: <address>..<address> ( 64 KB ) nomap non-reusable header
+[    0.000000] OF: reserved mem: <address>..<address> ( 2048 KB ) map non-reusable log_kernel
+[    0.000000] OF: reserved mem: <address>..<address> ( 2048 KB ) map non-reusable log_platform
+[    0.000000] OF: reserved mem: <address>..<address> ( 664 KB ) map non-reusable log_kevents_small
+[    0.000000] OF: reserved mem: <address>..<address> ( 40960 KB ) map non-reusable fb_handover
+[    0.000000] OF: reserved mem: <address>..<address> ( 1024 KB ) map non-reusable log_bcm
+[    0.000000] OF: reserved mem: <address>..<address> ( 4 KB ) nomap non-reusable debug_kinfo_reserved@fcfff000
+[    0.000000] Reserved memory: created CMA memory pool at <address>, size 4 MiB
+[    0.000000] OF: reserved mem: initialized node mfc_fw_rmem, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: <address>..<address> ( 4096 KB ) map reusable mfc_fw_rmem
+[    0.000000] Zone ranges:
+[    0.000000]   DMA32    [mem <address>-<address>]
+[    0.000000]   Normal   [mem <address>-<address>]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000]   node   0: [mem <address>-<address>]
+[    0.000000] Initmem setup node 0 [mem <address>-<address>]
+[    0.000000] On node 0 totalpages: 1048576
+[    0.000000]   DMA32 zone: 8192 pages used for memmap
+[    0.000000]   DMA32 zone: 0 pages reserved
+[    0.000000]   DMA32 zone: 524288 pages, LIFO batch:63
+[    0.000000]   Normal zone: 8192 pages used for memmap
+[    0.000000]   Normal zone: 524288 pages, LIFO batch:63
+[    0.000000] cma: Reserved 16 MiB at <address>
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] psci: SMC Calling Convention v1.1
+[    0.000000] percpu: Embedded 33 pages/cpu s96600 r8192 d30376 u135168
+[    0.000000] pcpu-alloc: s96600 r8192 d30376 u135168 alloc=33*4096
+[    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 [0] 4 [0] 5 [0] 6 [0] 7
+[    0.000000] Detected VIPT I-cache on CPU0
+[    0.000000] CPU features: SYS_ID_AA64MMFR1_EL1[11:8]: forced to 0
+[    0.000000] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 1032192
+[    0.000000] Kernel command line [withheld]
+[    0.000000] cgroup: Disabling pressure control group feature
+[    0.000000] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000] software IO TLB: mapped [mem <address>-<address>] (64MB)
+[    0.000000] Memory: 3483844K/4194304K available (22656K kernel code, 2250K rwdata, 18632K rodata, 1536K init, 599K bss, 468796K reserved, 241664K cma-reserved)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu:   RCU event tracing is enabled.
+[    0.000000] rcu:   RCU dyntick-idle grace-period acceleration is enabled.
+[    0.000000] rcu:   RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=8.
+[    0.000000] rcu:   RCU priority boosting: priority 1 delay 500 ms.
+[    0.000000]        Trampoline variant of Tasks RCU enabled.
+[    0.000000]        Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] rcu:   Offload RCU callbacks from CPUs: (none).
+[    0.000000] kfence: initialized - using 524288 bytes for 63 objects at 0x(____ptrval____)-0x(____ptrval____)
+[    0.000000] arch_timer: cp15 timer(s) running at 26.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: <address> max_cycles: 0x5ff13d5a9, max_idle_ns: <address> ns
+[    0.000004] sched_clock: 56 bits at 26MHz, resolution 38ns, wraps every 4398046511088ns
+[    0.010932] Console: colour dummy device 80x25
+[    0.017087] Calibrating delay loop (skipped), value calculated using timer frequency.. 52.00 BogoMIPS (lpj=104000)
+[    0.029523] pid_max: default: 32768 minimum: 301
+[    0.036748] LSM: Security Framework initializing
+[    0.043327] SELinux:  Initializing.
+[    0.049288] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.058615] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.072032] rcu: Hierarchical SRCU implementation.
+[    0.078098] EFI services will not be available.
+[    0.083389] smp: Bringing up secondary CPUs ...
+[    0.090235] Detected VIPT I-cache on CPU1
+[    0.090297] CPU1: Booted secondary processor 0x0000000100 [0x410fd051]
+[    0.091248] Detected VIPT I-cache on CPU2
+[    0.091298] CPU2: Booted secondary processor 0x0000000200 [0x410fd051]
+[    0.092266] Detected VIPT I-cache on CPU3
+[    0.092309] CPU3: Booted secondary processor 0x0000000300 [0x410fd051]
+[    0.093266] Detected VIPT I-cache on CPU4
+[    0.093323] CPU4: Booted secondary processor 0x0000010000 [0x410fd051]
+[    0.094356] Detected VIPT I-cache on CPU5
+[    0.094399] CPU5: Booted secondary processor 0x0000010100 [0x410fd051]
+[    0.095363] Detected VIPT I-cache on CPU6
+[    0.095404] CPU6: Booted secondary processor 0x0000010200 [0x410fd051]
+[    0.096325] Detected VIPT I-cache on CPU7
+[    0.096365] CPU7: Booted secondary processor 0x0000010300 [0x410fd051]
+[    0.096505] smp: Brought up 1 node, 8 CPUs
+[    0.200730] SMP: Total of 8 processors activated.
+[    0.207653] CPU features: detected: Privileged Access Never
+[    0.215480] CPU features: detected: LSE atomic instructions
+[    0.223273] CPU features: detected: User Access Override
+[    0.230846] CPU features: detected: 32-bit EL0 Support
+[    0.238202] CPU features: detected: Common not Private translations
+[    0.246705] CPU features: detected: RAS Extension Support
+[    0.254344] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.265194] CPU features: detected: CRC32 instructions
+[    0.272574] CPU features: detected: 32-bit EL1 Support
+[    0.279949] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.331748] CPU: All CPU(s) started at EL1
+[    0.331917] alternatives: patching kernel code
+[    0.348348] devtmpfs: initialized
+[    0.393731] Registered cp15_barrier emulation handler
+[    0.393828] Registered setend emulation handler
+[    0.393905] KASLR enabled
+[    0.394218] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: <address> ns
+[    0.402397] futex hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    0.421687] pinctrl core: initialized pinctrl subsystem
+[    0.425210] NET: Registered protocol family 16
+[    0.428832] DMA: preallocated 512 KiB GFP_KERNEL pool for atomic allocations
+[    0.435273] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.445248] audit: initializing netlink subsys (disabled)
+[    0.453001] audit: type=2000 audit(0.272:1): state=initialized audit_enabled=0 res=1
+[    0.453731] thermal_sys: Registered thermal governor 'step_wise'
+[    0.462778] thermal_sys: Registered thermal governor 'user_space'
+[    0.471017] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.482337] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.497426] ASID allocator initialised with 32768 entries
+[    0.505001] Serial: AMBA PL011 UART driver
+[    0.579690] iommu: Default domain type: Translated
+[    0.580565] SCSI subsystem initialized
+[    0.580849] usbcore: registered new interface driver usbfs
+[    0.580989] usbcore: registered new interface driver hub
+[    0.585897] usbcore: registered new device driver usb
+[    0.593345] mc: Linux media interface: v0.10
+[    0.599666] videodev: Linux video capture interface: v2.00
+[    0.607470] EDAC MC: Ver: 3.0.0
+[    0.614277] Advanced Linux Sound Architecture Driver Initialized.
+[    0.621651] Bluetooth: Core ver 2.22
+[    0.626885] NET: Registered protocol family 31
+[    0.633542] Bluetooth: HCI device and connection manager initialized
+[    0.642139] Bluetooth: HCI socket layer initialized
+[    0.649252] Bluetooth: L2CAP socket layer initialized
+[    0.656558] Bluetooth: SCO socket layer initialized
+[    0.664101] nfc: nfc_init: NFC Core ver 0.1
+[    0.670138] NET: Registered protocol family 39
+[    0.677227] clocksource: Switched to clocksource arch_sys_counter
+[    0.803598] VFS: Disk quotas dquot_6.6.0
+[    0.803739] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.814017] NET: Registered protocol family 2
+[    0.814284] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.816661] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    0.823819] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.834068] TCP bind hash table entries: 32768 (order: 7, 524288 bytes, linear)
+[    0.843696] TCP: Hash tables configured (established 32768 bind 32768)
+[    0.852298] UDP hash table entries: 2048 (order: 4, 65536 bytes, linear)
+[    0.861122] UDP-Lite hash table entries: 2048 (order: 4, 65536 bytes, linear)
+[    0.870686] NET: Registered protocol family 1
+[    0.877582] NET: Registered protocol family 44
+[    0.883692] PCI: CLS 0 bytes, default 64
+[    0.890121] Trying to unpack rootfs image as initramfs...
+[    1.039202] Freeing initrd memory: 2696K
+[    1.041719] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    1.042727] kvm [1]: HYP mode not available
+[    1.044898] Initialise system trusted keyrings
+[    1.046503] workingset: timestamp_bits=46 max_order=20 bucket_order=0
+[    1.065672] fuse: init (API version 7.32)
+[    1.112169] Key type asymmetric registered
+[    1.112251] Asymmetric key parser 'x509' registered
+[    1.112403] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 241)
+[    1.113009] io scheduler mq-deadline registered
+[    1.119757] io scheduler kyber registered
+[    1.126257] io scheduler bfq registered
+[    1.141086] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    1.150415] brd: module loaded
+[    1.170678] loop: module loaded
+[    1.173013] wireguard: WireGuard 1.0.0 loaded. See www.wireguard.com for information.
+[    1.173125] wireguard: [copyright notice withheld]
+[    1.176546] MACsec IEEE 802.1AE
+[    1.181728] tun: Universal TUN/TAP device driver, 1.6
+[    1.188532] CAN device driver interface
+[    1.194410] PPP generic driver version 2.4.2
+[    1.201108] PPP BSD Compression module registered
+[    1.207871] PPP Deflate Compression module registered
+[    1.215170] PPP MPPE Compression module registered
+[    1.222183] NET: Registered protocol family 24
+[    1.228863] PPTP driver version 0.8.5
+[    1.235081] usbcore: registered new interface driver rtl8150
+[    1.242727] usbcore: registered new interface driver r8152
+[    1.250445] usbcore: registered new interface driver asix
+[    1.258078] usbcore: registered new interface driver ax88179_178a
+[    1.266405] usbcore: registered new interface driver cdc_ether
+[    1.274501] usbcore: registered new interface driver cdc_eem
+[    1.282402] usbcore: registered new interface driver cdc_ncm
+[    1.290272] usbcore: registered new interface driver aqc111
+[    1.299382] ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[    1.306825] ehci-pci: EHCI PCI platform driver
+[    1.313582] ehci-platform: EHCI generic platform driver
+[    1.322312] usbcore: registered new interface driver cdc_acm
+[    1.328869] cdc_acm: USB Abstract Control Model driver for USB modems and ISDN adapters
+[    1.339333] usbcore: registered new interface driver uas
+[    1.346731] usbcore: registered new interface driver usb-storage
+[    1.355378] usbcore: registered new interface driver xpad
+[    1.362860] usbcore: registered new interface driver uvcvideo
+[    1.370539] USB Video Class driver (1.1.1)
+[    1.376870] gspca_main: v2.14.0 registered
+[    1.384475] s3c2410_builtin_wdt_probe 10050000.watchdog_builtin_wdt: probe: done
+[    1.393136] device-mapper: uevent: version 1.0.3
+[    1.400157] device-mapper: ioctl initialized [contact withheld]
+[    1.410814] Bluetooth: HCI UART driver ver 2.3
+[    1.417084] Bluetooth: HCI UART protocol H4 registered
+[    1.424473] Bluetooth: HCI UART protocol LL registered
+[    1.432051] Bluetooth: HCI UART protocol Broadcom registered
+[    1.439741] Bluetooth: HCI UART protocol QCA registered
+[    1.447789] failed to register cpuidle driver
+[    1.453862] sdhci: Secure Digital Host Controller Interface driver
+[    1.462200] sdhci: Copyright(c) Pierre Ossman
+[    1.468794] sdhci-pltfm: SDHCI platform and OF driver helper
+[    1.477335] hid: raw HID events driver (C) Jiri Kosina
+[    1.485757] usbcore: registered new interface driver usbhid
+[    1.491884] usbhid: USB HID core driver
+[    1.498519] ashmem: initialized
+[    1.504017] gnss: GNSS driver registered with major 234
+[    1.512282] usbcore: registered new interface driver snd-usb-audio
+[    1.519874] GACT probability NOT on
+[    1.524977] Mirror/redirect action on
+[    1.530880] netem: version 1.3
+[    1.536306] u32 classifier
+[    1.541115]     input device check on
+[    1.547004]     Actions configured
+[    1.553851] xt_time: kernel timezone is -0000
+[    1.559410] ipip: IPv4 and MPLS over IPv4 tunneling driver
+[    1.567552] gre: GRE over IPv4 demultiplexor driver
+[    1.574126] ip_gre: GRE over IPv4 tunneling driver
+[    1.582624] IPv4 over IPsec tunneling driver
+[    1.588514] Initializing XFRM netlink socket
+[    1.594214] IPsec XFRM device driver
+[    1.600744] NET: Registered protocol family 10
+[    1.608595] Segment Routing with IPv6
+[    1.612818] mip6: Mobile IPv6
+[    1.618845] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    1.627035] ip6_gre: GRE over IPv6 tunneling driver
+[    1.633625] NET: Registered protocol family 17
+[    1.639744] NET: Registered protocol family 15
+[    1.646550] can: controller area network core
+[    1.653118] NET: Registered protocol family 29
+[    1.659677] can: raw protocol
+[    1.664918] can: broadcast manager protocol
+[    1.671326] can: netlink gateway - max_hops=1
+[    1.678196] Bluetooth: RFCOMM TTY layer initialized
+[    1.685038] Bluetooth: RFCOMM socket layer initialized
+[    1.692425] Bluetooth: RFCOMM ver 1.11
+[    1.698401] Bluetooth: HIDP (Human Interface Emulation) ver 1.2
+[    1.706555] Bluetooth: HIDP socket layer initialized
+[    1.713812] l2tp_core: L2TP core driver, V2.0
+[    1.720360] l2tp_ppp: PPPoL2TP kernel driver, V2.0
+[    1.727387] 8021q: 802.1Q VLAN Support v1.8
+[    1.733826] tipc: Activated (version 2.0.0)
+[    1.740448] NET: Registered protocol family 30
+[    1.747028] tipc: Started in single node mode
+[    1.753781] NET: Registered protocol family 36
+[    1.760695] NET: Registered protocol family 40
+[    1.767606] registered taskstats version 1
+[    1.773237] Loading compiled-in X.509 certificates
+[    1.783240] Loaded X.509 cert [fingerprint withheld]
+[    1.792468] page_owner is disabled
+[    1.798806] Key type .fscrypt registered
+[    1.804207] Key type fscrypt-provisioning registered
+[    1.814015] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    1.822587] cfg80211: Loaded X.509 cert [fingerprint withheld]
+[    1.830972] cfg80211: Loaded X.509 cert [fingerprint withheld]
+[    1.841273] clk: Not disabling unused clocks
+[    1.847014] ALSA device list:
+[    1.852214]   No soundcards found.
+[    1.857924] Warning: unable to open an initial console.
+[    1.865831] Freeing unused kernel memory: 1536K
+[    1.897342] Run /init as init process
+[    1.897409]   with arguments:
+[    1.897468]     /init
+[    1.897518]   with environment:
+[    1.897580]     HOME=/
+[    1.900653]     TERM=linux
+[    1.907459] [stage1] PID 1 reached
+[    1.928728] [stage1] Kernel: 5.10.157-debian-r3-g3b6b9ca51034-dirty
+[    1.931115] [stage1] Architecture: aarch64
+[    1.933731] [stage1] Bootargs [withheld]
+[    1.970406] [stage1] CPU online: 0-7
+[    1.975889] [stage1] Boot mode: storage
+[    1.981626] [stage1-loader] BEGIN base
+[    1.988243] [stage1-loader] Loading exynos_chipid_v2
+[    1.994496] exynos_chipid_v2: module verification failed: signature and/or required key missing - tainting kernel
+[    2.009309] exynos-chipid 10000000.chipid: CPU[S5E3830] CPU_REV[0x1] Detected
+[    2.015842] [stage1-loader] OK: exynos_chipid_v2
+[    2.024668] [stage1-loader] Loading exynos_pmu
+[    2.032138] [stage1-loader] OK: exynos_pmu
+[    2.037118] [stage1-loader] Loading dss
+[    2.046461] dpm: v1.00
+[    2.046522] dpm: found features of debug policy
+[    2.051984] dpm: dump-mode is Full Dump
+[    2.058046] dpm: file-support of dump-mode is disabled
+[    2.065425] log item policy - task_log is enabled
+[    2.072366] log item policy - work_log is enabled
+[    2.079310] log item policy - cpuidle_log is enabled
+[    2.086526] log item policy - suspend_log is enabled
+[    2.093721] log item policy - irq_log is enabled
+[    2.100578] log item policy - hrtimer_log is enabled
+[    2.107781] log item policy - reg_log is enabled
+[    2.114640] log item policy - clk_log is enabled
+[    2.121495] log item policy - pmu_log is enabled
+[    2.128353] log item policy - freq_log is enabled
+[    2.135302] log item policy - dm_log is enabled
+[    2.142071] log item policy - regulator_log is enabled
+[    2.149450] log item policy - thermal_log is enabled
+[    2.156657] log item policy - acpm_log is enabled
+[    2.163605] log item policy - printk_log is enabled
+[    2.170772] dpm: found policy of debug policy
+[    2.177322] dpm: run [default] at [el1_da]
+[    2.183653] dpm: run [default] at [el1_ia]
+[    2.189988] dpm: run [default] at [el1_undef]
+[    2.196583] dpm: run [default] at [el1_sp_pc]
+[    2.203179] dpm: run [default] at [el1_inv]
+[    2.209611] dpm: run [default] at [el1_serror]
+[    2.216299] debug-snapshot dss: SJTAG is disabled
+[    2.223258] item - header is enabled
+[    2.229094] item - log_kernel is enabled
+[    2.235216] debug-snapshot dss: rmem(log_first) is disabled
+[    2.243026] debug-snapshot dss: rmem(log_arrdumpreset) is disabled
+[    2.251482] item - log_platform is enabled
+[    2.257787] debug-snapshot dss: rmem(log_kevents) is disabled
+[    2.265786] item - log_backtrace is enabled
+[    2.272210] item - log_kevents is enabled
+[    2.279318] debug-snapshot dss: debug-snapshot physical / virtual memory layout:
+[    2.288076] header          : phys:0xf0000000 / virt:<address> / size:0x10000 / en:1
+[    2.298837] log_kernel      : phys:0xf0010000 / virt:<address> / size:0x200000 / en:1
+[    2.309690] log_platform    : phys:0xf0210000 / virt:<address> / size:0x200000 / en:1
+[    2.320538] log_kevents     : phys:0xf0810000 / virt:<address> / size:0xa6000 / en:1
+[    2.331302] log_backtrace   : phys:0xe7ffe000 / virt:<address> / size:0x2000 / en:1
+[    2.341992] debug-snapshot dss: total_item_size: 4832KB
+[    2.349444] dbg_snapshot_log struct size: 660KB
+[    2.356270] debug-snapshot dss: backtrace setup
+[    2.363080] debug-snapshot-log physical / virtual memory layout:
+[    2.371242] task_log    : phys:0xf0810000 / virt:<address> / size:0x14000 / en:1
+[    2.381652] work_log    : phys:0xf0824000 / virt:<address> / size:0x18000 / en:1
+[    2.392067] cpuidle_log : phys:0xf083c000 / virt:<address> / size:0x1000 / en:1
+[    2.402395] irq_log     : phys:0xf083d000 / virt:<address> / size:0x60000 / en:1
+[    2.412813] freq_log    : phys:0xf089d000 / virt:<address> / size:0x18000 / en:1
+[    2.440741] debug-snapshot dss: enabled
+[    2.443174] printk: console [dss-1] enabled
+[    2.443538] debug-snapshot: Register pmsg0 successful
+[    2.443622] debug-snapshot dss: Kernel Booting SEQ #1
+[    2.450341] debug-snapshot dss: dbg_snapshot_probe successful.
+[    2.459582] [stage1-loader] OK: dss
+[    2.466858] [stage1-loader] Loading exynos_acpm
+[    2.474597] exynos-acpm-ipc 11900000.acpm_ipc: acpm_ipc probe
+[    2.479061] [ACPM] acpm framework SRAM dump to dram base: 0x8836c0000
+[    2.488106] exynos-acpm-ipc 11900000.acpm_ipc: acpm_ipc probe done.
+[    2.496643] exynos-acpm 11830000.acpm: acpm probe
+[    2.503075] acpm_sram_base: 0x8d40000
+[    2.508912] plugins[i].base_addr & ~0x1: 0x1d800
+[    2.515767] fvmap_base_address: 0x8d67800
+[    2.522017] exynos-acpm 11830000.acpm: acpm probe done.
+[    2.530330] [stage1-loader] OK: exynos_acpm
+[    2.538717] [stage1-loader] Loading exynos_pm_qos
+[    2.551089] [stage1-loader] OK: exynos_pm_qos
+[    2.554016] [stage1-loader] Loading snd_soc_samsung_abox_gic
+[    2.561563] [stage1-loader] OK: snd_soc_samsung_abox_gic
+[    2.567707] [stage1-loader] Loading shm_ipc
+[    2.574150] cpif: cp_shmem_probe: +++
+[    2.577283] cpif: cp_rmem_setup_latecall: rmem 0 cp_rmem 0xd0000000 0x08800000
+[    2.586715] cpif: cp_shmem_check_mem_map_on_cp: offset:0xffffffff
+[    2.595021] cpif: cp_shmem_check_mem_map_on_cp: Invalid img_offset:0xffffffff. Use dt information
+[    2.606132] cpif: cp_shmem_probe: cp_num:0 rmem:0 index:0 CP 0xd0000000 0x06900000 0
+[    2.616111] cpif: cp_shmem_probe: cp_num:0 rmem:0 index:1 VSS 0xd6900000 0x00700000 0
+[    2.626185] cpif: cp_shmem_probe: cp_num:0 rmem:0 index:3 IPC 0xd7000000 0x00800000 0
+[    2.636250] cpif: cp_shmem_probe: cp_num:0 rmem:0 index:5 BTL 0xd7800000 0x01000000 0
+[    2.646318] cpif: cp_shmem_probe: cpmem dump on fastboot is enabled
+[    2.654825] cpif: cp_shmem_probe: log_cpmem_0 will be generated after ramdump
+[    2.664227] cpif: cp_shmem_probe: ---
+[    2.671241] [stage1-loader] OK: shm_ipc
+[    2.679029] [stage1-loader] Loading exynos_itmon
+[    2.684635] exynos_itmon: loading out-of-tree module taints kernel.
+[    2.693636] exynos-itmon ITMON@0: E850 ITMON static layout: 22 + 22 nodes
+[    2.700695] exynos-itmon ITMON@0: M_CPU node found
+[    2.707619] exynos-itmon ITMON@0: M_CPU node: prio -> [1]
+[    2.715266] exynos-itmon ITMON@0: M_CPU node: decerr_job [s2d] -> [1/default]
+[    2.724619] exynos-itmon ITMON@0: M_CPU node: slverr_job [s2d] -> [1/s2d]
+[    2.733652] exynos-itmon ITMON@0: M_CPU node: tmout_job [s2d] -> [1/s2d]
+[    2.742593] exynos-itmon ITMON@0: CP_0 node found
+[    2.749535] exynos-itmon ITMON@0: CP_0 node: prio -> [2]
+[    2.757084] exynos-itmon ITMON@0: CP_0 node: decerr_job [s2d] -> [1/default]
+[    2.766375] exynos-itmon ITMON@0: CP_0 node: slverr_job [s2d] -> [1/default]
+[    2.775663] exynos-itmon ITMON@0: CP_0 node: tmout_job [s2d] -> [1/s2d]
+[    2.784518] exynos-itmon ITMON@0: CP_1 node found
+[    2.791459] exynos-itmon ITMON@0: CP_1 node: prio -> [2]
+[    2.799013] exynos-itmon ITMON@0: CP_1 node: decerr_job [s2d] -> [1/default]
+[    2.808307] exynos-itmon ITMON@0: CP_1 node: slverr_job [s2d] -> [1/default]
+[    2.817600] exynos-itmon ITMON@0: CP_1 node: tmout_job [s2d] -> [1/s2d]
+[    2.826451] exynos-itmon ITMON@0: HSI node found
+[    2.833306] exynos-itmon ITMON@0: HSI node: prio -> [2]
+[    2.840769] exynos-itmon ITMON@0: HSI node: decerr_job [s2d] -> [1/s2d]
+[    2.849616] exynos-itmon ITMON@0: HSI node: slverr_job [s2d] -> [1/s2d]
+[    2.858470] exynos-itmon ITMON@0: HSI node: tmout_job [s2d] -> [1/s2d]
+[    2.867238] exynos-itmon ITMON@0: node4 device node is not found
+[    2.875484]                Error Policy Information
+[    2.875484]
+[    2.875484]                > NAME           |Error    |Policy-def |Policy-now
+[    2.893457]                >       err_tmout     FALSE       s2d       s2d
+[    2.901439]                >    err_prtchker     FALSE       s2d       s2d
+[    2.909425]                >      err_decerr     FALSE       s2d       s2d
+[    2.917410]                >      err_slverr     FALSE       s2d       s2d
+[    2.925398]                >       err_fatal     FALSE   default   default
+[    2.933383]
+[    2.937103] exynos-itmon ITMON@0: dbgc is not found
+[    2.944500] exynos-itmon ITMON@0: success to register request irq79 - DATA
+[    2.953522] exynos-itmon ITMON@0: success to register request irq80 - PERI
+[    2.962571] exynos-itmon ITMON@0: itmon enabled
+[    2.969283] exynos-itmon ITMON@0: success to probe Exynos ITMON driver
+[    2.979158] [stage1-loader] OK: exynos_itmon
+[    2.987507] [stage1-loader] Loading snd_soc_samsung_abox
+[    3.013096] [stage1-loader] OK: snd_soc_samsung_abox
+[    3.016045] [stage1-loader] Loading pmic_class
+[    3.019229] [stage1-loader] OK: pmic_class
+[    3.022176] [stage1-loader] Loading snd_soc_aud3004x_5p
+[    3.027596] [stage1-loader] OK: snd_soc_aud3004x_5p
+[    3.030407] [stage1-loader] Loading s2mpu12_mfd
+[    3.036660] s2mpu12:s2mpu12_i2c_init
+[    3.040144] [stage1-loader] OK: s2mpu12_mfd
+[    3.048915] [stage1-loader] Loading s2mpu12_regulator
+[    3.056839] [stage1-loader] OK: s2mpu12_regulator
+[    3.062975] [stage1-loader] Loading exynos_reboot
+[    3.069838] exynos-reboot 11860000.reboot: Success to register pm_power_off
+[    3.076326] exynos-reboot 11860000.reboot: Success to register sysfs
+[    3.085711] [stage1-loader] OK: exynos_reboot
+[    3.094414] [stage1-loader] Loading ect_parser
+[    3.102366] exynos_ect_probe: Reserved memory for ect: addr=90000000, size=4b000
+[    3.108864] exynos-ect exynos-ect: Exynos ect driver probe done!
+[    3.116937] [stage1-loader] OK: ect_parser
+[    3.125469] [stage1-loader] Loading exynos_el3_mon
+[    3.132243] [stage1-loader] OK: exynos_el3_mon
+[    3.138922] [stage1-loader] Loading cmupmucal
+[    3.151785] ========================================
+[    3.151878] =
+[    3.153818] = [ECT VERSION] : 000e
+[    3.159340] =
+[    3.163150] ========================================
+[    3.170513] vclk initialize for cmucal
+[    3.177088] asv_table_version : 3
+[    3.181907]   littlecpu grp : 4
+[    3.187283]   g3d grp : 4
+[    3.192145]   mif grp : 4
+[    3.197004]   int grp : 4
+[    3.201863]   cam_disp grp : 4
+[    3.207161]   cp grp : 4
+[    3.212291] s5e3830_cal_data_init: cal data init
+[    3.219391] PMUCAL:  pmucal_cp_initialize()
+[    3.225243] PMUCAL:  pmucal_gnss_initialize()
+[    3.231822] PMUCAL:  pmucal_shub_initialize()
+[    3.238417] PMUCAL:   (____ptrval____)
+[    3.244418] cmu_top_base : 0x120e0000
+[    3.266798] fvmap_init:fvmap initialize (____ptrval____)
+[    3.266996] dvfs_type : MIF - id : 0
+[    3.267062]   num_of_lv      : 7
+[    3.269127]   num_of_members : 7
+[    3.274633]   DVFS CMU addr:0x1040010c
+[    3.280600]   DVFS CMU addr:0x120e1018
+[    3.286586]   DVFS CMU addr:0x120e1014
+[    3.292574]   DVFS CMU addr:0x120e1020
+[    3.298569]   DVFS CMU addr:0x120e1824
+[    3.304558]   DVFS CMU addr:0x120e1820
+[    3.310545]   DVFS CMU addr:0x120e182c
+[    3.316535]   lv : [1539000], volt = 806250 uV (0 %)
+[    3.323825]   lv : [1352000], volt = 700000 uV (0 %)
+[    3.331116]   lv : [1014000], volt = 625000 uV (0 %)
+[    3.338411]   lv : [ 845000], volt = 625000 uV (0 %)
+[    3.345702]   lv : [ 676000], volt = 625000 uV (0 %)
+[    3.353006]   lv : [ 546000], volt = 625000 uV (0 %)
+[    3.360283]   lv : [ 421000], volt = 625000 uV (0 %)
+[    3.367575] dvfs_type : INT - id : 1
+[    3.373391]   num_of_lv      : 5
+[    3.378860]   num_of_members : 8
+[    3.384328]   DVFS CMU addr:0x120e1064
+[    3.390317]   DVFS CMU addr:0x120e105c
+[    3.396305]   DVFS CMU addr:0x120e1060
+[    3.402296]   DVFS CMU addr:0x120e1058
+[    3.408286]   DVFS CMU addr:0x120e1870
+[    3.414277]   DVFS CMU addr:0x120e1868
+[    3.420263]   DVFS CMU addr:0x120e186c
+[    3.426254]   DVFS CMU addr:0x120e1864
+[    3.432243]   lv : [ 667000], volt = 762500 uV (0 %)
+[    3.439536]   lv : [ 534000], volt = 762500 uV (0 %)
+[    3.446826]   lv : [ 334000], volt = 650000 uV (0 %)
+[    3.454120]   lv : [ 200000], volt = 625000 uV (0 %)
+[    3.461410]   lv : [ 100000], volt = 625000 uV (0 %)
+[    3.468704] dvfs_type : CPUCL0 - id : 2
+[    3.474784]   num_of_lv      : 19
+[    3.480334]   num_of_members : 2
+[    3.485804]   DVFS CMU addr:0x1090010c
+[    3.491792]   DVFS CMU addr:0x10901800
+[    3.497781]   lv : [2210000], volt = 1262500 uV (0 %)
+[    3.505161]   lv : [2106000], volt = 1181250 uV (0 %)
+[    3.512537]   lv : [2002000], volt = 1125000 uV (0 %)
+[    3.519923]   lv : [1846000], volt = 1050000 uV (0 %)
+[    3.527297]   lv : [1742000], volt = 1006250 uV (0 %)
+[    3.534674]   lv : [1586000], volt = 931250 uV (0 %)
+[    3.541964]   lv : [1456000], volt = 881250 uV (0 %)
+[    3.549259]   lv : [1300000], volt = 831250 uV (0 %)
+[    3.556547]   lv : [1157000], volt = 787500 uV (0 %)
+[    3.563841]   lv : [1053000], volt = 756250 uV (0 %)
+[    3.571132]   lv : [ 949000], volt = 725000 uV (0 %)
+[    3.578424]   lv : [ 806000], volt = 700000 uV (0 %)
+[    3.585712]   lv : [ 650000], volt = 662500 uV (0 %)
+[    3.593004]   lv : [ 546000], volt = 637500 uV (0 %)
+[    3.600305]   lv : [ 442000], volt = 625000 uV (0 %)
+[    3.607594]   lv : [ 351000], volt = 625000 uV (0 %)
+[    3.614880]   lv : [ 247000], volt = 625000 uV (0 %)
+[    3.622172]   lv : [ 182000], volt = 625000 uV (0 %)
+[    3.629463]   lv : [ 130000], volt = 625000 uV (0 %)
+[    3.636758] dvfs_type : CPUCL1 - id : 3
+[    3.642830]   num_of_lv      : 19
+[    3.648385]   num_of_members : 2
+[    3.653855]   DVFS CMU addr:0x1080010c
+[    3.659843]   DVFS CMU addr:0x10801800
+[    3.665834]   lv : [2210000], volt = 1262500 uV (0 %)
+[    3.673215]   lv : [2106000], volt = 1181250 uV (0 %)
+[    3.680591]   lv : [2002000], volt = 1125000 uV (0 %)
+[    3.687969]   lv : [1846000], volt = 1050000 uV (0 %)
+[    3.695348]   lv : [1742000], volt = 1006250 uV (0 %)
+[    3.702725]   lv : [1586000], volt = 931250 uV (0 %)
+[    3.710021]   lv : [1456000], volt = 881250 uV (0 %)
+[    3.717309]   lv : [1300000], volt = 831250 uV (0 %)
+[    3.724607]   lv : [1157000], volt = 787500 uV (0 %)
+[    3.731893]   lv : [1053000], volt = 756250 uV (0 %)
+[    3.739184]   lv : [ 949000], volt = 725000 uV (0 %)
+[    3.746478]   lv : [ 806000], volt = 700000 uV (0 %)
+[    3.753768]   lv : [ 650000], volt = 662500 uV (0 %)
+[    3.761058]   lv : [ 546000], volt = 637500 uV (0 %)
+[    3.768350]   lv : [ 442000], volt = 625000 uV (0 %)
+[    3.775641]   lv : [ 351000], volt = 625000 uV (0 %)
+[    3.782936]   lv : [ 247000], volt = 625000 uV (0 %)
+[    3.790225]   lv : [ 182000], volt = 625000 uV (0 %)
+[    3.797517]   lv : [ 130000], volt = 625000 uV (0 %)
+[    3.804806] dvfs_type : G3D - id : 4
+[    3.810623]   num_of_lv      : 11
+[    3.816179]   num_of_members : 1
+[    3.821649]   DVFS CMU addr:0x1140010c
+[    3.827637]   lv : [1196000], volt = 925000 uV (0 %)
+[    3.834928]   lv : [1105000], volt = 868750 uV (0 %)
+[    3.842220]   lv : [1001000], volt = 812500 uV (0 %)
+[    3.849517]   lv : [ 865000], volt = 750000 uV (0 %)
+[    3.856807]   lv : [ 754000], volt = 700000 uV (0 %)
+[    3.864102]   lv : [ 598000], volt = 662500 uV (0 %)
+[    3.871388]   lv : [ 433000], volt = 631250 uV (0 %)
+[    3.878678]   lv : [ 377000], volt = 625000 uV (0 %)
+[    3.885970]   lv : [ 260000], volt = 625000 uV (0 %)
+[    3.893261]   lv : [ 156000], volt = 625000 uV (0 %)
+[    3.900553]   lv : [ 100000], volt = 593750 uV (0 %)
+[    3.907842] dvfs_type : AUD - id : 5
+[    3.913657]   num_of_lv      : 5
+[    3.919127]   num_of_members : 4
+[    3.924598]   DVFS CMU addr:0x14a01000
+[    3.930586]   DVFS CMU addr:0x14a01814
+[    3.936576]   DVFS CMU addr:0x14a01808
+[    3.942565]   DVFS CMU addr:0x14a0180c
+[    3.948556]   lv : [1033000], volt = 800000 uV (0 %)
+[    3.955847]   lv : [ 800000], volt = 693750 uV (0 %)
+[    3.963139]   lv : [ 517000], volt = 668750 uV (0 %)
+[    3.970430]   lv : [ 345000], volt = 656250 uV (0 %)
+[    3.977728]   lv : [ 259000], volt = 656250 uV (0 %)
+[    3.985012] dvfs_type : CAM - id : 6
+[    3.990829]   num_of_lv      : 5
+[    3.996297]   num_of_members : 8
+[    4.001767]   DVFS CMU addr:0x120e1048
+[    4.007755]   DVFS CMU addr:0x120e1050
+[    4.013746]   DVFS CMU addr:0x120e1054
+[    4.019734]   DVFS CMU addr:0x120e104c
+[    4.025765]   DVFS CMU addr:0x120e1854
+[    4.031717]   DVFS CMU addr:0x120e185c
+[    4.037702]   DVFS CMU addr:0x120e1860
+[    4.043693]   DVFS CMU addr:0x120e1858
+[    4.049683]   lv : [ 690000], volt = 906250 uV (0 %)
+[    4.056975]   lv : [ 680000], volt = 762500 uV (0 %)
+[    4.064267]   lv : [ 670000], volt = 718750 uV (0 %)
+[    4.071558]   lv : [ 660000], volt = 675000 uV (0 %)
+[    4.078848]   lv : [ 650000], volt = 668750 uV (0 %)
+[    4.086140] dvfs_type : DISP - id : 7
+[    4.092042]   num_of_lv      : 4
+[    4.097510]   num_of_members : 2
+[    4.102987]   DVFS CMU addr:0x120e1034
+[    4.108969]   DVFS CMU addr:0x120e1840
+[    4.114965]   lv : [ 400000], volt = 650000 uV (0 %)
+[    4.122251]   lv : [ 200000], volt = 625000 uV (0 %)
+[    4.129544]   lv : [ 134000], volt = 625000 uV (0 %)
+[    4.136834]   lv : [  50000], volt = 625000 uV (0 %)
+[    4.144123] dvfs_type : CP - id : 8
+[    4.149854]   num_of_lv      : 4
+[    4.155322]   num_of_members : 1
+[    4.160793]   lv : [ 800000], volt = 800000 uV (0 %)
+[    4.168084]   lv : [ 667000], volt = 737500 uV (0 %)
+[    4.175375]   lv : [ 534000], volt = 737500 uV (0 %)
+[    4.182667]   lv : [ 491000], volt = 737500 uV (0 %)
+[    4.191875] [stage1-loader] OK: cmupmucal
+[    4.199441] [stage1-loader] Loading clk_exynos
+[    4.236340] s5e3830: Clock setup completed
+[    4.237430] [stage1-loader] OK: clk_exynos
+[    4.240577] [stage1-loader] Loading pinctrl_samsung_core
+[    4.245572] gpio-18 (lt8912b_reset_n): hogged as output/high
+[    4.247356] samsung-pinctrl 11850000.pinctrl: sysreg_cmgp is not registered
+[    4.252595] input: gpio_keys as /devices/platform/gpio_keys/input/input0
+[    4.253880] samsung-pinctrl 11c30000.pinctrl: sysreg_cmgp is not registered
+[    4.269565] samsung-pinctrl 11c30000.pinctrl: irq number for muxed EINTs not found
+[    4.283236] gpio-93 (mipi_switch_hdmi): hogged as output/high
+[    4.290496] [stage1-loader] OK: pinctrl_samsung_core
+[    4.297608] [stage1-loader] Loading i2c_exynos5
+[    4.305029] exynos5-hsi2c 138c0000.hsi2c: exynos5_i2c_set_timing IPCLK = 199875000 OP_CLK = 400000 DIV = 33 Timing FS1 = 0x1F0FF00 TIMING FS2 = 0x30003E0 TIMING FS3 = 0x210000
+[    4.319424] exynos5-hsi2c 138c0000.hsi2c: exynos5_i2c_set_timing IPCLK = 199875000 OP_CLK = 400000 DIV = 33 Timing FS1 = 0x1F0FF00 TIMING FS2 = 0x30003E0 TIMING FS3 = 0x210000
+[    4.338682] [stage1-loader] OK: i2c_exynos5
+[    4.346737] [stage1-loader] Loading i2c_s3c2410
+[    4.354116] s3c-i2c 13830000.i2c: i2c-0: S3C I2C adapter
+[    4.358412] s3c-i2c 13840000.i2c: i2c-1: S3C I2C adapter
+[    4.365825] s3c-i2c 13850000.i2c: i2c-2: S3C I2C adapter
+[    4.374369] [stage1-loader] OK: i2c_s3c2410
+[    4.382582] [stage1-loader] Loading exynos_cpupm
+[    4.390147] exynos_cpuidle_state_init: cpuidle_state_max = 1
+[    4.395997] [stage1-loader] OK: exynos_cpupm
+[    4.403892] [stage1-loader] Loading ifconn_notifier
+[    4.410351] ifconn_notifier_init
+[    4.413949] [stage1-loader] OK: ifconn_notifier
+[    4.423144] [stage1-loader] Loading s2mu106_mfd
+[    4.429561] s2mu106:s2mu106_i2c_init
+[    4.433255] [stage1-loader] OK: s2mu106_mfd
+[    4.442378] [stage1-loader] Loading s2mu106_charger
+[    4.448898] s2mu106_charger_init
+[    4.452656] [stage1-loader] OK: s2mu106_charger
+[    4.461403] [stage1-loader] Loading mcu_ipc
+[    4.468001] cpif: cp_mbox_probe: +++
+[    4.470694] cpif: cp_mbox_probe: num_shared_reg:10 shared_reg_offset:0x80
+[    4.479615] cpif: cp_mbox_probe: use_sw_reset_reg:1
+[    4.486829] cpif: cp_mbox_probe: count:0 idx:0 name:cp_mbox_irq_0 rx.gr:0x08 rx.shift:16 tx.gr:0x1c tx.shift:0 affinity:0 mr:0xffff0000
+[    4.501138] cpif: cp_mbox_probe: ---
+[    4.508126] [stage1-loader] OK: mcu_ipc
+[    4.516248] [stage1-loader] Loading cpif
+[    4.529001] cpif: cpif_probe: Exynos CP interface driver CPIF-20220728R1
+[    4.529110] cpif: cpif_probe: cpif: +++ ()
+[    4.534506] cpif: parse_dt_common_pdata: protocol:0
+[    4.541600] cpif: parse_dt_common_pdata: capability_check:0
+[    4.549706] cpif: parse_dt_iodevs_pdata: num_iodevs:22
+[    4.556773] cpif: modem_if_parse_dt_pdata: DT parse complete!
+[    4.565007] cpif: s5000ap_init_modemctl_device: +++
+[    4.571917] cpif: mif_init_irq: name:cp_wdt num:20 flags:0x00016000
+[    4.580448] cpif: mif_request_irq: cp_wdt(#20) handler registered (flags:0x00016000)
+[    4.590587] cpif: mif_disable_irq: cp_wdt(#20) is disabled <s5000ap_init_modemctl_device [cpif]>
+[    4.601395] cpif: cp_mbox_register_handler: idx:0 num:3 intmr0:0xfff70000
+[    4.610423] cpif: s5000ap_init_modemctl_device: AP2CP_CFG:0x14020000
+[    4.619038] cpif: s5000ap_init_modemctl_device: ---
+[    4.626132] cpif: create_modemctl_device: s318ap is created!!!
+[    4.634457] cpif: create_link_device: +++
+[    4.640548] cpif: create_link_device: MODEM:s318ap LINK:shmem
+[    4.648466] cpif: create_link_device: link_attrs:0x000007c9
+[    4.656408] cpif: set_ld_attr: shmem<->s318ap: LINK_ATTR_SBD_IPC
+[    4.664522] cpif: create_link_device: shmem<->s318ap: LINK_ATTR_DPRAM_MAGIC
+[    4.673704] cpif: init_shmem_maps: boot_base=NULL, boot_size=117440512
+[    4.682618] cpif: init_shmem_maps: ipc_base=(____ptrval____), ipc_size=8388608
+[    4.692050] cpif: init_shmem_maps: vss_base=(____ptrval____)
+[    4.700354] cpif: init_shmem_maps: acpm_base=(____ptrval____) acpm_size:0x2D000
+[    4.709413] cpif: create_sbd_mem_map: RB[0:10][UL] buff_rgn {addr:0x(____ptrval____) offset:65536 size:1048576}
+[    4.721719] cpif: create_sbd_mem_map: RB[0:10][DL] buff_rgn {addr:0x(____ptrval____) offset:1114112 size:2097152}
+[    4.734209] cpif: create_sbd_mem_map: RB[1:11][UL] buff_rgn {addr:0x(____ptrval____) offset:3211264 size:524288}
+[    4.746623] cpif: create_sbd_mem_map: RB[1:11][DL] buff_rgn {addr:0x(____ptrval____) offset:3735552 size:2097152}
+[    4.759138] cpif: create_sbd_mem_map: RB[2:244][UL] buff_rgn {addr:0x(____ptrval____) offset:5832704 size:32768}
+[    4.771553] cpif: create_sbd_mem_map: RB[2:244][DL] buff_rgn {addr:0x(____ptrval____) offset:5865472 size:65536}
+[    4.783959] cpif: create_sbd_mem_map: RB[3:28][UL] buff_rgn {addr:0x(____ptrval____) offset:5931008 size:32768}
+[    4.796272] cpif: create_sbd_mem_map: RB[3:28][DL] buff_rgn {addr:0x(____ptrval____) offset:5963776 size:262144}
+[    4.808684] cpif: create_sbd_mem_map: RB[4:25][UL] buff_rgn {addr:0x(____ptrval____) offset:6225920 size:32768}
+[    4.821009] cpif: create_sbd_mem_map: RB[4:25][DL] buff_rgn {addr:0x(____ptrval____) offset:6258688 size:32768}
+[    4.833333] cpif: create_sbd_mem_map: RB[5:1][UL] buff_rgn {addr:0x(____ptrval____) offset:6291456 size:65536}
+[    4.845578] cpif: create_sbd_mem_map: RB[5:1][DL] buff_rgn {addr:0x(____ptrval____) offset:6356992 size:131072}
+[    4.857899] cpif: create_sbd_mem_map: RB[6:245][UL] buff_rgn {addr:0x(____ptrval____) offset:6488064 size:32768}
+[    4.870319] cpif: create_sbd_mem_map: RB[6:245][DL] buff_rgn {addr:0x(____ptrval____) offset:6520832 size:1048576}
+[    4.882902] cpif: create_sbd_mem_map: RB[7:236][UL] buff_rgn {addr:0x(____ptrval____) offset:7569408 size:65536}
+[    4.895333] cpif: create_sbd_mem_map: RB[7:236][DL] buff_rgn {addr:0x(____ptrval____) offset:7634944 size:131072}
+[    4.907817] cpif: create_sbd_mem_map: RB[8:235][UL] buff_rgn {addr:0x(____ptrval____) offset:7766016 size:65536}
+[    4.920228] cpif: create_sbd_mem_map: RB[8:235][DL] buff_rgn {addr:0x(____ptrval____) offset:7831552 size:131072}
+[    4.932725] cpif: create_sbd_mem_map: RB[9:35][UL] buff_rgn {addr:0x(____ptrval____) offset:7962624 size:32768}
+[    4.945056] cpif: create_sbd_mem_map: RB[9:35][DL] buff_rgn {addr:0x(____ptrval____) offset:7995392 size:32768}
+[    4.957375] cpif: create_sbd_link_device: SHMEM {base:0x(____ptrval____) size:8388608}
+[    4.967533] cpif: create_sbd_link_device: G_DESC_OFFSET = 2048(0x(____ptrval____))
+[    4.977339] cpif: create_sbd_link_device: RB_CH_OFFSET = 2060 (0x(____ptrval____))
+[    4.987151] cpif: create_sbd_link_device: RBD_PAIR_OFFSET = 2572 (0x(____ptrval____))
+[    4.997237] cpif: create_sbd_link_device: Complete!!
+[    5.004432] cpif: cp_mbox_register_handler: idx:0 num:0 intmr0:0xfff60000
+[    5.013538] cpif: cp_mbox_register_handler: idx:0 num:8 intmr0:0xfef60000
+[    5.022491] cpif: cp_mbox_register_handler: idx:0 num:2 intmr0:0xfef20000
+[    5.031507] cpif: parse_ect_tables: Parsing MIF frequency table...
+[    5.039935] cpif: parse_ect: MIF_LEV[7] : 1539000
+[    5.046870] cpif: parse_ect: MIF_LEV[6] : 1352000
+[    5.053863] cpif: parse_ect: MIF_LEV[5] : 1014000
+[    5.060762] cpif: parse_ect: MIF_LEV[4] : 845000
+[    5.067615] cpif: parse_ect: MIF_LEV[3] : 676000
+[    5.074473] cpif: parse_ect: MIF_LEV[2] : 546000
+[    5.081330] cpif: parse_ect: MIF_LEV[1] : 421000
+[    5.088185] cpif: parse_ect_tables: Parsing CP_CPU frequency table...
+[    5.096869] cpif: parse_ect_tables: Can't get CP_CPU frequency table!!!!!
+[    5.105895] cpif: parse_ect_tables: Parsing CP frequency table...
+[    5.114235] cpif: parse_ect: CP_LEV[4] : 800000
+[    5.121000] cpif: parse_ect: CP_LEV[3] : 667000
+[    5.127772] cpif: parse_ect: CP_LEV[2] : 534000
+[    5.134540] cpif: parse_ect: CP_LEV[1] : 491000
+[    5.141309] cpif: parse_ect_tables: Parsing CP_EM frequency table...
+[    5.149915] cpif: parse_ect_tables: Can't get CP_EM frequency table!!!!!
+[    5.158846] cpif: parse_ect_tables: Parsing CP_MCW frequency table...
+[    5.167528] cpif: parse_ect_tables: Can't get CP_MCW frequency table!!!!!
+[    5.176608] cpif: create_link_device: ---
+[    5.182808] cpif: cpif_probe: s318ap: shmem link created
+[    5.190559] cpif: create_io_device: umts_ramdump0 created. attrs:0x00000202
+[    5.199648] cpif: create_io_device: BOOT device = umts_boot0
+[    5.207593] cpif: create_io_device: umts_boot0 created. attrs:0x00000002
+[    5.216662] cpif: create_io_device: multipdp created. attrs:0x00000180
+[    5.225429] cpif: create_io_device: multipdp_hiprio created. attrs:0x00000180
+[    5.235307] cpif: create_io_device: rmnet7 created. attrs:0x00000180
+[    5.243766] cpif: create_io_device: rmnet6 created. attrs:0x00000180
+[    5.252330] cpif: create_io_device: rmnet5 created. attrs:0x00000180
+[    5.260871] cpif: create_io_device: rmnet4 created. attrs:0x00000180
+[    5.269533] cpif: create_io_device: rmnet3 created. attrs:0x00000180
+[    5.278102] cpif: create_io_device: rmnet2 created. attrs:0x00000180
+[    5.286680] cpif: create_io_device: rmnet1 created. attrs:0x00000180
+[    5.295359] cpif: create_io_device: rmnet0 created. attrs:0x00000180
+[    5.303544] cpif: create_io_device: ipc_loopback0 created. attrs:0x00000082
+[    5.313291] cpif: sipc5_init_io_device: iod:umts_dm0, both registered
+[    5.321175] cpif: create_io_device: umts_dm0 created. attrs:0x00000082
+[    5.330162] cpif: create_io_device: umts_router created. attrs:0x00000082
+[    5.339196] cpif: create_io_device: umts_csd created. attrs:0x00000082
+[    5.347942] cpif: create_io_device: umts_rfs0 created. attrs:0x00000082
+[    5.356825] cpif: create_io_device: umts_ipc1 created. attrs:0x00000082
+[    5.365678] cpif: create_io_device: umts_ipc0 created. attrs:0x00000082
+[    5.374531] cpif: create_io_device: umts_cass0 created. attrs:0x00002082
+[    5.383312] cpif: cp_btl_create: CP BTL is disabled for 0
+[    5.390879] cpif: cp_shmem_release_rmem: Release rmem base:0xd7800000 size:0x01000000 headroom:0x00000000
+[    5.407274] cpif: cpif_probe: cpif: done ---
+[    5.410577] [stage1-loader] OK: cpif
+[    5.418327] [stage1-loader] Loading s2mu106_pmeter
+[    5.424437] s2mu106_pmeter_init
+[    5.428526] [stage1-loader] OK: s2mu106_pmeter
+[    5.437328] [stage1-loader] Loading s2m_muic_module
+[    5.445050] [MUIC] s2mu106_muic_init,
+[    5.448366] [stage1-loader] OK: s2m_muic_module
+[    5.457145] [stage1-loader] Loading s2m_pdic_module
+[    5.467666] s2mu106_usbpd_init, (0)
+[    5.468397] [stage1-loader] OK: s2m_pdic_module
+[    5.477114] [stage1-loader] Loading phy_exynos_usbdrd_super
+[    5.487842] [stage1-loader] OK: phy_exynos_usbdrd_super
+[    5.492231] [stage1-loader] Loading dwc3_exynos_usb
+[    5.502218] [stage1-loader] OK: dwc3_exynos_usb
+[    5.505994] [stage1-loader] Loading exynos_pd
+[    5.512318] EXYNOS-PD: exynos_pd_probe: pd-aud read need_smc 0x14810204 successfully.!
+[    5.519681] exynos-pd 11862080.pd-aud: EXYNOS-PD:     pd-aud    - on
+[    5.528229] exynos-pd 11862080.pd-aud: EXYNOS-PD: PM Domain Initialize
+[    5.537091] EXYNOS-PD: exynos_pd_probe: pd-dpu read need_smc 0x13010204 successfully.!
+[    5.547194] exynos-pd 11862000.pd-dpu: EXYNOS-PD:     pd-dpu    - on,  always
+[    5.556504] exynos-pd 11862000.pd-dpu: EXYNOS-PD: PM Domain Initialize
+[    5.565366] EXYNOS-PD: exynos_pd_probe: pd-mfcmscl read need_smc 0x12c10204 successfully.!
+[    5.575840] exynos-pd 11861d80.pd-mfcmscl: EXYNOS-PD:     pd-mfcmscl - on
+[    5.584885] exynos-pd 11861d80.pd-mfcmscl: EXYNOS-PD: PM Domain Initialize
+[    5.594095] EXYNOS-PD: exynos_pd_probe: pd-is read need_smc 0x14510204 successfully.!
+[    5.604168] exynos-pd 11862100.pd-is: EXYNOS-PD:     pd-is     - on
+[    5.612662] exynos-pd 11862100.pd-is: EXYNOS-PD: PM Domain Initialize
+[    5.621451] EXYNOS-PD: exynos_pd_probe: pd-hsi read need_smc 0x13410204 successfully.!
+[    5.631587] exynos-pd 11861c80.pd-hsi: EXYNOS-PD:     pd-hsi    - on
+[    5.640202] exynos-pd 11861c80.pd-hsi: EXYNOS-PD: PM Domain Initialize
+[    5.649046] EXYNOS-PD: exynos_pd_probe: pd-g3d read need_smc 0x11410204 successfully.!
+[    5.659160] exynos-pd 11861d00.pd-g3d: EXYNOS-PD:     pd-g3d    - on
+[    5.667787] exynos-pd 11861d00.pd-g3d: EXYNOS-PD: PM Domain Initialize
+[    5.677553] [stage1-loader] OK: exynos_pd
+[    5.686135] [stage1-loader] Loading acpm_mfd_bus
+[    5.692360] exynos-acpm-mfd-bus acpm_mfd_bus@11A50000: acpm mfd bus driver probe started
+[    5.700794] s2mpu12:s2mpu12_i2c_probe
+[    5.707190] s2mpu12_i2c_probe device found: rev.0x 1
+[    5.723474] s2mpu12:s2mpu12_irq_init s2mpu12_PMIC_IRQM=0xc6
+[    5.724132] s2mpu12_pmic_probe s2mpu12 pmic driver Loading start
+[    5.751167] s2mpu12_set_interrupt: Done
+[    5.751678] 0x89[0x1f],
+[    5.751737] 0x8a[0x0],
+[    5.751792]
+[    5.751890] s2mpu12_oi_function: Done
+[    5.755078] create_s2mpu12_sysfs()
+[    5.760423] s2mpu12_pmic_probe s2mpu12 pmic driver Loading end
+[    5.769028] aud3004x_i2c_probe, name: aud3004x, i2c addr: 0x7
+[    5.769115] exynos_usbdrd_phy_probe: +++ (null) 135d0000.phy
+[    5.776634] exynos-acpm-mfd-bus acpm_mfd_bus@11A50000: acpm mfd bus driver probe was succeeded
+[    5.783927] phy_exynos_usbdrd 135d0000.phy: Get USB LDO!
+[    5.783965] phy_exynos_usbdrd 135d0000.phy: supply vdd075_usb not found, using dummy regulator
+[    5.795833] [stage1-loader] OK: acpm_mfd_bus
+[    5.802532] phy_exynos_usbdrd 135d0000.phy: supply vdd18_usb not found, using dummy regulator
+[    5.813422] [stage1-loader] END base: loaded=34 skipped=0
+[    5.820207] phy_exynos_usbdrd 135d0000.phy: IRQ index 2 not found
+[    5.831170] [stage1] BASE MODULE LOAD COMPLETE
+[    5.838094] phy_exynos_usbdrd 135d0000.phy: failed to request irq #-6 --> -22 (For SS ReWA)
+[    5.838099] phy_exynos_usbdrd 135d0000.phy: Don't return probe failure for compatibility.
+[    5.838129] phy_exynos_usbdrd 135d0000.phy: It has not the other phy
+[    5.850131] [stage1-loader] BEGIN usb
+[    5.853117] phy_exynos_usbdrd 135d0000.phy: It is TYPE USB3DRD
+[    5.896688] phy_exynos_usbdrd 135d0000.phy: don't need user Mux for phyclk
+[    5.905856] phy_exynos_usbdrd 135d0000.phy: couldn't read pmu_offset_tcxo on phy node, error = -22
+[    5.917002] phy_exynos_usbdrd 135d0000.phy: couldn't read pmu_mask_tcxo on phy node, error = -22
+[    5.928046] phy_exynos_usbdrd 135d0000.phy: non-DT: PHY CON Selection
+[    5.936710] phy_exynos_usbdrd 135d0000.phy: reverse_con_dir = 0
+[    5.937564] [stage1-loader] Loading usb_notify_layer
+[    5.944877] phy_exynos_usbdrd 135d0000.phy: don't need usbphy tuning value for super speed
+[    5.962592] phy_exynos_usbdrd 135d0000.phy: don't need usbphy tuning value for high speed
+[    5.973021] phy_exynos_usbdrd 135d0000.phy: exynos_usbdrd_fill_hstune_param hs tune cnt = 7
+[    5.974848] [stage1-loader] OK: usb_notify_layer
+[    5.983600] phy_exynos_usbdrd 135d0000.phy: usbphy info: version:0x301, refclk:0x82
+[    5.997174] [stage1-loader] Loading usb_notifier
+[    6.000346] phy_exynos_usbdrd 135d0000.phy: Use default tune value for SS/SSP
+[    6.000360] phy_exynos_usbdrd 135d0000.phy: It has not combo phy
+[    6.025116] exynos_usbdrd_phy_probe: ---
+[    6.025468] usb_notifier: of_get_usb_redriver_dt: usb30_redriver_en: Invalied gpio pins
+[    6.031536] dwc3_exynos_probe, usb idle ip = 3
+[    6.041266] usb_notifier: of_get_usb_redriver_dt, gpios_redriver_en -2
+[    6.047905] exynos-dwc3 13600000.usb: Source clock is defined.
+[    6.056696] usb_notifier: of_get_usb_redriver_dt, can_disable_usb 1
+[    6.065064] exynos-dwc3 13600000.usb: adj-sof-accuracy set from usb node
+[    6.073275] usb_notifier: of_get_usb_redriver_dt, host_wake_lock_enable 0 ,device_wake_lock_enable 0
+[    6.082195] exynos-dwc3 13600000.usb: Set suspend clock freq to 26Mhz(Default)
+[    6.093601] usb_notify: registered otg_notify +
+[    6.103017] exynos-dwc3 13600000.usb: lazy-vbus-up is enabled!!
+[    6.103040] exynos-dwc3 13600000.usb: dwc3_exynos_runtime_resume
+[    6.110037] usb_notify: ovc_init
+[    6.117958] exynos-dwc3 13600000.usb: Set USB Source clock to 50Mhz
+[    6.126309] usb_notify: registered otg_notify -
+[    6.131691] exynos-dwc3 13600000.usb: Changed USB Source clock 49968750
+[    6.140178] ifconn_notifier_register: src : 4 =? listner : 1, nb : (____ptrval____)  register
+[    6.146942] exynos_usbdrd_ldo_manual_control ldo = 1
+[    6.155798] ifconn_notifier_register: src : 6 =? listner : 1, nb : (____ptrval____)  register
+[    6.166874] exynos_usbdrd_get_struct: get the 135d0000.phy platform_device
+[    6.173762] ifconn_notifier_register: src : 5 =? listner : 1, nb : (____ptrval____)  register
+[    6.173770] usb_notifier usb_notifier: usb notifier probe
+[    6.174783] [stage1-loader] OK: usb_notifier
+[    6.184537] phy_exynos_usbdrd 135d0000.phy: Turn on LDO
+[    6.184627] phy_exynos_usbdrd 135d0000.phy: USB PHY isolation clear(ON)
+[    6.193871] [stage1-loader] END usb: loaded=2 skipped=24
+[    6.204418] phy_exynos_usbdrd 135d0000.phy: USB PHY Conn Set
+[    6.214455] [stage1-usb] USB gadget initialization
+[    6.219202] dwc3_probe +++
+[    6.262635] dwc3_core_soft_reset +++
+[    6.268121] dwc3_core_soft_reset: init_count:0, power_count:0
+[    6.276106] exynos_usbdrd_utmi_init: +++
+[    6.284050] exynos_usbdrd_utmi_init: ---
+[    6.288461] dwc3_core_soft_reset ---
+[    6.296313] dwc3_gadget_set_speed +++
+[    6.300156] dwc3_gadget_set_speed ---
+[    6.306066] dwc3_probe ---
+[    6.311204] dwc3_runtime_idle +++
+[    6.313276] dwc3_exynos_probe, pm_runtime_put_sync = 0
+[    6.316565] dwc3_runtime_suspend +++
+[    6.329945] dwc3_runtime_suspend ---
+[    6.335574] dwc3_runtime_idle ---
+[    6.341132] exynos-dwc3 13600000.usb: dwc3_exynos_runtime_suspend
+[    6.377260] phy_exynos_usbdrd 135d0000.phy: USB PHY Conn Clear
+[    6.377353] phy_exynos_usbdrd 135d0000.phy: USB PHY isolation set(OFF)
+[    6.377451] exynos_usbdrd_ldo_manual_control ldo = 0
+[    6.379332] exynos_usbdrd_get_struct: get the 135d0000.phy platform_device
+[    6.388168] phy_exynos_usbdrd 135d0000.phy: Turn off LDO
+[    6.398085] exynos-dwc3 13600000.usb: Configuration exynos OTG
+[    6.403773] dwc3 13600000.dwc3: dwc3_exynos_otg_init
+[    6.410976] dwc3 13600000.dwc3: dwc3_otg_exynos_rsw_probe done
+[    6.419047] dwc3 13600000.dwc3: dwc3_exynos_otg_init, dotg =  2a89880
+[    6.427728] dwc3 13600000.dwc3: couldn't read usb-pm-qos-hsi0 dwc3 node, error = -22
+[    6.437747] dwc3 13600000.dwc3: supply dwc3-vbus not found, using dummy regulator
+[    6.447599] dwc3 13600000.dwc3: dwc3_exynos_otg_init, dwc3_ext_otg_setup call
+[    6.456806] dwc3_ext_otg_setup, fsm =  2a898e0
+[    6.463895] dwc3 13600000.dwc3: dwc3_exynos_otg_init done
+[    6.471141] usb_tpmon_init
+[    6.476266] dwc3_ext_otg_start
+[    6.481378] exynos-dwc3 13600000.usb: dwc3_exynos_rsw_start
+[    6.489179] dwc3_otg_run_sm System resume Done!!
+[    6.496044] dwc3 13600000.dwc3: Binding gadget dwc3-gadget
+[    7.233540] [stage1-usb] UDC: 13600000.dwc3
+[    7.258222] [stage1-usb] Exynos OTG probe synchronized
+[    7.265104] [stage1-usb] OTG peripheral idle before ACM
+[    7.265491] dwc3_gadget_set_speed +++
+[    7.265561] dwc3_gadget_set_speed ---
+[    7.265967] dwc3_gadget_pullup +++
+[    7.268233] dwc3_gadget_pullup: current_dr_role = 255
+[    7.275741] [stage1-usb] ACM gadget bound: /dev/ttyGS0
+[    7.286934] [stage1-loader] BEGIN vbus
+[    7.363796] [stage1-loader] Loading e850_vbus
+[    7.366624] exynos-dwc3 13600000.usb: dwc3_exynos_rsw_work
+[    7.366723] dwc3_otg_run_sm System resume Done!!
+[    7.366804] dwc3 13600000.dwc3: Turn on gadget dwc3-gadget
+[    7.370463] dwc3_otg_start_gadget: set BIT(20) event buffer flags
+[    7.370616] e850-vbus: VBUS on for 13600000.usb after 0 ms: 0
+[    7.378766] exynos RPM Usage Count: 0
+[    7.378770] exynos_usbdrd_ldo_manual_control ldo = 1
+[    7.379030] exynos_usbdrd_get_struct: get the 135d0000.phy platform_device
+[    7.387475] [stage1-loader] OK: e850_vbus
+[    7.392663] phy_exynos_usbdrd 135d0000.phy: Turn on LDO
+[    7.393107] core RPM Usage Count: 0
+[    7.400037] [stage1-loader] END vbus: loaded=1 skipped=24
+[    7.408969] core RPM runtime_status: 2
+[    7.409078] exynos-dwc3 13600000.usb: dwc3_exynos_runtime_resume
+[    7.415974] [stage1-usb] ACM setup complete; no host wait
+[    7.422704] dwc3_runtime_resume +++
+[    7.477442] dwc3_core_soft_reset +++
+[    7.477519] dwc3_core_soft_reset: init_count:0, power_count:0
+[    7.477610] exynos_usbdrd_utmi_init: +++
+[    7.485355] exynos_usbdrd_utmi_init: ---
+[    7.489811] dwc3_core_soft_reset ---
+[    7.495611] __dwc3_gadget_start +++
+[    7.502038] __dwc3_gadget_start ---
+[    7.507062] dwc3_runtime_resume ---
+[    7.509930] E850_CORE LOAD freq_qos_tracer
+[    7.512798] phy_exynos_usbdrd 135d0000.phy: exynos_usbdrd_utmi_tune phy_state 1
+[    7.528692] dwc3_core_config: sclk is 49 MHz
+[    7.535207] dwc3_exynos_core_init: sclk is 49 MHz
+[    7.535912] freq_qos_tracer: Initialized Exynos freq QoS tracing driver
+[    7.542144] exynos-dwc3 13600000.usb: Set USB Source clock to 50Mhz
+[    7.559533] exynos-dwc3 13600000.usb: Changed USB Source clock 49968750
+[    7.568345] dwc3_exynos_core_init GUCTL: 0x050040c8
+[    7.575465] dwc3_exynos_core_init GFLADJ: 0x840000a0
+[    7.582677] usb_tpmon_open
+[    7.586150] E850_CORE LOAD ems
+[    7.587615] Intialization USB TPMON data.
+[    7.599167] dwc3_otg_start_gadget: start check usb configuration timer
+[    7.616897] frt_init: frt initialized complete!
+[    7.617117] E850 EMS homogeneous capacity: asymmetric SOMAC rotation not applicable
+[    7.624702] EMS: Initialized GSC
+[    7.633002] E850 EMS provider ready; scheduling gated
+[    7.679013] E850_CORE LOAD exynos_thermal
+[    7.687776] thermal thermal_zone0: failed to read out thermal zone (-22)
+[    7.687968] exynos_tmu_parse_ect 1828 thermal zone_name = LITTLE0
+[    7.688061] Trip count parsed from ECT : 8, ntrips: 8, zone : LITTLE0
+[    7.688070] Parsed From ECT : [0] Temperature : 20, frequency : 2210000
+[    7.695127] android_work: sent uevent USB_STATE=CONNECTED
+[    7.700320] Parsed From ECT : [1] Temperature : 76, frequency : 2002000
+[    7.700325] Parsed From ECT : [2] Temperature : 81, frequency : 1846000
+[    7.700330] Parsed From ECT : [3] Temperature : 86, frequency : 1586000
+[    7.700333] Parsed From ECT : [4] Temperature : 91, frequency : 1053000
+[    7.700337] Parsed From ECT : [5] Temperature : 96, frequency : 650000
+[    7.700346] Parsed From ECT : [6] Temperature : 101, frequency : 650000
+[    7.760993] Parsed From ECT : [7] Temperature : 115, frequency : 650000
+[    7.769999] exynos-tmu 10070000.LITTLE0: E850_STEP55 NUM_PROBE 0->3 zone=0
+[    7.778974] exynos-tmu 10070000.LITTLE0: Sensor number = 1
+[    7.785152] android_work: sent uevent USB_STATE=CONFIGURED
+[    7.787127] thermal thermal_zone0: failed to read out thermal zone (-22)
+[    7.803670] exynos-tmu 10070000.LITTLE1: thermal zone use hotplug function
+[    7.813180] thermal thermal_zone1: failed to read out thermal zone (-22)
+[    7.821541] exynos_tmu_parse_ect 1828 thermal zone_name = LITTLE1
+[    7.829835] Trip count parsed from ECT : 8, ntrips: 8, zone : LITTLE1
+[    7.829844] Parsed From ECT : [0] Temperature : 20, frequency : 2210000
+[    7.847364] Parsed From ECT : [1] Temperature : 76, frequency : 2002000
+[    7.856227] Parsed From ECT : [2] Temperature : 81, frequency : 1846000
+[    7.865074] Parsed From ECT : [3] Temperature : 86, frequency : 1586000
+[    7.873923] Parsed From ECT : [4] Temperature : 91, frequency : 1053000
+[    7.882842] Parsed From ECT : [5] Temperature : 96, frequency : 650000
+[    7.891560] [ECT]hotplug_threshold : 96
+[    7.897620] [ECT]hotplug_in_threshold : 91
+[    7.903959] [ECT]hotplug_out_threshold : 96
+[    7.910388] Parsed From ECT : [6] Temperature : 101, frequency : 650000
+[    7.919237] Parsed From ECT : [7] Temperature : 115, frequency : 650000
+[    7.928102] exynos-tmu 10070000.LITTLE1: Sensor number = 2
+[    7.936101] Register new ECS request [name:DTM_LITTLE1, mask:0-7]
+[    7.944443] thermal thermal_zone1: failed to read out thermal zone (-22)
+[    7.953947] thermal thermal_zone2: failed to read out thermal zone (-22)
+[    7.962088] exynos_tmu_parse_ect 1828 thermal zone_name = G3D
+[    7.970028] Trip count parsed from ECT : 8, ntrips: 8, zone : G3D
+[    7.970039] Parsed From ECT : [0] Temperature : 20, frequency : 1001000
+[    7.987203] Parsed From ECT : [1] Temperature : 76, frequency : 1001000
+[    7.996056] Parsed From ECT : [2] Temperature : 81, frequency : 1001000
+[    8.004916] Parsed From ECT : [3] Temperature : 86, frequency : 865000
+[    8.013680] Parsed From ECT : [4] Temperature : 91, frequency : 754000
+[    8.022445] Parsed From ECT : [5] Temperature : 96, frequency : 377000
+[    8.031216] Parsed From ECT : [6] Temperature : 101, frequency : 377000
+[    8.040070] Parsed From ECT : [7] Temperature : 115, frequency : 377000
+[    8.048934] exynos-tmu 10070000.G3D: Sensor number = 3
+[    8.056677] thermal thermal_zone2: failed to read out thermal zone (-22)
+[    8.106026] E850_CORE TEMP LITTLE0 37000
+[    8.108767] E850_CORE TRIP LITTLE0 trip_point_0_temp 20000
+[    8.111315] E850_CORE TRIP LITTLE0 trip_point_1_temp 76000
+[    8.113874] E850_CORE TRIP LITTLE0 trip_point_2_temp 81000
+[    8.116493] E850_CORE TRIP LITTLE0 trip_point_3_temp 86000
+[    8.123444] E850_CORE TRIP LITTLE0 trip_point_4_temp 91000
+[    8.131089] E850_CORE TRIP LITTLE0 trip_point_5_temp 96000
+[    8.138842] E850_CORE TRIP LITTLE0 trip_point_6_temp 101000
+[    8.146663] E850_CORE TRIP LITTLE0 trip_point_7_temp 115000
+[    8.159072] E850_CORE TEMP LITTLE1 37000
+[    8.161914] E850_CORE TRIP LITTLE1 trip_point_0_temp 20000
+[    8.168302] E850_CORE TRIP LITTLE1 trip_point_1_temp 76000
+[    8.176067] E850_CORE TRIP LITTLE1 trip_point_2_temp 81000
+[    8.183716] E850_CORE TRIP LITTLE1 trip_point_3_temp 86000
+[    8.191463] E850_CORE TRIP LITTLE1 trip_point_4_temp 91000
+[    8.199189] E850_CORE TRIP LITTLE1 trip_point_5_temp 96000
+[    8.207020] E850_CORE TRIP LITTLE1 trip_point_6_temp 101000
+[    8.214809] E850_CORE TRIP LITTLE1 trip_point_7_temp 115000
+[    8.227176] E850_CORE TEMP G3D 36000
+[    8.229941] E850_CORE TRIP G3D trip_point_0_temp 20000
+[    8.235688] E850_CORE TRIP G3D trip_point_1_temp 76000
+[    8.243167] E850_CORE TRIP G3D trip_point_2_temp 81000
+[    8.250533] E850_CORE TRIP G3D trip_point_3_temp 86000
+[    8.257865] E850_CORE TRIP G3D trip_point_4_temp 91000
+[    8.265299] E850_CORE TRIP G3D trip_point_5_temp 96000
+[    8.272654] E850_CORE TRIP G3D trip_point_6_temp 101000
+[    8.280095] E850_CORE TRIP G3D trip_point_7_temp 115000
+[    8.321655] E850_CORE LOAD exynos_dm
+[    8.326867] exynos-dm 17000000.exynos-dm: This doesn't need to send policy to ACPM
+[    8.326989] exynos-dm 17000000.exynos-dm: This doesn't need to send policy to ACPM
+[    8.327103] exynos-dm 17000000.exynos-dm: This doesn't need to send policy to ACPM
+[    8.334670] exynos-dm 17000000.exynos-dm: This doesn't need to send policy to ACPM
+[    8.344445] exynos-dm 17000000.exynos-dm: This doesn't need to send policy to ACPM
+[    8.354252] exynos-dm 17000000.exynos-dm: This doesn't need to send policy to ACPM
+[    8.364060] exynos-dm 17000000.exynos-dm: dm_type: 0(dm_cpu_cl0), available = true
+[    8.373866] exynos-dm 17000000.exynos-dm: dm_type: 1(dm_cpu_cl1), available = true
+[    8.383673] exynos-dm 17000000.exynos-dm: dm_type: 2(dm_mif), available = true
+[    8.393135] exynos-dm 17000000.exynos-dm: dm_type: 3(dm_int), available = true
+[    8.402601] exynos-dm 17000000.exynos-dm: dm_type: 4(dm_cam), available = true
+[    8.412060] exynos-dm 17000000.exynos-dm: dm_type: 5(dm_disp), available = true
+[    8.421607] exynos-dm 17000000.exynos-dm: dm_type: 6(dm_aud), available = true
+[    8.469351] E850_CORE LOAD exynos_acme
+[    8.475050] exynos_acme: init_domain:dss_type is not initialized. domain_id replaces it.
+[    8.480581] exynos_acme: Complete to initialize cpufreq-domain0
+[    8.480793] exynos_acme: CPUFREQ of domain0 cal-id : 0xb040002
+[    8.484893] exynos_acme: CPUFREQ of domain0 sibling cpus : 0-3
+[    8.492950] exynos_acme: CPUFREQ of domain0 boot freq = 1053000 kHz resume freq = 1053000 kHz
+[    8.503713] exynos_acme: CPUFREQ of domain0 max freq : 2002000 kHz, min freq : 546000 kHz
+[    8.514126] exynos_acme: CPUFREQ of domain0 table size = 12
+[    8.521941] exynos_acme: CPUFREQ of domain0 : L0    546000 kHz
+[    8.530012] exynos_acme: CPUFREQ of domain0 : L1    650000 kHz
+[    8.538083] exynos_acme: CPUFREQ of domain0 : L2    806000 kHz
+[    8.546157] exynos_acme: CPUFREQ of domain0 : L3    949000 kHz
+[    8.554229] exynos_acme: CPUFREQ of domain0 : L4   1053000 kHz
+[    8.562303] exynos_acme: CPUFREQ of domain0 : L5   1157000 kHz
+[    8.570375] exynos_acme: CPUFREQ of domain0 : L6   1300000 kHz
+[    8.578453] exynos_acme: CPUFREQ of domain0 : L7   1456000 kHz
+[    8.586599] exynos_acme: CPUFREQ of domain0 : L8   1586000 kHz
+[    8.594613] exynos_acme: CPUFREQ of domain0 : L9   1742000 kHz
+[    8.602670] exynos_acme: CPUFREQ of domain0 : L10  1846000 kHz
+[    8.610743] exynos_acme: CPUFREQ of domain0 : L11  2002000 kHz
+[    8.618827] exynos_acme: init_domain:dss_type is not initialized. domain_id replaces it.
+[    8.624598] exynos_acme: Complete to initialize cpufreq-domain1
+[    8.637344] exynos_acme: CPUFREQ of domain1 cal-id : 0xb040003
+[    8.645395] exynos_acme: CPUFREQ of domain1 sibling cpus : 4-7
+[    8.653454] exynos_acme: CPUFREQ of domain1 boot freq = 1053000 kHz resume freq = 1053000 kHz
+[    8.664214] exynos_acme: CPUFREQ of domain1 max freq : 2002000 kHz, min freq : 546000 kHz
+[    8.674632] exynos_acme: CPUFREQ of domain1 table size = 12
+[    8.682458] exynos_acme: CPUFREQ of domain1 : L0    546000 kHz
+[    8.690521] exynos_acme: CPUFREQ of domain1 : L1    650000 kHz
+[    8.698589] exynos_acme: CPUFREQ of domain1 : L2    806000 kHz
+[    8.706663] exynos_acme: CPUFREQ of domain1 : L3    949000 kHz
+[    8.714743] exynos_acme: CPUFREQ of domain1 : L4   1053000 kHz
+[    8.722809] exynos_acme: CPUFREQ of domain1 : L5   1157000 kHz
+[    8.730877] exynos_acme: CPUFREQ of domain1 : L6   1300000 kHz
+[    8.738954] exynos_acme: CPUFREQ of domain1 : L7   1456000 kHz
+[    8.747023] exynos_acme: CPUFREQ of domain1 : L8   1586000 kHz
+[    8.755104] exynos_acme: CPUFREQ of domain1 : L9   1742000 kHz
+[    8.763183] exynos_acme: CPUFREQ of domain1 : L10  1846000 kHz
+[    8.771250] exynos_acme: ] Temperature : 81, frequency : 1846000, level: 1
+[    8.827493] Parsed From ECT : LITTLE0: [3] Temperature : 86, frequency : 1586000, level: 3
+[    8.838007] Parsed From ECT : LITTLE0: [4] Temperature : 91, frequency : 1053000, level: 7
+[    8.848504] Parsed From ECT : LITTLE0: [5] Temperature : 96, frequency : 650000, level: 10
+[    8.859006] Parsed From ECT : LITTLE0: [6] Temperatur level: 0
+[    8.931487] Parsed From ECT : LITTLE1: [1] Temperature : 76, frequency : 2002000, level: 0
+[    8.941998] Parsed From ECT : LITTLE1: [2] Temperature : 81, frequency : 1846000, level: 1
+[    8.952492] Parsed From ECT : LITTLE1: [3] Temperature : 86, frequency : 1586000, level: 3
+[    8.962996] Parsed From ECT : LITTLE1: [4] Temperature : 91, frequency : 1053000, level: 7
+[    8.973500] Parsed From ECT : LITTLE1: [5] Temperature : 96, frequency : 650000, level: 10
+[    8.984002] Parsed From ECT : LITTLE1: [6] Temperature : 101, frequency : 650000, level: 10
+[    8.994594] Parsed From ECT : LITTLE1: [7] Temperature : 115, frequency : 650000, level: 10
+[    9.005245] exynos_acme: domain1 operates at 2002000KHz for 31248msecs
+[    9.014444] exynos_acme: Initialized Exynos cpufreq driver
+[    9.046477] E850_CORE POLICY policy0 related=0 1 2 3 cur=2002000
+[    9.049491] E850_CORE FREQ_TABLE policy0 546000 650000 806000 949000 1053000 1157000 1300000 1456000 1586000 1742000 1846000 2002000
+[    9.052475] E850_CORE POLICY policy4 related=4 5 6 7 cur=2002000
+[    9.057990] E850_CORE FREQ_TABLE policy4 546000 650000 806000 949000 1053000 1157000 1300000 1456000 1586000 1742000 1846000 2002000
+[    9.079261] E850_CORE TEMP LITTLE0 39000
+[    9.080983] E850_CORE TRIP LITTLE0 trip_point_0_temp 20000
+[    9.084673] E850_CORE TRIP LITTLE0 trip_point_1_temp 76000
+[    9.092361] E850_CORE TRIP LITTLE0 trip_point_2_temp 81000
+[    9.100128] E850_CORE TRIP LITTLE0 trip_point_3_temp 86000
+[    9.107799] E850_CORE TRIP LITTLE0 trip_point_4_temp 91000
+[    9.115520] E850_CORE TRIP LITTLE0 trip_point_5_temp 96000
+[    9.123255] E850_CORE TRIP LITTLE0 trip_point_6_temp 101000
+[    9.131051] E850_CORE TRIP LITTLE0 trip_point_7_temp 115000
+[    9.141800] E850_CORE TEMP LITTLE1 40000
+[    9.145094] E850_CORE TRIP LITTLE1 trip_point_0_temp 20000
+[    9.152773] E850_CORE TRIP LITTLE1 trip_point_1_temp 76000
+[    9.160534] E850_CORE TRIP LITTLE1 trip_point_2_temp 81000
+[    9.168233] E850_CORE TRIP LITTLE1 trip_point_3_temp 86000
+[    9.175972] E850_CORE TRIP LITTLE1 trip_point_4_temp 91000
+[    9.183655] E850_CORE TRIP LITTLE1 trip_point_5_temp 96000
+[    9.191390] E850_CORE TRIP LITTLE1 trip_point_6_temp 101000
+[    9.199241] E850_CORE TRIP LITTLE1 trip_point_7_temp 115000
+[    9.209910] E850_CORE TEMP G3D 37000
+[    9.212882] E850_CORE TRIP G3D trip_point_0_temp 20000
+[    9.220240] E850_CORE TRIP G3D trip_point_1_temp 76000
+[    9.227585] E850_CORE TRIP G3D trip_point_2_temp 81000
+[    9.235019] E850_CORE TRIP G3D trip_point_3_temp 86000
+[    9.242398] E850_CORE TRIP G3D trip_point_4_temp 91000
+[    9.249768] E850_CORE TRIP G3D trip_point_5_temp 96000
+[    9.257093] E850_CORE TRIP G3D trip_point_6_temp 101000
+[    9.264581] E850_CORE TRIP G3D trip_point_7_temp 115000
+[    9.292387] E850_CORE ACTIVATE_SCHEDULER
+[    9.292855] E850 EMS scheduler publication complete
+[   11.303687] E850_CORE TEMP LITTLE0 39000
+[   11.305579] E850_CORE TRIP LITTLE0 trip_point_0_temp 20000
+[   11.307309] E850_CORE TRIP LITTLE0 trip_point_1_temp 76000
+[   11.308992] E850_CORE TRIP LITTLE0 trip_point_2_temp 81000
+[   11.312400] E850_CORE TRIP LITTLE0 trip_point_3_temp 86000
+[   11.320204] E850_CORE TRIP LITTLE0 trip_point_4_temp 91000
+[   11.328014] E850_CORE TRIP LITTLE0 trip_point_5_temp 96000
+[   11.335597] E850_CORE TRIP LITTLE0 trip_point_6_temp 101000
+[   11.343422] E850_CORE TRIP LITTLE0 trip_point_7_temp 115000
+[   11.354480] E850_CORE TEMP LITTLE1 40000
+[   11.357445] E850_CORE TRIP LITTLE1 trip_point_0_temp 20000
+[   11.365055] E850_CORE TRIP LITTLE1 trip_point_1_temp 76000
+[   11.372834] E850_CORE TRIP LITTLE1 trip_point_2_temp 81000
+[   11.380703] E850_CORE TRIP LITTLE1 trip_point_3_temp 86000
+[   11.388314] E850_CORE TRIP LITTLE1 trip_point_4_temp 91000
+[   11.396065] E850_CORE TRIP LITTLE1 trip_point_5_temp 96000
+[   11.403778] E850_CORE TRIP LITTLE1 trip_point_6_temp 101000
+[   11.411721] E850_CORE TRIP LITTLE1 trip_point_7_temp 115000
+[   11.422689] E850_CORE TEMP G3D 37000
+[   11.425181] E850_CORE TRIP G3D trip_point_0_temp 20000
+[   11.432641] E850_CORE TRIP G3D trip_point_1_temp 76000
+[   11.439991] E850_CORE TRIP G3D trip_point_2_temp 81000
+[   11.447421] E850_CORE TRIP G3D trip_point_3_temp 86000
+[   11.454756] E850_CORE TRIP G3D trip_point_4_temp 91000
+[   11.462123] E850_CORE TRIP G3D trip_point_5_temp 96000
+[   11.469473] E850_CORE TRIP G3D trip_point_6_temp 101000
+[   11.476976] E850_CORE TRIP G3D trip_point_7_temp 115000
+[   11.506160] E850_CORE CORE_BASIC_RUNTIME_PASS; no stress or forced thermal trip; storage not yet tested
+[   11.508024] [stage1-loader] BEGIN mmc
+[   11.529646] [stage1-loader] Loading cqhci
+[   11.532436] [stage1-loader] OK: cqhci
+[   11.534931] [stage1-loader] Loading dw_mmc_exynos_fmp
+[   11.537200] [stage1-loader] OK: dw_mmc_exynos_fmp
+[   11.539547] [stage1-loader] Loading dw_mmc
+[   11.544061] Synopsys Designware Multimedia Card Interface Driver
+[   11.548924] [stage1-loader] OK: dw_mmc
+[   11.556541] [stage1-loader] Loading dw_mmc_pltfm
+[   11.563867] [stage1-loader] OK: dw_mmc_pltfm
+[   11.570141] [stage1-loader] Loading dw_mmc_exynos
+[   11.577856] dwmmc_exynos 12100000.dwmmc0: sysreg regmap lookup failed.
+[   11.583449] dwmmc_exynos 12100000.dwmmc0: supports-highspeed property is deprecated.
+[   11.593613] dwmmc_exynos 12100000.dwmmc0: failed to get node(mmc-io-coherency)
+[   11.602862] dwmmc_exynos 12100000.dwmmc0: mmc iocc not enable
+[   11.610849] fmp_mmc_sec_cfg init = 1
+[   11.616687] dwmmc_exynos 12100000.dwmmc0: IDMAC supports 64-bit address mode.
+[   11.626507] dwmmc_exynos 12100000.dwmmc0: Using internal DMA controller.
+[   11.634988] dwmmc_exynos 12100000.dwmmc0: FIFOTH: 0x 300f0030
+[   11.642961] dwmmc_exynos 12100000.dwmmc0: Version ID is 270a
+[   11.651433] dwmmc_exynos 12100000.dwmmc0: DW MMC controller at irq 94,64 bit host data width,64 deep fifo
+[   11.662843] mmc_host mmc0: card is non-removable.
+[   11.682370] mmc_host mmc0: Bus speed (slot 0) = 24984375Hz (slot req 400000Hz, actual 390380HZ div = 32)
+[   11.695106] fmp_mmc_init_crypt Exynos FMP Version: 3.1.0
+[   11.695210] dw_mci_transferred_cnt_init: trans_count: successed.....
+[   11.697505] dw_mci_debug_init: create debug_log sysfs : successed.....
+[   11.706276] dwmmc_exynos 12100000.dwmmc0: host 0 debug On
+[   11.714938] dwmmc_exynos 13500000.dwmmc2: sysreg regmap lookup failed.
+[   11.722673] dwmmc_exynos 13500000.dwmmc2: supports-highspeed property is deprecated.
+[   11.732831] dwmmc_exynos 13500000.dwmmc2: Unbalanced pm_runtime_enable!
+[   11.741514] dwmmc_exynos 13500000.dwmmc2: failed to get node(mmc-io-coherency)
+[   11.750946] dwmmc_exynos 13500000.dwmmc2: mmc iocc not enable
+[   11.758967] fmp_mmc_sec_cfg init = 1
+[   11.764766] dwmmc_exynos 13500000.dwmmc2: IDMAC supports 64-bit address mode.
+[   11.774370] dwmmc_exynos 13500000.dwmmc2: Using internal DMA controller.
+[   11.783077] dwmmc_exynos 13500000.dwmmc2: FIFOTH: 0x 300f0030
+[   11.783985] mmc_host mmc0: Bus speed (slot 0) = 49968750Hz (slot req 52000000Hz, actual 49968750HZ div = 0)
+[   11.791056] dwmmc_exynos 13500000.dwmmc2: Version ID is 270a
+[   11.803425] mmc_host mmc0: Bus speed (slot 0) = 199875000Hz (slot req 200000000Hz, actual 199875000HZ div = 0)
+[   11.811423] dwmmc_exynos 13500000.dwmmc2: DW MMC controller at irq 95,64 bit host data width,64 deep fifo
+[   11.835354] mmc0: new HS400 Enhanced strobe MMC card at address 0001
+[   11.835366] dwmmc_exynos 13500000.dwmmc2: Slot quirk 'disable-wp' is deprecated
+[   11.844139] mmcblk0: mmc0:0001 DP6DAB 58.2 GiB
+[   11.860116] mmcblk0boot0: mmc0:0001 DP6DAB partition 1 4.00 MiB
+[   11.866819] mmc_host mmc1: Bus speed (slot 0) = 24999996Hz (slot req 400000Hz, actual 390624HZ div = 32)
+[   11.868253] mmcblk0boot1: mmc0:0001 DP6DAB partition 2 4.00 MiB
+[   11.888148] mmcblk0rpmb: mmc0:0001 DP6DAB partition 3 16.0 MiB, chardev (238:0)
+[   11.892561] dw_mci_transferred_cnt_init: trans_count: successed.....
+[   11.899439]  mmcblk0: p1 p5 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p24
+[   11.906082] dw_mci_debug_init: create debug_log sysfs : successed.....
+[   11.924054] dwmmc_exynos 13500000.dwmmc2: host 1 debug On
+[   11.931772] dwmmc_exynos 13500000.dwmmc2: success to request irq for card detect. IRQ NUmber is : 196
+[   11.943141] samsung-pinctrl 11850000.pinctrl: wake enabled for irq 196
+[   11.951880] samsung-pinctrl 11850000.pinctrl: (gpa0:0x0) dirq = 21, eint_num = 0
+[   11.961516] samsung-pinctrl 11850000.pinctrl: exynos_eint_wake_mask value (0xFFFFFFF7, 0xFFFFFFFF, 0xFFFFFFFF)
+[   11.974747] [stage1-loader] OK: dw_mmc_exynos
+[   11.980499] [stage1-loader] END mmc: loaded=5 skipped=9
+[   11.998749] [stage1-storage] Root identity matched: /dev/mmcblk0p24
+[   12.004673] EXT4-fs (mmcblk0p24): mounted filesystem without journal. Opts: noload
+[   12.028291] EXT4-fs (mmcblk0p24): mounted filesystem with ordered data mode. Opts: (null)
+[   12.050711] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_enable_wtsr_smpl: WTSR: enable, SMPL: enable
+[   12.053595] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_read_time: 2026-12-18 06:23:26(0x20)AM
+[   12.055058] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_read_alarm: 2000-01-01 12:00:00(0)
+[   12.059805] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_read_time: 2026-12-18 06:23:26(0x20)AM
+[   12.068612] s2mpu12-rtc s2mpu12-rtc: registered as rtc0
+[   12.077042] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_read_time: 2026-12-18 06:23:26(0x20)AM
+[   12.085583] s2mpu12-rtc s2mpu12-rtc: setting system clock to 2026-12-18T06:23:26 UTC (1797575006)
+[   12.100277] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_read_time: 2026-12-18 06:23:26(0x20)AM
+[   12.108515] [stage1-storage] EARLY RTC RESTORED: 1797575006
+[   12.114493] [stage1-storage] Moving mount trees to Debian root
+[   12.333904] [stage1-storage] OV5647 ISP modules selected for this boot
+[   12.334041] [stage1-storage] Handing PID1 to /sbin/init (systemd)
+[   12.463118] systemd[1]: systemd 252.39-1~deb12u2 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified)
+[   12.475895] systemd[1]: Detected architecture arm64.
+[   12.486675] systemd: Hostname [withheld]
+[   12.780467] systemd[1]: Configuration file /etc/systemd/system/e850-platform.service is marked world-inaccessible. This has no effect as configuration data is accessible via APIs without restrictions. Proceeding anyway.
+[   12.924340] systemd[1]: Queued start job for default target graphical.target.
+[   12.928664] systemd[1]: Created slice system-e850-camera.slice - Slice /system/e850-camera.
+[   12.930340] systemd[1]: Created slice system-e850-camera-icon.slice - Slice /system/e850-camera-icon.
+[   12.935523] systemd[1]: Created slice system-e850-desktop.slice - Slice /system/e850-desktop.
+[   12.946698] systemd[1]: Created slice system-e850-isp.slice - Slice /system/e850-isp.
+[   12.956982] systemd[1]: Created slice system-e850-isp-icon.slice - Slice /system/e850-isp-icon.
+[   12.968371] systemd[1]: Created slice system-e850-power-icon.slice - Slice /system/e850-power-icon.
+[   12.980153] systemd[1]: Created slice system-e850-xfce.slice - Slice /system/e850-xfce.
+[   12.990784] systemd[1]: Created slice system-getty.slice - Slice /system/getty.
+[   13.000274] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+[   13.010584] systemd[1]: Created slice system-serial-getty.slice - Slice /system/serial-getty.
+[   13.021005] systemd[1]: Created slice user.slice - User and Session Slice.
+[   13.029558] systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+[   13.042718] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+[   13.055780] systemd[1]: Set up automount proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point.
+[   13.070006] systemd[1]: Expecting device dev-ttyGS0.device - /dev/ttyGS0...
+[   13.079156] systemd[1]: Reached target cryptsetup.target - Local Encrypted Volumes.
+[   13.089143] systemd[1]: Reached target integritysetup.target - Local Integrity Protected Volumes.
+[   13.100224] systemd[1]: Reached target paths.target - Path Units.
+[   13.108532] systemd[1]: Reached target remote-fs.target - Remote File Systems.
+[   13.117952] systemd[1]: Reached target slices.target - Slice Units.
+[   13.126491] systemd[1]: Reached target swap.target - Swaps.
+[   13.134336] systemd[1]: Reached target veritysetup.target - Local Verity Protected Volumes.
+[   13.145351] systemd[1]: Listening on systemd-fsckd.socket - fsck to fsckd communication Socket.
+[   13.156025] systemd[1]: Listening on systemd-initctl.socket - initctl Compatibility Named Pipe.
+[   13.167771] systemd[1]: Listening on systemd-journald-audit.socket - Journal Audit Socket.
+[   13.177913] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[   13.188830] systemd[1]: Listening on systemd-journald.socket - Journal Socket.
+[   13.198347] systemd[1]: Listening on systemd-networkd.socket - Network Service Netlink Socket.
+[   13.210218] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[   13.219447] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[   13.229547] systemd[1]: dev-hugepages.mount - Huge Pages File System was skipped because of an unmet condition check (ConditionPathExists=/sys/kernel/mm/hugepages).
+[   13.246303] systemd[1]: dev-mqueue.mount - POSIX Message Queue File System was skipped because of an unmet condition check (ConditionPathExists=/proc/sys/fs/mqueue).
+[   13.265656] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+[   13.276004] systemd[1]: Mounting sys-kernel-tracing.mount - Kernel Trace File System...
+[   13.287501] systemd[1]: Starting fake-hwclock.service - Restore / save the current clock...
+[   13.294157] systemd[1]: kmod-static-nodes.service - Create List of Static Device Nodes was skipped because of an unmet condition check (ConditionFileNotEmpty=/lib/modules/5.10.157-debian-r3-g3b6b9ca51034-dirty/modules.devname).
+[   13.319416] systemd[1]: Starting modprobe@configfs.service - Load Kernel Module configfs...
+[   13.330078] systemd[1]: Starting modprobe@dm_mod.service - Load Kernel Module dm_mod...
+[   13.340264] systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+[   13.350107] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+[   13.360784] systemd[1]: Starting modprobe@fuse.service - Load Kernel Module fuse...
+[   13.370950] systemd[1]: Starting modprobe@loop.service - Load Kernel Module loop...
+[   13.380404] systemd[1]: Starting systemd-fsck-root.service - File System Check on Root Device...
+[   13.393657] systemd[1]: Starting systemd-journald.service - Journal Service...
+[   13.403203] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+[   13.413388] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+[   13.425546] systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+[   13.429661] systemd[1]: Mounted sys-kernel-tracing.mount - Kernel Trace File System.
+[   13.439815] systemd[1]: Finished fake-hwclock.service - Restore / save the current clock.
+[   13.450891] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[   13.459119] systemd[1]: Finished modprobe@configfs.service - Load Kernel Module configfs.
+[   13.470139] systemd[1]: modprobe@dm_mod.service: Deactivated successfully.
+[   13.478583] systemd[1]: Finished modprobe@dm_mod.service - Load Kernel Module dm_mod.
+[   13.489309] systemd[1]: modprobe@drm.service: Deactivated successfully.
+[   13.497900] systemd[1]: Finished modprobe@drm.service - Load Kernel Module drm.
+[   13.507773] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   13.517096] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   13.528024] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[   13.536234] systemd[1]: Finished modprobe@fuse.service - Load Kernel Module fuse.
+[   13.546518] systemd[1]: modprobe@loop.service: Deactivated successfully.
+[   13.554851] systemd[1]: Finished modprobe@loop.service - Load Kernel Module loop.
+[   13.565138] systemd[1]: Finished systemd-fsck-root.service - File System Check on Root Device.
+[   13.575972] systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+[   13.585520] systemd[1]: Started systemd-journald.service - Journal Service.
+[   13.768169] EXT4-fs (mmcblk0p24): re-mounted. Opts: (null)
+[   13.795228] systemd-journald[621]: Received client request to flush runtime journal.
+[   14.653844] random: dbus-daemon: uninitialized urandom read (12 bytes read)
+[   14.662906] random: python3: uninitialized urandom read (24 bytes read)
+[   14.670816] random: dbus-daemon: uninitialized urandom read (12 bytes read)
+[   15.069260] random: crng init done
+[   15.069334] random: 1 urandom warning(s) missed due to ratelimiting
+[   23.742989] E850_TMU_INIT zone=LITTLE0 id=0 mask=2 cached_probe=3 hw_probe=3 core=1 trip=1 status=0000f0b0 ctrl=00009503 ctrl1=00030000 raw0=00026330 raw1=0002592f trim_type=1 trim1=285 trim2=344 cached_temp=45
+[   23.743270] E850_TMU_INIT zone=LITTLE1 id=1 mask=4 cached_probe=3 hw_probe=3 core=1 trip=1 status=0000f0b0 ctrl=00009503 ctrl1=00030000 raw0=00026330 raw1=0002592f trim_type=1 trim1=285 trim2=344 cached_temp=43
+[   23.762731] E850_TMU_INIT zone=G3D id=2 mask=8 cached_probe=3 hw_probe=3 core=1 trip=1 status=0000f270 ctrl=00009503 ctrl1=00030000 raw0=00026531 raw1=00025930 trim_type=1 trim1=285 trim2=343 cached_temp=40
+[   23.783184] E850_TMU_INIT COMPLETE read-only; no thermal state changed
+[   23.879128] exynos-mipi-phy-csi dphy_m4s0_dsim0@0x13080000: exynos_mipi_phy_probe: isolation 0x70c
+[   23.879403] exynos-mipi-phy-csi dphy_m4s0_dsim0@0x13080000: creating exynos-mipi-phy
+[   23.879957] exynos-mipi-phy-csi 14490000.dphy_m0s4s4s2_csi0: exynos_mipi_phy_probe: isolation 0x730
+[   23.889371] exynos-mipi-phy-csi 14490000.dphy_m0s4s4s2_csi0: exynos_mipi_phy_probe: reset 0
+[   23.900130] exynos-mipi-phy-csi 14490000.dphy_m0s4s4s2_csi0: creating exynos-mipi-phy
+[   23.910188] exynos-mipi-phy-csi 144a0000.dphy_m0s4s4s2_csi1: exynos_mipi_phy_probe: isolation 0x730
+[   23.921286] exynos-mipi-phy-csi 144a0000.dphy_m0s4s4s2_csi1: exynos_mipi_phy_probe: reset 1
+[   23.932018] exynos-mipi-phy-csi 144a0000.dphy_m0s4s4s2_csi1: creating exynos-mipi-phy
+[   23.942069] exynos-mipi-phy-csi 144b0000.dphy_m0s4s4s2_csi2: exynos_mipi_phy_probe: isolation 0x730
+[   23.953239] exynos-mipi-phy-csi 144b0000.dphy_m0s4s4s2_csi2: exynos_mipi_phy_probe: reset 2
+[   23.963929] exynos-mipi-phy-csi 144b0000.dphy_m0s4s4s2_csi2: creating exynos-mipi-phy
+[   24.092140] sysmmu-group iommu_group_dpu: Initialized IOMMU group[iommu_group_dpu]
+[   24.092411] sysmmu-group iommu_group_aud: Initialized IOMMU group[iommu_group_aud]
+[   24.092586] sysmmu-group iommu_group_is_mfcmscl: Initialized IOMMU group[iommu_group_is_mfcmscl]
+[   24.202770] samsung-sysmmu 130c0000.sysmmu: no gate clock exists. it's okay.
+[   24.203125] samsung-sysmmu 130c0000.sysmmu: secure base = 0x130d0000
+[   24.203625] samsung-sysmmu 130c0000.sysmmu: initialized IOMMU. Ver 7.4.0
+[   24.207890] samsung-sysmmu 14850000.sysmmu: no gate clock exists. it's okay.
+[   24.217084] samsung-sysmmu 14850000.sysmmu: secure base = 0x14860000
+[   24.225339] samsung-sysmmu 14850000.sysmmu: initialized IOMMU. Ver 7.4.0
+[   24.234569] abox 14a50000.abox: has sysmmu 14850000.sysmmu (total count:1)
+[   24.234862] samsung-sysmmu 14550000.sysmmu: no gate clock exists. it's okay.
+[   24.243310] abox 14a50000.abox: device link to 14850000.sysmmu
+[   24.253024] samsung-sysmmu 14550000.sysmmu: secure base = 0x14560000
+[   24.260665] abox 14a50000.abox: Adding to iommu group 1
+[   24.269377] samsung-sysmmu 14550000.sysmmu: initialized IOMMU. Ver 7.4.0
+[   24.276779] abox 14a50000.abox: attached with pgtable <address>
+[   24.286270] samsung-sysmmu 14570000.sysmmu: no gate clock exists. it's okay.
+[   24.295616] abox 14a50000.abox: samsung_abox_probe
+[   24.304366] samsung-sysmmu 14570000.sysmmu: secure base = 0x14580000
+[   24.310922] abox 14a50000.abox: ABOX: sysevent_register success
+[   24.319588] samsung-sysmmu 14570000.sysmmu: initialized IOMMU. Ver 7.4.0
+[   24.327794] abox 14a50000.abox: debug mode enabled
+[   24.337089] samsung-sysmmu 12c50000.sysmmu: no gate clock exists. it's okay.
+[   24.344271] abox 14a50000.abox: dram firmware(0x1400000) alloc: rmem
+[   24.353407] samsung-sysmmu 12c50000.sysmmu: secure base = 0x12c60000
+[   24.361501] abox 14a50000.abox: dram firmware(0x1400000) alloc
+[   24.370194] samsung-sysmmu 12c50000.sysmmu: initialized IOMMU. Ver 7.4.0
+[   24.378185] abox 14a50000.abox: vss firmware(0x700000) alloc
+[   24.395018] abox 14a50000.abox: vss parameter(0x0) alloc
+[   24.402574] abox 14a50000.abox: abox_iommu_map(0xa1000000): no virtual address
+[   24.412079] abox 14a50000.abox: abox_iommu_map(0x10000000): no virtual address
+[   24.421584] abox 14a50000.abox: Failed to get clock pll1
+[   24.429053] abox 14a50000.abox: failed to get pll1
+[   24.430357] samsung,dma-heap-cma crypto_dma_heap: assigned reserved memory node crypto
+[   24.436095] abox 14a50000.abox: Failed to get clock cpu
+[   24.446513] Registered crypto dma-heap successfully
+[   24.453685] abox 14a50000.abox: Failed to get clock dmic
+[   24.461029] Registered crypto-uncached dma-heap successfully
+[   24.468357] abox 14a50000.abox: Failed to get clock sclk
+[   24.476451] samsung,dma-heap-cma video_stream_dma_heap: assigned reserved memory node vstream
+[   24.484004] abox 14a50000.abox: bootargs: 0x23e00, slog=1 vss=1 kernel_ver=t
+[   24.494798] Registered system-secure-vstream-secure dma-heap successfully
+[   24.505929] abox 14a50000.abox: No cache defaults, reading back from HW
+[   24.513162] samsung,dma-heap-cma video_frame_dma_heap: assigned reserved memory node vframe
+[   24.524614] debugfs: Directory '14a50000.abox' with parent 'regmap' already present!
+[   24.532588] Registered vframe-secure dma-heap successfully
+[   24.542578] abox 14a50000.abox: abox_enable
+[   24.549359] abox 14a50000.abox: abox_vdma_init
+[   24.550253] samsung,dma-heap-cma video_scaler_dma_heap: assigned reserved memory node vscaler
+[   24.556482] abox 14a50000.abox: abox_qos_request_aud(0xab0cdefa, 1033000)
+[   24.556532] abox 14a50000.abox: abox_qos_request_aud(0xab0cdefa, 0)
+[   24.563392] Registered vscaler-secure dma-heap successfully
+[   24.573954] abox 14a50000.abox: pm qos aud: 0kHz, max: 2147483647kHz(at 24.573945713)
+[   24.581139] abox-core 14a55000.abox-core: samsung_abox_core_probe
+[   24.583230] samsung,dma-heap-cma ext_ui_dma_heap: assigned reserved memory node ext_ui
+[   24.591498] abox-core 14a55000.abox-core: Failed to get status
+[   24.592414] abox 14a50000.abox: Direct firmware load for calliope_sram.bin failed with error -2
+[   24.593559] abox-core 14a55080.abox-core: samsung_abox_core_probe
+[   24.593713] abox 14a50000.abox: Direct firmware load for calliope_sram_2.bin failed with error -2
+[   24.593808] abox 14a50000.abox: Direct firmware load for calliope_dram_2.bin failed with error -2
+[   24.599737] Registered ext_ui-secure dma-heap successfully
+[   24.608625] abox-if 14a50500.abox-uaif: Failed to get clock mux
+[   24.609405] abox 14a50000.abox: Direct firmware load for calliope_dram.bin failed with error -2
+[   24.609576] abox-if 14a50510.abox-uaif: Failed to get clock mux
+[   24.609583] abox-if 14a50510.abox-uaif: Failed to get clock mclk
+[   24.610190] abox-if 14a50520.abox-uaif: Failed to get clock mux
+[   24.610199] abox-if 14a50520.abox-uaif: Failed to get clock mclk
+[   24.610752] abox-if 14a50580.abox_spdy: Failed to get clock mux
+[   24.610760] abox-if 14a50580.abox_spdy: Failed to get clock mclk
+[   24.611330] abox 14a50000.abox: abox_dbg_rmem_init: size=<address>
+[   24.611389] abox 14a50000.abox: min debug dump
+[   24.611432] abox 14a50000.abox: abox_dbg_slog_init: size=<address>
+[   24.614363] abox-vss 0.abox-vss: magic-offset = 0x00600000
+[   24.617975] samsung,dma-heap-cma tui_dma_heap: assigned reserved memory node tui
+[   24.618644] abox 14a50000.abox: samsung_abox_probe: probe complete
+[   24.804580] Registered tui-secure dma-heap successfully
+[   24.812933] Registered system dma-heap successfully
+[   24.819086] Registered system-uncached dma-heap successfully
+[   24.827421] Initialized dma-buf trace successfully.
+[   25.081294] abox 14a50000.abox: abox_disable
+[   25.388085] bts_probe successfully done.
+[   25.388588] exynos_bts_init successfully done.
+[   25.498497] exynos-devfreq 17000010.devfreq_mif: no power domain
+[   25.498597] exynos-devfreq 17000010.devfreq_mif: This does not bts update
+[   25.498683] exynos-devfreq 17000010.devfreq_mif: Operation function get_dev_status will not be registed.
+[   25.505365] exynos-devfreq 17000010.devfreq_mif: DEVFREQ :  1539000Khz,        0uV
+[   25.515130] exynos-devfreq 17000010.devfreq_mif: DEVFREQ :  1352000Khz,        0uV
+[   25.524893] exynos-devfreq 17000010.devfreq_mif: DEVFREQ :  1014000Khz,        0uV
+[   25.534725] exynos-devfreq 17000010.devfreq_mif: DEVFREQ :   845000Khz,        0uV
+[   25.544518] exynos-devfreq 17000010.devfreq_mif: DEVFREQ :   676000Khz,        0uV
+[   25.554348] exynos-devfreq 17000010.devfreq_mif: DEVFREQ :   546000Khz,        0uV
+[   25.564139] exynos-devfreq 17000010.devfreq_mif: DEVFREQ :   421000Khz,        0uV
+[   25.573897] exynos-devfreq 17000010.devfreq_mif: max_freq: 1539000Khz, get_max_freq: 1539000Khz
+[   25.584840] exynos-devfreq 17000010.devfreq_mif: min_freq: 421000Khz, get_min_freq: 421000Khz
+[   25.595597] exynos-devfreq 17000010.devfreq_mif: min_freq: 421000Khz, max_freq: 1539000Khz
+[   25.606457] exynos-devfreq 17000010.devfreq_mif: Initial Frequency: 1539000, Initial Voltage: 0
+[   25.617594] exynos-devfreq 17000010.devfreq_mif: devfreq is initialized!!
+[   25.626523] exynos-devfreq 17000020.devfreq_int: no power domain
+[   25.634362] exynos-devfreq 17000020.devfreq_int: This does not bts update
+[   25.643349] exynos-devfreq 17000020.devfreq_int: This does not update fvp
+[   25.652367] exynos-devfreq 17000020.devfreq_int: Operation function get_dev_status will not be registed.
+[   25.664202] exynos-devfreq 17000020.devfreq_int: DEVFREQ :   667000Khz,        0uV
+[   25.673950] exynos-devfreq 17000020.devfreq_int: DEVFREQ :   534000Khz,        0uV
+[   25.683764] exynos-devfreq 17000020.devfreq_int: DEVFREQ :   334000Khz,        0uV
+[   25.693566] exynos-devfreq 17000020.devfreq_int: DEVFREQ :   200000Khz,        0uV
+[   25.703402] exynos-devfreq 17000020.devfreq_int: DEVFREQ :   100000Khz,        0uV
+[   25.713137] exynos-devfreq 17000020.devfreq_int: max_freq: 667000Khz, get_max_freq: 667000Khz
+[   25.723893] exynos-devfreq 17000020.devfreq_int: min_freq: 50000Khz, get_min_freq: 100000Khz
+[   25.734579] exynos-devfreq 17000020.devfreq_int: min_freq: 100000Khz, max_freq: 667000Khz
+[   25.745037] exynos-devfreq 17000020.devfreq_int: Initial Frequency: 667000, Initial Voltage: 0
+[   25.756328] exynos-devfreq 17000020.devfreq_int: devfreq is initialized!!
+[   25.765385] exynos-devfreq 17000030.devfreq_disp: no power domain
+[   25.773257] exynos-devfreq 17000030.devfreq_disp: This does not use acpm
+[   25.782152] exynos-devfreq 17000030.devfreq_disp: This does not bts update
+[   25.791257] exynos-devfreq 17000030.devfreq_disp: This does not update fvp
+[   25.800369] exynos-devfreq 17000030.devfreq_disp: Operation function get_dev_status will not be registed.
+[   25.812279] exynos-devfreq 17000030.devfreq_disp: DEVFREQ :   400000Khz,        0uV
+[   25.822136] exynos-devfreq 17000030.devfreq_disp: DEVFREQ :   200000Khz,        0uV
+[   25.832032] exynos-devfreq 17000030.devfreq_disp: DEVFREQ :   134000Khz,        0uV
+[   25.841912] exynos-devfreq 17000030.devfreq_disp: DEVFREQ :    50000Khz,        0uV
+[   25.851759] exynos-devfreq 17000030.devfreq_disp: max_freq: 400000Khz, get_max_freq: 400000Khz
+[   25.862606] exynos-devfreq 17000030.devfreq_disp: min_freq: 50000Khz, get_min_freq: 134000Khz
+[   25.873382] exynos-devfreq 17000030.devfreq_disp: min_freq: 134000Khz, max_freq: 400000Khz
+[   25.883879] exynos-devfreq 17000030.devfreq_disp: Initial Frequency: 400000, Initial Voltage: 0
+[   25.895237] exynos-devfreq 17000030.devfreq_disp: devfreq is initialized!!
+[   25.904395] exynos-devfreq 17000040.devfreq_cam: no power domain
+[   25.912215] exynos-devfreq 17000040.devfreq_cam: This does not use acpm
+[   25.921034] exynos-devfreq 17000040.devfreq_cam: This does not bts update
+[   25.930054] exynos-devfreq 17000040.devfreq_cam: This does not update fvp
+[   25.939085] exynos-devfreq 17000040.devfreq_cam: Operation function get_dev_status will not be registed.
+[   25.950890] exynos-devfreq 17000040.devfreq_cam: DEVFREQ :   690000Khz,        0uV
+[   25.960666] exynos-devfreq 17000040.devfreq_cam: DEVFREQ :   680000Khz,        0uV
+[   25.970489] exynos-devfreq 17000040.devfreq_cam: DEVFREQ :   670000Khz,        0uV
+[   25.980272] exynos-devfreq 17000040.devfreq_cam: DEVFREQ :   660000Khz,        0uV
+[   25.990095] exynos-devfreq 17000040.devfreq_cam: DEVFREQ :   650000Khz,        0uV
+[   25.999844] exynos-devfreq 17000040.devfreq_cam: max_freq: 690000Khz, get_max_freq: 690000Khz
+[   26.010611] exynos-devfreq 17000040.devfreq_cam: min_freq: 650000Khz, get_min_freq: 650000Khz
+[   26.021373] exynos-devfreq 17000040.devfreq_cam: min_freq: 650000Khz, max_freq: 690000Khz
+[   26.031809] exynos-devfreq 17000040.devfreq_cam: Initial Frequency: 650000, Initial Voltage: 0
+[   26.043059] exynos-devfreq 17000040.devfreq_cam: devfreq is initialized!!
+[   26.052432] exynos-devfreq 17000050.devfreq_aud: power domain: pd-aud
+[   26.060650] exynos-devfreq 17000050.devfreq_aud: This does not use acpm
+[   26.069248] exynos-devfreq 17000050.devfreq_aud: This does not bts update
+[   26.078321] exynos-devfreq 17000050.devfreq_aud: This does not update fvp
+[   26.087273] exynos-devfreq 17000050.devfreq_aud: Operation function get_dev_status will not be registed.
+[   26.099098] exynos-devfreq 17000050.devfreq_aud: DEVFREQ :  1033000Khz,        0uV
+[   26.108826] exynos-devfreq 17000050.devfreq_aud: DEVFREQ :   800000Khz,        0uV
+[   26.118650] exynos-devfreq 17000050.devfreq_aud: DEVFREQ :   517000Khz,        0uV
+[   26.128440] exynos-devfreq 17000050.devfreq_aud: DEVFREQ :   345000Khz,        0uV
+[   26.138280] exynos-devfreq 17000050.devfreq_aud: DEVFREQ :   259000Khz,        0uV
+[   26.148027] exynos-devfreq 17000050.devfreq_aud: max_freq: 1033000Khz, get_max_freq: 1033000Khz
+[   26.158955] exynos-devfreq 17000050.devfreq_aud: min_freq: 259000Khz, get_min_freq: 259000Khz
+[   26.169719] exynos-devfreq 17000050.devfreq_aud: min_freq: 259000Khz, max_freq: 1033000Khz
+[   26.180237] exynos-devfreq 17000050.devfreq_aud: Initial Frequency: 259000, Initial Voltage: 0
+[   26.191667] exynos-devfreq 17000050.devfreq_aud: devfreq is initialized!!
+[   26.233401] EXYNOS-PD-DBG:  dbgdev-pd-aud's Runtime_Resume
+[   26.233494] EXYNOS-PD-DBG:  dbgdev-pd-aud's Runtime_Suspend
+[   26.233909] EXYNOS-PD-DBG:  dbgdev-pd-dpu's Runtime_Resume
+[   26.234383] EXYNOS-PD-DBG:  dbgdev-pd-dpu's Runtime_Suspend
+[   26.242564] EXYNOS-PD-DBG:  dbgdev-pd-mfcmscl's Runtime_Resume
+[   26.250335] EXYNOS-PD-DBG:  dbgdev-pd-mfcmscl's Runtime_Suspend
+[   26.258826] EXYNOS-PD-DBG:  dbgdev-pd-is's Runtime_Resume
+[   26.266113] EXYNOS-PD-DBG:  dbgdev-pd-is's Runtime_Suspend
+[   26.274086] EXYNOS-PD-DBG:  dbgdev-pd-hsi's Runtime_Resume
+[   26.281560] EXYNOS-PD-DBG:  dbgdev-pd-hsi's Runtime_Suspend
+[   26.289504] EXYNOS-PD-DBG:  dbgdev-pd-g3d's Runtime_Resume
+[   26.297119] EXYNOS-PD-DBG:  dbgdev-pd-g3d's Runtime_Suspend
+[   26.793018] [PANEL] exynos_panel_probe +
+[   26.793286] [PANEL] panel-0 parsing DT...
+[   26.793351] [PANEL] exynos_panel_parse_gpios +
+[   26.793511] [PANEL] not support 2nd LCD power GPIO
+[   26.793514] [PANEL] exynos_panel_parse_gpios -
+[   26.803896] [PANEL] exynos_panel_find_id: panel id(0xff) in DT
+[   26.811660] [PANEL] finding... lt8912b_1080p60(0xff)
+[   26.818851] [PANEL] matched panel is found(lt8912b_1080p60:0xff)
+[   26.827102] [PANEL] LCD(lt8912b_1080p60) resolution: 1920x1080@60, video mode
+[   26.836472] [PANEL] LCD size(1920x1080), DDI type(2)
+[   26.843678] [PANEL] eotp disabled
+[   26.849246] [PANEL] max brightness : 255
+[   26.855403] [PANEL] default brightness : 127
+[   26.861917] [PANEL] hbp(148), hfp(88), hsa(44)
+[   26.868592] [PANEL] vbp(36), vfp(4), vsa(5)
+[   26.875015] [PANEL] requested hs clk(1000), esc clk(20)
+[   26.882484] [PANEL] PMSK(2 308 2 45371)
+[   26.888564] [PANEL]  mfr(0), mrr(0x0), sel_pf(0), icp(0)
+[   26.896116] [PANEL]  afc_enb(0), extafc(0), feed_en(0), fsel(0)
+[   26.904273] [PANEL]  fout_mask(0), rsel(0)
+[   26.910616] [PANEL] data lane count(4)
+[   26.916603] [PANEL] vt_compensation(39)
+[   26.922673] [PANEL] DSC disabled
+[   26.928147] [PANEL] Multi Resolution LCD disabled
+[   26.935092] [PANEL] hdr_num(0)
+[   26.940379] [PANEL] underrun_max_num not founded
+[   26.947234] [PANEL] wait_lp11(0)
+[   26.952711] [PANEL] panel ops is found in panel list
+[   26.959918] [PANEL] exynos_panel_find_id -
+[   26.966261] [PANEL] exynos_panel_init_subdev: panel sd name(panel-sd.0)
+[   26.975111] [PANEL] exynos_panel_probe -
+[   26.981877] dpp(0) probe start..
+[   26.986748] attributes = 0x50016
+[   26.992208] AXI port = 0
+[   26.996974] dpp restriction
+[   27.002016] src_f_w[16 65534 1] src_f_h[16 8190 1]
+[   27.009048] src_w[16 4096 1] src_h[16 4096 1] src_x_y_align[1 1]
+[   27.017290] dst_f_w[16 8190 1] dst_f_h[16 8190 1]
+[   27.024247] dst_w[16 4096 1] dst_h[16 4096 1] dst_x_y_align[1 1]
+[   27.032477] blk_w[4 4096 1] blk_h[1 4096 1] blk_x_y_align[1 1]
+[   27.040558] src_h_rot_max[2160]
+[   27.045930] max scale up(1x), down(1/1x) ratio
+[   27.052619] supported format count = 15
+[   27.058702] [hardware data withheld]
+[   27.067743] dma res: start(0x130b4000), end(0x130b4fff)
+[   27.075272] dma common res: start(0x130b0000), end(0x130b010f)
+[   27.083245] dma irq no = 104
+[   27.088413] dpp res: start(0x13054000), end(0x13054fff)
+[   27.095855] dpp irq no = 105
+[   27.101060] dpp0 is probed successfully
+[   27.107243] dpp(1) probe start..
+[   27.112527] attributes = 0x10006
+[   27.117981] AXI port = 0
+[   27.122763] src_f_w[16 65534 1] src_f_h[16 8190 1]
+[   27.129786] src_w[16 4096 1] src_h[16 4096 1] src_x_y_align[1 1]
+[   27.138037] dst_f_w[16 8190 1] dst_f_h[16 8190 1]
+[   27.144976] dst_w[16 4096 1] dst_h[16 4096 1] dst_x_y_align[1 1]
+[   27.153239] blk_w[4 4096 1] blk_h[1 4096 1] blk_x_y_align[1 1]
+[   27.161293] src_h_rot_max[2160]
+[   27.166675] max scale up(1x), down(1/1x) ratio
+[   27.173359] supported format count = 10
+[   27.179437] supported format list : 0 1 2 3 4 5 6 7 13 14
+[   27.187168] dma res: start(0x130b2000), end(0x130b2fff)
+[   27.194653] dma irq no = 106
+[   27.199785] dpp1 is probed successfully
+[   27.205948] dpp(2) probe start..
+[   27.211303] attributes = 0x10006
+[   27.216764] AXI port = 0
+[   27.221553] src_f_w[16 65534 1] src_f_h[16 8190 1]
+[   27.228572] src_w[16 4096 1] src_h[16 4096 1] src_x_y_align[1 1]
+[   27.236821] dst_f_w[16 8190 1] dst_f_h[16 8190 1]
+[   27.243758] dst_w[16 4096 1] dst_h[16 4096 1] dst_x_y_align[1 1]
+[   27.252012] blk_w[4 4096 1] blk_h[1 4096 1] blk_x_y_align[1 1]
+[   27.260076] src_h_rot_max[2160]
+[   27.265466] max scale up(1x), down(1/1x) ratio
+[   27.272142] supported format count = 10
+[   27.278219] supported format list : 0 1 2 3 4 5 6 7 13 14
+[   27.285945] dma res: start(0x130b3000), end(0x130b3fff)
+[   27.293420] dma irq no = 107
+[   27.298564] dpp2 is probed successfully
+[   27.304722] dpp(3) probe start..
+[   27.310078] attributes = 0x10006
+[   27.315552] AXI port = 0
+[   27.320319] src_f_w[16 65534 1] src_f_h[16 8190 1]
+[   27.327353] src_w[16 4096 1] src_h[16 4096 1] src_x_y_align[1 1]
+[   27.335608] dst_f_w[16 8190 1] dst_f_h[16 8190 1]
+[   27.342542] dst_w[16 4096 1] dst_h[16 4096 1] dst_x_y_align[1 1]
+[   27.350791] blk_w[4 4096 1] blk_h[1 4096 1] blk_x_y_align[1 1]
+[   27.358858] src_h_rot_max[2160]
+[   27.364248] max scale up(1x), down(1/1x) ratio
+[   27.370927] supported format count = 10
+[   27.377003] supported format list : 0 1 2 3 4 5 6 7 13 14
+[   27.384726] dma res: start(0x130b1000), end(0x130b1fff)
+[   27.392202] dma irq no = 108
+[   27.397338] dpp3 is probed successfully
+[   27.404002] exynos-dsim 13070000.dsim: has sysmmu 130c0000.sysmmu (total count:1)
+[   27.413155] exynos-dsim 13070000.dsim: device link to 130c0000.sysmmu
+[   27.421828] exynos-dsim 13070000.dsim: Adding to iommu group 0
+[   27.429914] exynos-dsim 13070000.dsim: changed DMA range [<address>..<address>] successfully.
+[   27.442212] exynos-dsim 13070000.dsim: attached with pgtable <address>
+[   27.451950] exynos-dsim 13070000.dsim: Reserved IOMMU mapping [0xf9800000..0xfac00000)
+[   27.461948] exynos-dsim 13070000.dsim: Reserved IOMMU mapping [0xfac00000..0xfc000000)
+[   27.477782] exynos-dsim 13070000.dsim: Reserved IOMMU mapping [0xf9800000..0xfac00000)
+[   27.482208] exynos-dsim 13070000.dsim: Reserved IOMMU mapping [0xfac00000..0xfc000000)
+[   27.492537] dsim(0) probe start..
+[   27.498076] failed to get extra phy. It's not mandatary.
+[   27.505476] dsim,hold-rpm-on-boot
+[   27.511051] res: start(0x13070000), end(0x130701ff)
+[   27.518183] dphy res: start(0x13080000), end(0x13082fff)
+[   27.525716] no extra dphy resource
+[   27.531584] dsim idle_ip_index[7]
+[   27.536976] dsim_register_panel +
+[   27.542462] panel is already found in panel driver
+[   27.549553] dsim_probe: base=<address>, size=<address>
+[   27.558439] rmem_device_init +
+[   27.563718] rmem_device_init -
+[   27.569022] exynos-dsim 13070000.dsim: assigned reserved memory node fb_handover
+[   27.578681] dsim_get_data_lanes: lanes(0x1f)
+[   27.585193] dsim-0 dsim_enable +
+[   27.591378] [PANEL] exynos_panel_set_power(1) +
+[   27.614491] [PANEL] exynos_panel_set_power(1) -
+[   27.614652] [PANEL] exynos_panel_reset +
+[   27.637816] [PANEL] exynos_panel_reset -
+[   27.637920] dsim-0 dsim_enable - (state:INIT -> ON)
+[   27.638010] dsim0 driver(video mode) has been probed.
+[   27.638872] exynos-decon 13060000.decon_f: decon_probe start
+[   27.644063] decon0: max win4, video mode, hw trigger
+[   27.651234] dsi mode(0). 0: SINGLE 1: DUAL
+[   27.657569] out type(0). 0: DSI 1: DISPLAYPORT 2: HDMI 3: WB
+[   27.665463] PPC(1)
+[   27.669723] line memory cnt(4)
+[   27.675011] cycle per line(8)
+[   27.680234] chip_ver 3830, dpp cnt 4, dsim cnt 1
+[   27.687123] out idx(0). 0: DSI0 1: DSI1 2: DSI2
+[   27.693901] no power domain
+[   27.698894] mif_freq is not found in dt
+[   27.705549] decon0 doesn't need pinctrl
+[   27.711468] #2048 event log buffers are allocated
+[   27.718054] #1024 fence event log buffers are allocated
+[   27.725731] display supports hibernation mode
+[   27.732050] hibernation early wakeup is disabled
+[   27.738910] lcd_info: hfp 88 hbp 148 hsa 44 vfp 4 vbp 36 vsa 5
+[   27.738913] xres 1920 yres 1080
+[   27.752347] exynos-decon 13060000.decon_f: allocating memory for display
+[   27.761304] exynos-decon 13060000.decon_f: real_size=2073600 (1920.1080), virt_size=4147200 (1920.2160)
+[   27.772930] exynos-decon 13060000.decon_f: wanti 16588800 bytes for window[0]
+[   27.819149] exynos-decon 13060000.decon_f: alloated memory
+[   27.819238] exynos-decon 13060000.decon_f: fb start addr = 0xff000000
+[   27.819321] default_win 0 win_idx 0 xres 1920 yres 1080
+[   27.820733] default_win 0 win_idx 1 xres 1920 yres 1080
+[   27.828275] default_win 0 win_idx 2 xres 1920 yres 1080
+[   27.835703] default_win 0 win_idx 3 xres 1920 yres 1080
+[   27.843613] Console: switching to colour frame buffer device 240x67
+[   27.843637] decon_pan_display: decon0 state(0), UNBLANK missed
+[   27.859934] window update is enabled: win rectangle w(8), h(1)
+[   27.865243] retry_configuration: +++
+[   27.867809] horizontal count(240), vertical count(1080)
+[   27.873622] retry_configuration: already configuration done!!
+[   27.889066] multi-resolution feature is disabled
+[   27.895942] display doesn't support low persistence mode
+[   27.903494] display doesn't support cursor async mode
+[   27.910802] [BTS]  CH(0) Port(0)
+[   27.916249] [BTS]  CH(1) Port(0)
+[   27.921718] [BTS]  CH(2) Port(0)
+[   27.927199] [BTS]  CH(3) Port(0)
+[   27.932653] [BTS] decon0 bts feature is enabled
+[   27.939600] exynos-decon 13060000.decon_f: pm_stay_awake
+[   27.963680] decon0 registered successfully
+[   28.035717] i2c /dev entries driver
+[   28.195769] mali 11500000.mali: Kernel DDK version r38p1-01eac0
+[   28.196005] [G3D] gpu_cl_pmqos_table_size: failed to get item from dt (u32 array)
+[   28.196100] [G3D] gpu_ess_id_type: failed to get item from dt. Data will be set to 0.
+[   28.201503] [G3D] gpu_heavy_compute_cpu0_min_clock;: failed to get item from dt. Data will be set to 0.
+[   28.213135] [G3D] gpu_heavy_compute_vk_cpu0_min_clock;: failed to get item from dt. Data will be set to 0.
+[   28.225005] [G3D] gpu_weight_table_idx_0: failed to get item from dt. Data will be set to 0.
+[   28.235677] [G3D] gpu_weight_table_idx_1: failed to get item from dt. Data will be set to 0.
+[   28.246378] [G3D] up [100] down [95] staycnt [1] mif [1539000] lit [2002000] big [2147483647]
+[   28.257132] [G3D] up [90] down [80] staycnt [1] mif [1539000] lit [2002000] big [2147483647]
+[   28.267781] [G3D] up [90] down [80] staycnt [1] mif [1352000] lit [1456000] big [2147483647]
+[   28.278469] [G3D] up [90] down [70] staycnt [1] mif [1014000] lit [1053000] big [2147483647]
+[   28.289164] [G3D] up [80] down [60] staycnt [1] mif [845000] lit [806000] big [2147483647]
+[   28.299638] [G3D] up [70] down [0] staycnt [1] mif [676000] lit [650000] big [2147483647]
+[   28.311526] mali 11500000.mali: GPU identified as 0x2 arch 7.2.1 r0p0 status 0
+[   28.319614] mali 11500000.mali: No priority control manager is configured
+[   28.328564] mali 11500000.mali: No memory group manager is configured
+[   28.337409] mali 11500000.mali: No OPPs found in device tree! Scaling timeouts using 100000 kHz
+[   28.349033] mali 11500000.mali: Probed as mali0
+[   28.463948] [GPU cooling] index : 0, frequency : 1001000
+[   28.464034] [GPU cooling] index : 1, frequency : 865000
+[   28.464106] [GPU cooling] index : 2, frequency : 754000
+[   28.464179] [GPU cooling] index : 3, frequency : 598000
+[   28.471691] [GPU cooling] index : 4, frequency : 433000
+[   28.479106] [GPU cooling] index : 5, frequency : 377000
+[   28.487072] Parsed From ECT : G3D: [0] Temperature : 20, frequency : 1001000, level: 0
+[   28.496729] Parsed From ECT : G3D: [1] Temperature : 76, frequency : 1001000, level: 0
+[   28.506880] Parsed From ECT : G3D: [2] Temperature : 81, frequency : 1001000, level: 0
+[   28.517038] Parsed From ECT : G3D: [3] Temperature : 86, frequency : 865000, level: 1
+[   28.527116] Parsed From ECT : G3D: [4] Temperature : 91, frequency : 754000, level: 2
+[   28.537184] Parsed From ECT : G3D: [5] Temperature : 96, frequency : 377000, level: 5
+[   28.547246] Parsed From ECT : G3D: [6] Temperature : 101, frequency : 377000, level: 5
+[   28.557408] Parsed From ECT : G3D: [7] Temperature : 115, frequency : 377000, level: 5
+[   29.248857] Log Collector Init
+[   29.249180] Sable Log Collection is now ENABLED.
+[   29.266305] samlog_devfs_init init
+[   29.266471] samlog_devfs_init allocated device number major 508 minor 0
+[   29.266554] samlog_create_char_dev
+[   29.266832] create dev 532676608
+[   29.269671] samlog_create_char_dev
+[   29.275524] create dev 532676609
+[   29.280778] samlog_create_char_dev
+[   29.286717] create dev 532676610
+[   29.291892] samlog_create_char_dev
+[   29.297903] create dev 532676611
+[   29.302996] Samlog Devfs Initialized
+[   29.308833] wlbt: scsc_logring: Allocated STATIC ring buffer of size 4194304 bytes.
+[   29.318723] wlbt: Samlog Loaded.
+[   29.324171] wlbt: Samlog Started.
+[   29.329755] Registered client: Logring
+[   29.347644] wlbt: platform_mif_create: Creating MIF platform device
+[   29.347749] wlbt: platform_mif_create: module build register sharedmem np 73b852b0
+[   29.354081] wlbt: platform_mif_create: platform->mem_start 0xf9c00000 platform->mem_size 0xc00000
+[   29.365176] wlbt: platform_mif_create: platform->reg_start 119c0000 size 180 base <address>
+[   29.376368] wlbt: platform_mif_create: MBOX irq 123 flag 0x404
+[   29.384435] wlbt: platform_mif_create: ALIVE irq 124 flag 0x404
+[   29.392601] wlbt: platform_mif_create: CFG_REQ irq 125 flag 0x404
+[   29.400929] wlbt: platform_mif_create: WDOG irq 126 flag 0x404
+[   29.409636] wlbt: platform_mif_parse_qos: No qos table for wlbt, or incorrect size
+[   29.433423] wlbt: scsc_mx_module_init: mx140 Core Driver scsc_release 11.20.0.1.0
+[   29.433774] wlbt: platform_mif_irq_reg_handler: Registering mif int handler mifiintrman_isr.<address>.cfi_jt+0x0/0x8 [scsc_mx] in <address> <address>
+[   29.447480] wlbt: platform_mif_suspend_reg_handler: Registering mif suspend/resume handlers in <address> <address>
+[   29.462202] wlbt: scsc_lerna_init: lerna intialisation complete.
+[   29.469417] Register mx_cb functions
+[   29.475220] wlbt: srvman_init:
+[   29.480727] wlbt: srvman_set_error: error:0
+[   29.487176] wlbt: mx_syserr_init: MM_SYSERR_INIT: syserr_reset_min_interval 300000 syserr_reset_monitor_period 3600000
+[   29.500030] wlbt: scsc_mx_module_probe_registered_clients: No clients registered
+[   29.520478] wlbt: scsc_wifilogger_register_ring: Ring 'connectivity' registered
+[   29.520756] wlbt: scsc_wifilogger_register_ring: Ring 'wakelock' registered
+[   29.528936] wlbt: scsc_wifilogger_register_ring: Ring 'pkt_fate_tx' registered
+[   29.537801] wlbt: scsc_wifilogger_register_ring: Ring 'pkt_fate_rx' registered
+[   29.547271] wlbt: scsc_wifilogger_module_init: Wi-Fi Logger subsystem initialized.
+[   29.580777] wlbt: slsi_dev_load: Loading Maxwell Wi-Fi driver
+[   29.580962] wlbt: slsi_wlan_service_probe: WLAN service probe
+[   29.581322] wlbt: mxman_wifi_kobject_ref_get: wifi_kobj_ref: <address>
+[   29.584021] wifi_kobj_ref: <address>
+[   29.590772] wlbt: wlan0: - slsi_netif_add_locked: Initializing Hs2 Del Vif Work
+[   29.607981] wlbt: hip4_sampler_create: hip4_sampler version: 0.0
+[   29.609722] Registered client: HIP4 Sampler
+[   29.614915] wlbt: hip4_sampler_create: hip4_sampler: Ready to start sampling....
+[   29.624653] wlbt: sap_mlme_init: Registering SAP
+[   29.631442] wlbt: sap_ma_init: Registering SAP
+[   29.638120] wlbt: sap_dbg_init: Registering SAP
+[   29.644932] wlbt: sap_test_init: Registering SAP
+[   29.651806] wifi_kobj_ref: <address>
+[   29.658346] wifi_kobj_ref: <address>
+[   29.664922] wlbt: slsi_dev_load: --- Maxwell Wi-Fi driver loaded successfully ---
+[   31.705408] wlbt: slsi_start: recovery_status:0, device_state:1, require_service_close:0, netdev_up_count:0 mac_changed:0
+[   31.705570] wlbt: slsi_sm_wlan_service_open: Open WLAN service
+[   31.705651] wlbt: scsc_mx_service_open: 1
+[   31.710732] wlbt: __mxman_open: Auto-recovery: off
+[   31.717964] wlbt: platform_mif_map: Map: virt <address> phys 8f9c00000
+[   31.727136] wlbt: platform_mif_register_irq: Registering IRQs
+[   31.735120] wlbt: platform_mif_register_irq: Registering MBOX irq: 123 flag 0x4
+[   31.744720] wlbt: platform_mif_register_irq: Registering WDOG irq: 126 flag 0x4
+[   31.754232] wlbt: platform_mif_register_irq: Registering CFG_REQ irq: 125 flag 0x4
+[   31.764104] wlbt: mxman_start: Allocated 12582912 bytes
+[   31.771457] wlbt: mx140_file_download_fw: try 0
+[   31.778332] wlbt: __mx140_file_download_fw: firmware_variant=mx140 ()
+[   31.787024] wlbt: __mx140_file_download_fw: Load WLBT fw ../etc/wifi/mx140.bin in shared address <address>
+[   31.801752] wlbt: fwhdr_parse_v02: hdr_length=420
+[   31.806468] wlbt: fwhdr_init: FW HEADER version: hdr_major: 1 hdr_minor: 0
+[   31.815570] wlbt: fwhdr_init: FWAPI version: fwapi_major: 0 fwapi_minor: 2
+[   31.853845] wlbt: Firmware BUILD_ID [withheld]
+[   31.853975] wlbt: Firmware ttid [withheld]
+[   31.854065] wlbt: miframman_init: MIFRAMMAN_BLOCK_SIZE = 64
+[   31.860638] wlbt: miframman_init: MIFRAMMAN_BLOCK_SIZE = 64
+[   31.868493] wlbt: platform_mif_irq_reg_handler: Registering mif int handler mifiintrman_isr.<address>.cfi_jt+0x0/0x8 [scsc_mx] in <address> <address>
+[   31.891524] wlbt: gdb_transport_probe_registered_clients: No clients registered
+[   31.898792] wlbt: gdb_transport_probe_registered_clients: No clients registered
+[   31.907473] wlbt: mxlog_thread_start: Started thread mxlog_thread
+[   31.914993] wlbt: transports_init: mxconf flags 0x00000000
+[   31.922403] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140/conf/common/common.hcf
+[   31.932912] wlbt: __mx140_file_request_conf: loaded ../etc/wifi/mx140/conf/common/common.hcf
+[   31.943489] wlbt: mxfwconfig_load_cfg: CFG hash: 0x8779
+[   31.950954] wlbt: mxfwconfig_load_cfg: Loaded common config common.hcf, size 20, payload size 12, shared dram total 12
+[   31.961372] vdd_ldo32: disabling
+[   31.963923] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140/conf/common/common_sw.hcf
+[   31.969585] vdd_ldo30: disabling
+[   31.980102] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../etc/wifi/mx140/conf/common/common_sw.hcf failed with error -2
+[   31.999721] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140/conf/nacho_s620_erd/common/common_sw.hcf
+[   32.011771] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../etc/wifi/mx140/conf/nacho_s620_erd/common/common_sw.hcf failed with error -2
+[   32.027274] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140_common_sw.hcf
+[   32.036956] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../etc/wifi/mx140_common_sw.hcf failed with error -2
+[   32.050443] wlbt: mxfwconfig_get_dram_ref: cfg_ref: 0x249068, size 12
+[   32.058815] wlbt: platform_recovery_disabled_reg: Registering mif recovery mxman_recovery_disabled.cfi_jt+0x0/0x8 [scsc_mx]
+[   32.072957] wlbt: mxlog_init: Loaded 848574 bytes of log-strings from common/log-strings.bin
+[   32.082851] wlbt: mxlog_init: Log-strings is not versioned.
+[   32.091382] wlbt: mxlogger_init: MXLOGGER Configuration: 0x800020
+[   32.098965] wlbt: mxlogger_init: remaining_mem 4042596 udi/mxlogger size 2021280
+[   32.108591] wlbt: mxlogger_print_mapping: MXLOGGER  -- Configured Buffers [8]
+[   32.117966] wlbt: mxlogger_print_mapping: buffer syn loc: 0x008000b4 size: 10240
+[   32.127592] wlbt: mxlogger_print_mapping: buffer imp loc: 0x008028b4 size: 104448
+[   32.137313] wlbt: mxlogger_print_mapping: buffer rsv_common loc: 0x0081c0b4 size: 2048
+[   32.147469] wlbt: mxlogger_print_mapping: buffer rsv_bt loc: 0x0081c8b4 size: 4096
+[   32.157288] wlbt: mxlogger_print_mapping: buffer rsv_wlan loc: 0x0081d8b4 size: 4096
+[   32.167273] wlbt: mxlogger_print_mapping: buffer rsv_radio loc: 0x0081e8b4 size: 2048
+[   32.177330] wlbt: mxlogger_print_mapping: buffer mxl loc: 0x0081f0b4 size: 2021280
+[   32.187138] wlbt: mxlogger_print_mapping: buffer udi loc: 0x00a0c854 size: 2021280
+[   32.196948] wlbt: update_fake_observer: MXLOGGER is now operating NORMALLY.
+[   32.206168] Registered client: Sync
+[   32.211887] Registered client: Important
+[   32.218047] Registered client: Rsv_common
+[   32.224294] Registered client: Rsv_bt
+[   32.230201] Registered client: Rsv_wlan
+[   32.236274] Registered client: Rsv_radio
+[   32.242435] Registered client: UDI
+[   32.248079] Registered client: MXL
+[   32.253718] wlbt: mxlogger_init: MXLOGGER Configured
+[   32.260929] Registered client: minimoredump
+[   32.267349] wlbt: mifqos_init: Init MIF QoS
+[   32.273875] wlbt: platform_mif_irq_reg_reset_request_handler: Registering mif reset_request int handler panicmon_isr.<address>.cfi_jt+0x0/0x8 [scsc_mx] in <address> <address>
+[   32.294840] wlbt: platform_mif_reset: SOC_VERSION: product_id 0xe3830000, rev 0x1
+[   32.304532] wlbt: power_supplies_on: WLBT LDOs firmware controlled
+[   32.312929] wlbt: platform_mif_pmu_reset_release: on boot_state = WLBT_BOOT_WAIT_CFG_REQ
+[   32.323249] wlbt: platform_mif_pmu_reset_release: init
+[   32.330640] wlbt: platform_mif_pmu_reset_release: updated successfully WLBT_CTRL_S[WLBT_START]: 0x8
+[   32.341928] wlbt: platform_mif_pmu_reset_release: updated successfully WLBT_OPTION[WLBT_OPTION_DATA]: 0x8
+[   32.353730] wlbt: platform_mif_pmu_reset_release: updated successfully TOP_OUT[PWRRGTON_CP]: 0x3f727
+[   32.365092] wlbt: platform_mif_pmu_reset_release: VGPIO_TX_MONITOR 0x20000000
+[   32.375476] wlbt: platform_mif_pmu_reset_release: updated successfully WLBT_CONFIGURATION[LOCAL_PWR_CFG]: 0x1
+[   32.386617] wlbt: platform_mif_pmu_reset_release: Power On complete: WLBT_STATUS 0x1
+[   32.396600] wlbt: platform_mif_pmu_reset_release: updated successfully WLBT_CTRL_NS[WLBT_ACTIVE_CLR]: 0x1
+[   32.408417] wlbt: platform_mif_pmu_reset_release: updated successfully WLBT_CTRL_NS[WLBT_ACTIVE_EN]: 0x21
+[   32.420214] wlbt: platform_mif_start: start 1
+[   32.420225] wlbt: platform_cfg_req_isr: INT received
+[   32.433992] wlbt: platform_cfg_req_isr: SMC_CMD_CONN_IF run successfully : 0
+[   32.443266] wlbt: platform_cfg_req_isr: WLBT_REMAP begin
+[   32.450819] wlbt: platform_cfg_req_isr: WLBT_REMAP end
+[   32.458198] wlbt: platform_cfg_req_isr: Read CHIP_VERSION_ID 0xa7000000
+[   32.467051] wlbt: platform_cfg_req_isr: Updated CHIP_VERSION_ID 0xa7010000
+[   32.476163] wlbt: platform_cfg_req_isr: DBUS_BAAW begin
+[   32.483634] wlbt: platform_cfg_req_isr: DBUS_BAAW end
+[   32.490919] wlbt: platform_cfg_req_isr: PBUS_BAAW begin
+[   32.498391] wlbt: platform_cfg_req_isr: PBUS_BAAW end
+[   32.505676] wlbt: platform_cfg_req_isr: BOOT_WLBT begin
+[   32.513143] wlbt: platform_cfg_req_isr: BOOT_WLBT done
+[   32.520549] wlbt: platform_cfg_req_isr: KA patch done
+[   32.527811] wlbt: platform_cfg_req_isr: BOOT config done
+[   32.535364] wlbt: platform_cfg_req_isr: BOOT_CFG_ACK done
+[   32.543043] wlbt: wlbt_regdump: WLBT_CTRL_S 0x8
+[   32.549799] wlbt: wlbt_regdump: WLBT_CONFIGURATION 0x1
+[   32.557187] wlbt: wlbt_regdump: WLBT_CTRL_NS 0x21
+[   32.557949] wlbt: 00005783 Registering shutdown listener.
+[   32.558129] wlbt: mxman_message_handler: Received MM_START_IND message from the firmware, arg=0x10b1
+[   32.558138] wlbt: RF_CHIP_VERSION [withheld]
+[   32.558143] wlbt: mxman_print_versions: WLBT FW: O|4681|2019-12-20 13:06:39 UTC|nacho_s612|S612_E3830_C4_Y19W51A
+[   32.558148] wlbt: mxman_print_versions: WLBT Driver: 11.20.0.1.0
+[   32.558163] wlbt: scsc_wlbtd_get_and_print_build_type: create message
+[   32.558169] wlbt: scsc_wlbtd_get_and_print_build_type: finalize & send msg
+[   32.558180] wlbt: scsc_wlbtd_get_and_print_build_type: failed to send message. rc = -3
+[   32.558185] wlbt: scsc_wlbtd_get_and_print_build_type: WLBTD not running ?
+[   32.564130] wlbt: wlbt_regdump: WLBT_IN 0x0
+[   32.571754] wlbt: 00005802 DEEP SLEEP has been DISABLED in firmware startup flags, or via MIB override.
+[   32.571762] wlbt: 00005805 MIFless has been DISABLED in firmware startup flags.
+[   32.571769] wlbt: 0000580F *************DONE apm_ipc_protocol_setup(void)
+[   32.571769]
+[   32.583130] wlbt: wlbt_regdump: WLBT_OUT 0xa0018
+[   32.583136] wlbt: wlbt_regdump: WLBT_STATUS 0x1
+[   32.583147] wlbt: wlbt_regdump: WLBT_STATES 0x10
+[   32.593120] wlbt: 00005811 **005************************* Initialized APM IPC Protocol.
+[   32.605525] wlbt: wlbt_regdump: WLBT_DEBUG 0x0
+[   32.613777] wlbt: 00005833 HW_CHIP: chip_version_baseband: 0xa7000000 hw_wlbt_bb_version: 0x50
+[   32.613785] wlbt: 00005854 *************
+[   32.613785]
+[   32.622453] wlbt: mxlogger_start: Starting mxlogger with 0 observer[s]
+[   32.622459] wlbt: mxlogger_send_config: MXLOGGER Config mifram_ref: 0x800020  size:4169728
+[   32.622469] wlbt: mxlogger_send_config: MXLOGGER Config SENT
+[   32.622571] wlbt: mxlogger_message_handler: MXLOGGER Initialized.
+[   32.631572] wlbt: 00005856 *************
+[   32.631572]
+[   32.631580] wlbt: 00005858 WLBT Initialized early power via APM.
+[   32.641818] wlbt: mxlogger_message_handler: MXLOGGER:: RINGS Enabled.
+[   32.650840] wlbt: 0000585B BUCK10_LDOS Command sequence completed
+[   32.657311] wlbt: mxlogger_to_shared_dram: MXLOGGER -- NO active observers detected. Send logs to DRAM
+[   32.668908] wlbt: 0000585E ########### apm_setup_part_one*****MASTER PMIC******** ##################
+[   32.668908]
+[   32.678447] wlbt: __mxlogger_generate_sync_record: Get FW time
+[   32.678471] wlbt: __mxlogger_generate_sync_record: Sample, 32425252861, 142991, 1797575027.092901
+[   32.691285] wlbt: 000058B2 APM IPC apm_proto_check_valid_ack()
+[   32.691293] wlbt: 000058B6 APM IPC -- CMD 13 VALID !
+[   32.691302] wlbt: 00005904 APM IPC apm_proto_check_valid_ack()
+[   32.698155] wlbt: __mxlogger_generate_sync_record: Sync delta 11808
+[   32.704942] wlbt: 00005908 APM IPC -- CMD 14 VALID !
+[   32.711787] wlbt: mxlogger_start: MXLOGGER Started.
+[   32.711810] wlbt: slsi_mib_open_file: Path to the MIB file : wlan/wlan.hcf
+[   32.722047] wlbt: 0000595A APM IPC apm_proto_check_valid_ack()
+[   32.728704] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140/conf/wlan/wlan.hcf
+[   32.728814] wlbt: __mx140_file_request_conf: loaded ../etc/wifi/mx140/conf/wlan/wlan.hcf
+[   32.739566] wlbt: 0000595D APM IPC -- CMD 15 VALID !
+[   32.739579] wlbt: 000059AF APM IPC apm_proto_check_valid_ack()
+[   32.749476] wlbt: slsi_mib_open_file: MIB hash: 0x8094
+[   32.758215] wlbt: 000059B3 APM IPC -- CMD 16 VALID !
+[   32.758223] wlbt: 00005A03 APM IPC apm_proto_check_valid_ack()
+[   32.758231] wlbt: 00005A07 APM IPC -- CMD 17 VALID !
+[   32.768739] wlbt: slsi_mib_get_platform: MIB platform: {"platform_version":"NACHO_S612_ERD"}
+[   32.768759] wlbt: slsi_mib_open_file: Path to the MIB file : wlan/wlan_sw.hcf
+[   32.776640] wlbt: 00005A5A APM IPC apm_proto_check_valid_ack()
+[   32.784956] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140/conf/wlan/wlan_sw.hcf
+[   32.785062] wlbt: __mx140_file_request_conf: loaded ../etc/wifi/mx140/conf/wlan/wlan_sw.hcf
+[   32.794856] wlbt: 00005A5E APM IPC -- CMD 18 VALID !
+[   32.794864] wlbt: 00005AB1 APM IPC apm_proto_check_valid_ack()
+[   32.803120] wlbt: slsi_mib_open_file: MIB hash: 0xb8db
+[   32.803132] wlbt: slsi_mib_get_platform: MIB platform: {"platform_version":"Platform version information missing"}
+[   32.811779] wlbt: 00005AB6 APM IPC -- CMD 19 VALID !
+[   32.811793] wlbt: 00005B05 APM IPC apm_proto_check_valid_ack()
+[   32.820138] wlbt: slsi_sm_wlan_service_start: Recovery -- Status:0  In_Progress:0  -- cm_if_state:2
+[   32.831666] wlbt: 00005B08 APM IPC -- CMD 20 VALID !
+[   32.831676] wlbt: 00005B55 APM IPC apm_proto_check_valid_ack()
+[   32.846866] wlbt: slsi_sm_wlan_service_start: Allocate mifram
+[   32.854922] wlbt: 00005B5A APM IPC -- CMD 8 VALID !
+[   32.854930] wlbt: 00005BAE APM IPC apm_proto_check_valid_ack()
+[   32.866411] wlbt: slsi_sm_wlan_service_start: Start HIP
+[   32.874104] wlbt: 00005BB3 APM IPC -- CMD 9 VALID !
+[   32.874113] wlbt: 00005C07 APM IPC apm_proto_check_valid_ack()
+[   32.874124] wlbt: 00005C0C APM IPC -- CMD 10 VALID !
+[   32.881320] wlbt: hip4_init: HIP4_WLAN_CONFIG_SIZE (8192)
+[   32.889420] wlbt: 00005C5C APM IPC apm_proto_check_valid_ack()
+[   32.897879] wlbt: hip4_init: HIP4_WLAN_MIB_SIZE (32768)
+[   32.897885] wlbt: hip4_init: HIP4_WLAN_TX_DAT_SIZE (1048576)
+[   32.897894] wlbt: hip4_init: HIP4_WLAN_TX_CTL_SIZE (65536)
+[   32.905116] wlbt: 00005C60 APM IPC -- CMD 11 VALID !
+[   32.912205] wlbt: hip4_init: HIP4_WLAN_RX_SIZE (1048576)
+[   32.912210] wlbt: hip4_init: HIP4_WLAN_TOTAL_MEM (2203648)
+[   32.912219] wlbt: hip4_init: HIP4_DAT_SLOTS (512)
+[   32.921343] wlbt: 00005CB5 APM IPC apm_proto_check_valid_ack()
+[   32.929391] wlbt: hip4_init: HIP4_CTL_SLOTS (32)
+[   32.929940] wlbt: hip4_init: Loading MIB into shared memory, size (3800)
+[   32.939473] wlbt: 00005CB9 APM IPC -- CMD 12 VALID !
+[   32.939481] wlbt: 00005D0C APM IPC apm_proto_check_valid_ack()
+[   32.939488] wlbt: 00005D10 APM IPC -- CMD 13 VALID !
+[   32.939499] wlbt: 00005D64 APM IPC apm_proto_check_valid_ack()
+[   32.949803] wlbt: hip4_init: Loading MIB 0 into shared memory, offset (0), size (3606), total (3800)
+[   32.957002] wlbt: 00005D68 APM IPC -- CMD 14 VALID !
+[   32.957015] wlbt: 00005DBA APM IPC apm_proto_check_valid_ack()
+[   32.965095] wlbt: hip4_init: Loading MIB 1 into shared memory, offset (3606), size (194), total (3800)
+[   32.972458] wlbt: 00005DBD APM IPC -- CMD 15 VALID !
+[   32.972467] wlbt: 00005E0E APM IPC apm_proto_check_valid_ack()
+[   32.980072] wlbt: mifqos_add_request: Service id 1 add QoS request 0
+[   32.987836] wlbt: 00005E12 APM IPC -- CMD 16 VALID !
+[   32.994980] wlbt: platform_mif_pm_qos_add_request: PM QoS not configured
+[   33.005616] wlbt: 00005E62 APM IPC apm_proto_check_valid_ack()
+[   33.005627] wlbt: 00005E66 APM IPC -- CMD 17 VALID !
+[   33.015016] wlbt: slsi_sm_wlan_service_start: Starting WLAN service
+[   33.023060] wlbt: 00005EB9 APM IPC apm_proto_check_valid_ack()
+[   33.023068] wlbt: 00005EBD APM IPC -- CMD 18 VALID !
+[   33.023074] wlbt: 00005F0E APM IPC apm_proto_check_valid_ack()
+[   33.023082] wlbt: 00005F12 APM IPC -- CMD 19 VALID !
+[   33.033409] wlbt: scsc_mx_service_start: 1
+[   33.043997] wlbt: 00005F65 APM IPC apm_proto_check_valid_ack()
+[   33.044006] wlbt: 00005F69 APM IPC -- CMD 20 VALID !
+[   33.044015] wlbt: 00005F75 1*************
+[   33.044015]
+[   33.254926] wlbt: srv_message_handler: Received SM_MSG_START_CFM message service=<address> with service_id=1 from the firmware
+[   33.257282] wlbt: 00005F78 WLBT Initialized early power via APM.
+[   33.266528] wlbt: sap_mlme_version_supported: Reported version: 14.4
+[   33.273390] wlbt: 00005F7A BUCK10_LDOS Command sequence completed
+[   33.273397] wlbt: 00005FC8 APM IPC apm_proto_check_valid_ack()
+[   33.273404] wlbt: 00005FCB APM IPC -- CMD 34 VALID !
+[   33.273410] wlbt: 00006020 APM IPC apm_proto_check_valid_ack()
+[   33.273419] wlbt: 00006024 APM IPC -- CMD 22 VALID !
+[   33.281484] wlbt: sap_ma_version_supported: Reported version: 14.1
+[   33.288687] wlbt: 00006075 APM IPC apm_proto_check_valid_ack()
+[   33.296778] wlbt: sap_dbg_version_supported: Reported version: 13.3
+[   33.308125] wlbt: 00006079 APM IPC -- CMD 23 VALID !
+[   33.308136] wlbt: 000060CC APM IPC apm_proto_check_valid_ack()
+[   33.315351] wlbt: sap_test_version_supported: Reported version: 14.0
+[   33.315403] wlbt: slsi_mib_open_file: Path to the MIB file : wlan/localmib.hcf
+[   33.323414] wlbt: 000060D0 APM IPC -- CMD 24 VALID !
+[   33.323424] wlbt: 00006123 APM IPC apm_proto_check_valid_ack()
+[   33.334975] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140/conf/wlan/localmib.hcf
+[   33.342166] wlbt: 00006126 APM IPC -- CMD 25 VALID !
+[   33.350349] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../etc/wifi/mx140/conf/wlan/localmib.hcf failed with error -2
+[   33.358831] wlbt: 00006179 APM IPC apm_proto_check_valid_ack()
+[   33.366050] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140/conf/nacho_s620_erd/wlan/localmib.hcf
+[   33.374984] wlbt: 0000617D APM IPC -- CMD 26 VALID !
+[   33.374992] wlbt: 000061CB APM IPC apm_proto_check_valid_ack()
+[   33.383181] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../etc/wifi/mx140/conf/nacho_s620_erd/wlan/localmib.hcf failed with error -2
+[   33.390268] wlbt: 000061CF APM IPC -- CMD 27 VALID !
+[   33.390276] wlbt: 0000621B APM IPC apm_proto_check_valid_ack()
+[   33.390283] wlbt: 00006220 APM IPC -- CMD 28 VALID !
+[   33.398775] wlbt: __mx140_file_request_conf: try ../etc/wifi/mx140_localmib.hcf
+[   33.406846] wlbt: 00006271 APM IPC apm_proto_check_valid_ack()
+[   33.414143] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../etc/wifi/mx140_localmib.hcf failed with error -2
+[   33.422093] wlbt: 00006275 APM IPC -- CMD 29 VALID !
+[   33.422100] wlbt: 000062C8 APM IPC apm_proto_check_valid_ack()
+[   33.422107] wlbt: 000062CC APM IPC -- CMD 30 VALID !
+[   33.422114] wlbt: 0000631E APM IPC apm_proto_check_valid_ack()
+[   33.431932] wlbt: slsi_get_mib_entry_value: IGMP offloading is disabled!
+[   33.435643] wlbt: 00006322 APM IPC -- CMD 31 VALID !
+[   33.435651] wlbt: 00006374 APM IPC apm_proto_check_valid_ack()
+[   33.435658] wlbt: 00006378 APM IPC -- CMD 32 VALID !
+[   33.435667] wlbt: 000063C9 APM IPC apm_proto_check_valid_ack()
+[   33.443725] wlbt: slsi_start: === Version info from the [MIB] ===
+[   33.450935] wlbt: 000063CD APM IPC -- CMD 33 VALID !
+[   33.460914] wlbt: slsi_start: HW Version : 0xA700 (42752)
+[   33.475136] wlbt: 00006422 APM IPC apm_proto_check_valid_ack()
+[   33.475148] wlbt: 00006426 APM IPC -- CMD 34 VALID !
+[   33.483380] wlbt: slsi_start: Platform : 0x0040 (64)
+[   33.483388] wlbt: slsi_cfg80211_update_wiphy: BANDS SUPPORTED -> 2.4:'Y' 5:'Y'
+[   33.483397] wlbt: slsi_cfg80211_update_wiphy: HT/VHT SUPPORTED -> HT:'Y' VHT:'Y'
+[   33.491981] wlbt: 00006432 WLBT/FM LDOs (SEL_VGPIO6 with LDO8_CTRL,10,11) FM=0 Command sequence completed
+[   33.491990] wlbt: 000153E2 MXLOGGER :: Received Configuration Table
+[   33.492000] wlbt: 000153E6 MXLOGGER :: Received 8 rings configurations @0x80800034
+[   33.500300] wlbt: slsi_cfg80211_update_wiphy: HT  -> cap:0x096f ampdu_density:5 ampdu_factor:3
+[   33.500306] wlbt: slsi_cfg80211_update_wiphy: VHT -> cap:0x03000131
+[   33.501384] wlbt: slsi_qsf_extract_bool_data: Type mismatch for index: 0
+[   33.508386] wlbt: 000153F0 MXLOGGER :: Ring[0] registered on buffer id[1]
+[   33.515578] wlbt: slsi_qsf_extract_bool_data: Type mismatch for index: 1
+[   33.515583] wlbt: slsi_qsf_extract_bool_data: Type mismatch for index: 2
+[   33.515589] wlbt: slsi_get_qsf_mib_data: invalid type or len for index: 7 len: 0
+[   33.515596] wlbt: slsi_get_qsf_mib_data: invalid type or len for index: 8 len: 0
+[   33.523665] wlbt: 000153F4 MXLOGGER :: Ring[1] registered on buffer id[6]
+[   33.523673] wlbt: 000153F9 MXLOGGER :: Ring[2] registered on buffer id[7]
+[   33.523681] wlbt: 000153FD MXLOGGER :: 8 known RINGS Initialized.
+[   33.530853] wlbt: slsi_get_qsf_mib_data: invalid type or len for index: 9 len: 0
+[   33.530859] wlbt: slsi_get_qsf_mib_data: Type mismatch, expected:1 received:4
+[   33.531258] wlbt: firmware_read: file size is too small to read data!
+[   33.539281] wlbt: 00015408 MXLOGGER :: Subsystem Initialized.
+[   33.539289] wlbt: 00015410 Sending MXLOG/IMP stream to RINGs
+[   33.539295] wlbt: 00015415 MXLOGGER :: Mxlog successfully registered.
+[   33.539302] wlbt: 0002B0C4 MXLOGGER :: Logging to DRAM.
+[   33.547340] wlbt: slsi_read_regulatory: Failed to read regdb freq_ranges
+[   33.547364] wlbt: slsi_start: Error in reading regulatory!
+[   33.550380] wlbt: scsc_wlbtd_get_and_print_build_type: create message
+[   33.555864] wlbt: 00097376 MXLOGGER :: Allocated Reserved-Buffer - ID:4  @:0x8081D8B4  size:4096 bytes.
+[   33.563051] wlbt: scsc_wlbtd_get_and_print_build_type: finalize & send msg
+[   33.563062] wlbt: scsc_wlbtd_get_and_print_build_type: failed to send message. rc = -3
+[   33.563067] wlbt: scsc_wlbtd_get_and_print_build_type: WLBTD not running ?
+[   33.563079] wlbt: wlbtd_write_file: create message to write /data/vendor/conn/.cid.info
+[   34.140780] wlbt: wlbtd_write_file: finalize & send msg
+[   34.148263] wlbt: wlbtd_write_file: WLBTD not running ?
+[   34.155699] wlbt: write_m_test_chip_version_file: Wrote chip information to .cid.info
+[   34.165776] Registered client: wlan_hcf
+[   34.171836] wlbt: slsi_clear_sys_error_buffer: Clear system error buffer, bytes written = 147
+[   34.182724] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../etc/wifi/conf/wlan/mac.txt failed with error -2
+[   34.195677] scsc_wlbt 119c0000.scsc_wifibt: Direct firmware load for ../..//efs/wifi/.mac.info failed with error -2
+[   34.208313] wlbt: __mx140_release_firmware: firmp=<address>
+[   34.216729] wlbt: wlan0 opened [MAC withheld]
+[   34.510482] wlbt: [network details withheld]
+[   35.219944] wlbt: [network details withheld]
+[   35.222535] wlbt: wlan0 connect [SSID and BSSID withheld]
+[   35.252369] wlbt: [network details withheld]
+[   35.252419] wlbt: WIFI_EVENT_FW_AUTH_STARTED [BSSID withheld]
+[   35.252501] wlbt: [network details withheld]
+[   35.260040] wlbt: [network details withheld]
+[   35.275722] wlbt: [network details withheld]
+[   35.284771] wlbt: [network details withheld]
+[   35.293794] wlbt: [network details withheld]
+[   35.294374] wlbt: [network details withheld]
+[   35.315561] wlbt: [network details withheld]
+[   35.508559] wlbt: [network details withheld]
+[   35.523557] wlbt: [network details withheld]
+[   35.523824] wlbt: [network details withheld]
+[   35.555722] wlbt: [network details withheld]
+[   35.555999] wlbt: [network details withheld]
+[   35.575469] wlbt: [network details withheld]
+[   35.575701] wlbt: [network details withheld]
+[   35.588161] wlbt: [network details withheld]
+[   35.588396] wlbt: [network details withheld]
+[   35.593282] wlbt: [network details withheld]
+[   35.604271] wlbt: [network details withheld]
+[   35.611513] wlbt: [network details withheld]
+[   35.612324] wlbt: [network details withheld]
+[   35.637654] wlbt: [network details withheld]
+[   35.639476] wlbt: [network details withheld]
+[   35.641207] wlbt: [network details withheld]
+[   35.648034] wlbt: [network details withheld]
+[   35.660815] wlbt: [network details withheld]
+[   35.663824] wlbt: [network details withheld]
+[   35.669287] wlbt: [network details withheld]
+[   35.689880] wlbt: [network details withheld]
+[   35.689889] wlbt: [network details withheld]
+[   35.711455] wlbt: [network details withheld]
+[   35.734440] wlbt: [network details withheld]
+[   35.734444] wlbt: [network details withheld]
+[   35.740855] wlbt: DHCP DISCOVER
+[   35.741399] wlbt: [network details withheld]
+[   35.761291] wlbt: [network details withheld]
+[   36.763784] wlbt: DHCP OFFER
+[   36.764002] wlbt: DHCP REQUEST
+[   36.775604] wlbt: DHCP ACK
+[   36.775716] wlbt: DHCP ACK
+[   36.798888] wlbt: wlan0 address changed [IP withheld]
+[   36.972222] systemd-journald[621]: Time jumped backwards, rotating.
+[   38.105259] usb_notify: reserve_state_check booting delay finished
+[   38.905268] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_set_time: 2026-12-18 06:23:53(0x20)AM
+[   38.908030] s2mpu12-rtc s2mpu12-rtc: s2m_rtc_read_time: 2026-12-18 06:23:53(0x20)AM
+[   44.270145] E850_DVS_PROFILE sha256=3367578bdbf5843861af19d22320011261f5dc3e2b25265cde857d8c26110a99 devices=1
+[   44.387420] pablo-iommu-group is_iommu_group_module: IOMMU-GROUP-MODULE0 was added successfully with
+[   44.387781] pablo-iommu-group is_iommu_group0: has sysmmu 14550000.sysmmu (total count:1)
+[   44.387915] pablo-iommu-group is_iommu_group0: has sysmmu 14570000.sysmmu (total count:2)
+[   44.397498] pablo-iommu-group is_iommu_group0: has sysmmu 12c50000.sysmmu (total count:3)
+[   44.407839] pablo-iommu-group is_iommu_group0: device link to 14550000.sysmmu
+[   44.417189] pablo-iommu-group is_iommu_group0: device link to 14570000.sysmmu
+[   44.426551] pablo-iommu-group is_iommu_group0: device link to 12c50000.sysmmu
+[   44.435948] pablo-iommu-group is_iommu_group0: Adding to iommu group 2
+[   44.444733] pablo-iommu-group is_iommu_group0: attached with pgtable <address>
+[   44.455242] platform mfc: Reserved IOMMU mapping [0x0..0x10000000)
+[   44.463407] platform mfc: Reserved IOMMU mapping [0x10000000..0x10100000)
+[   44.473119] platform mfc: Reserved IOMMU mapping [0x0..0x10000000)
+[   44.480824] platform mfc: Reserved IOMMU mapping [0x10000000..0x10100000)
+[   44.490211] [@][WRN]There's no secure camera reserved memory
+[   44.497750] pablo-iommu-group is_iommu_group0: IOMMU-GROUP0 was added successfully
+[   44.508132] exynos-is 14430000.exynos_is: has sysmmu 14550000.sysmmu (total count:1)
+[   44.517555] exynos-is 14430000.exynos_is: has sysmmu 14570000.sysmmu (total count:2)
+[   44.527545] exynos-is 14430000.exynos_is: has sysmmu 12c50000.sysmmu (total count:3)
+[   44.537485] exynos-is 14430000.exynos_is: device link to 14550000.sysmmu
+[   44.546412] exynos-is 14430000.exynos_is: device link to 14570000.sysmmu
+[   44.555358] exynos-is 14430000.exynos_is: device link to 12c50000.sysmmu
+[   44.564327] exynos-is 14430000.exynos_is: attached with pgtable <address>
+[   44.574121] exynos-is 14430000.exynos_is: Adding to iommu group 2
+[   44.582452] exynos-is 14430000.exynos_is: attached with pgtable <address>
+[   44.592547] platform mfc: Reserved IOMMU mapping [0x0..0x10000000)
+[   44.600754] platform mfc: Reserved IOMMU mapping [0x10000000..0x10100000)
+[   44.610037] [@]is_probe:start(946520, 18048)
+[   44.616350] [@]can't parse clock gate info node
+[   44.616354] [@][WRN]chain configuration read is fail(-22)
+[   44.630599] [@]FIMC-IS chain configuration: 0
+[   44.637211] [@]ret(-22) secure_mem_info(0x000000, 0x000000)
+[   44.637250] [@]ret(-22) non_secure_mem_info(0x000000, 0x000000)
+[   44.645033] [@][ERR]is_vender_dt:103:rear_sensor_id read is fail(-22)
+[   44.661850] [@][ERR]is_vender_dt:111:rear2_sensor_id read is fail(-22)
+[   44.670670] [@][ERR]is_vender_dt:120:front2_sensor_id read is fail(-22)
+[   44.679501] [@][ERR]is_vender_dt:124:rear3_sensor_id read is fail(-22)
+[   44.688245] [@][ERR]is_vender_dt:128:rear4_sensor_id read is fail(-22)
+[   44.697035] [@][ERR]is_vender_dt:132:ois_sensor_index read is fail(-22)
+[   44.705879] [@][ERR]is_vender_dt:136:aperture_sensor_index read is fail(-22)
+[   44.715159] [@][ERR]is_parse_dt:441:is_vender_dt is fail(-22)
+[   44.723159] [@]dvfs table[0] is dvfs table v0.0 for 12M/8M/5M
+[   44.723180] default_i2c: no property in the node.
+[   44.738067] secure_front_i2c: no property in the node.
+[   44.745462] front2_preview_int: no property in the node.
+[   44.753026] front2_preview_cam: no property in the node.
+[   44.760563] front2_preview_mif: no property in the node.
+[   44.768126] front2_preview_i2c: no property in the node.
+[   44.775682] front2_preview_hpg: no property in the node.
+[   44.783229] front2_capture_int: no property in the node.
+[   44.790771] front2_capture_cam: no property in the node.
+[   44.798323] front2_capture_mif: no property in the node.
+[   44.805889] front2_capture_i2c: no property in the node.
+[   44.813437] front2_capture_hpg: no property in the node.
+[   44.820974] front2_video_int: no property in the node.
+[   44.828362] front2_video_cam: no property in the node.
+[   44.835751] front2_video_mif: no property in the node.
+[   44.843116] front2_video_i2c: no property in the node.
+[   44.850497] front2_video_hpg: no property in the node.
+[   44.857881] front2_video_capture_int: no property in the node.
+[   44.865966] front2_video_capture_cam: no property in the node.
+[   44.874024] front2_video_capture_mif: no property in the node.
+[   44.882096] front2_video_capture_i2c: no property in the node.
+[   44.890171] front2_video_capture_hpg: no property in the node.
+[   44.898256] front_preview_i2c: no property in the node.
+[   44.905727] front_preview_full_i2c: no property in the node.
+[   44.913615] front_preview_remosaic_int: no property in the node.
+[   44.921851] front_preview_remosaic_cam: no property in the node.
+[   44.930107] front_preview_remosaic_mif: no property in the node.
+[   44.938350] front_preview_remosaic_i2c: no property in the node.
+[   44.946591] front_preview_remosaic_hpg: no property in the node.
+[   44.954854] front_capture_i2c: no property in the node.
+[   44.962317] front_capture_remosaic_int: no property in the node.
+[   44.970549] front_capture_remosaic_cam: no property in the node.
+[   44.978804] front_capture_remosaic_mif: no property in the node.
+[   44.987049] front_capture_remosaic_i2c: no property in the node.
+[   44.991125] wlbt: slsi_rx_debug: WF_FW_INFO: |cpu PHY|id 0x2534|arg 0x00000007|count 1|timestamp   12453796|
+[   44.995304] front_capture_remosaic_hpg: no property in the node.
+[   44.995321] front_video_i2c: no property in the node.
+[   44.995353] front_video_whd_i2c: no property in the node.
+[   45.030542] front_video_uhd_i2c: no property in the node.
+[   45.038200] front_video_capture_i2c: no property in the node.
+[   45.046163] front_video_whd_capture_i2c: no property in the node.
+[   45.054491] front_video_uhd_capture_i2c: no property in the node.
+[   45.062817] front_dual_sync_preview_int: no property in the node.
+[   45.071183] front_dual_sync_preview_cam: no property in the node.
+[   45.079486] front_dual_sync_preview_mif: no property in the node.
+[   45.087828] front_dual_sync_preview_i2c: no property in the node.
+[   45.096155] front_dual_sync_preview_hpg: no property in the node.
+[   45.104481] front_dual_sync_capture_int: no property in the node.
+[   45.112846] front_dual_sync_capture_cam: no property in the node.
+[   45.121160] front_dual_sync_capture_mif: no property in the node.
+[   45.129480] front_dual_sync_capture_i2c: no property in the node.
+[   45.137816] front_dual_sync_capture_hpg: no property in the node.
+[   45.146143] front_dual_sync_video_fhd_int: no property in the node.
+[   45.154648] front_dual_sync_video_fhd_cam: no property in the node.
+[   45.163161] front_dual_sync_video_fhd_mif: no property in the node.
+[   45.171680] front_dual_sync_video_fhd_i2c: no property in the node.
+[   45.180171] front_dual_sync_video_fhd_hpg: no property in the node.
+[   45.188695] front_dual_sync_video_fhd_capture_int: no property in the node.
+[   45.197890] front_dual_sync_video_fhd_capture_cam: no property in the node.
+[   45.207078] front_dual_sync_video_fhd_capture_mif: no property in the node.
+[   45.216302] front_dual_sync_video_fhd_capture_i2c: no property in the node.
+[   45.225499] front_dual_sync_video_fhd_capture_hpg: no property in the node.
+[   45.234709] front_vt1_i2c: no property in the node.
+[   45.241837] front_vt2_i2c: no property in the node.
+[   45.248973] front_vt4_i2c: no property in the node.
+[   45.256052] front_preview_high_speed_fps_i2c: no property in the node.
+[   45.264819] rear3_preview_fhd_int: no property in the node.
+[   45.272622] rear3_preview_fhd_cam: no property in the node.
+[   45.280430] rear3_preview_fhd_mif: no property in the node.
+[   45.288251] rear3_preview_fhd_i2c: no property in the node.
+[   45.296062] rear3_preview_fhd_hpg: no property in the node.
+[   45.303867] rear3_capture_int: no property in the node.
+[   45.311344] rear3_capture_cam: no property in the node.
+[   45.318802] rear3_capture_mif: no property in the node.
+[   45.326261] rear3_capture_i2c: no property in the node.
+[   45.333729] rear3_capture_hpg: no property in the node.
+[   45.341212] rear3_video_fhd_int: no property in the node.
+[   45.348847] rear3_video_fhd_cam: no property in the node.
+[   45.356486] rear3_video_fhd_mif: no property in the node.
+[   45.364124] rear3_video_fhd_i2c: no property in the node.
+[   45.371749] rear3_video_fhd_hpg: no property in the node.
+[   45.379408] rear3_video_fhd_capture_int: no property in the node.
+[   45.387724] rear3_video_fhd_capture_cam: no property in the node.
+[   45.396054] rear3_video_fhd_capture_mif: no property in the node.
+[   45.404394] rear3_video_fhd_capture_i2c: no property in the node.
+[   45.412725] rear3_video_fhd_capture_hpg: no property in the node.
+[   45.421072] rear2_preview_fhd_i2c: no property in the node.
+[   45.428884] rear2_capture_i2c: no property in the node.
+[   45.436343] rear2_video_fhd_i2c: no property in the node.
+[   45.444006] rear2_video_fhd_capture_i2c: no property in the node.
+[   45.452342] rear_preview_full_i2c: no property in the node.
+[   45.460139] rear_preview_fhd_i2c: no property in the node.
+[   45.467868] rear_preview_whd_i2c: no property in the node.
+[   45.475583] rear_preview_uhd_i2c: no property in the node.
+[   45.483303] rear_preview_uhd_60fps_i2c: no property in the node.
+[   45.491542] rear_preview_remosaic_int: no property in the node.
+[   45.499707] rear_preview_remosaic_cam: no property in the node.
+[   45.507861] rear_preview_remosaic_mif: no property in the node.
+[   45.516017] rear_preview_remosaic_i2c: no property in the node.
+[   45.524185] rear_preview_remosaic_hpg: no property in the node.
+[   45.532347] rear_capture_i2c: no property in the node.
+[   45.539716] rear_capture_remosaic_int: no property in the node.
+[   45.547884] rear_capture_remosaic_cam: no property in the node.
+[   45.556039] rear_capture_remosaic_mif: no property in the node.
+[   45.564195] rear_capture_remosaic_i2c: no property in the node.
+[   45.572372] rear_capture_remosaic_hpg: no property in the node.
+[   45.580528] rear_video_fhd_i2c: no property in the node.
+[   45.588069] rear_video_whd_i2c: no property in the node.
+[   45.595638] rear_video_uhd_16_9_int: no property in the node.
+[   45.603623] rear_video_uhd_16_9_cam: no property in the node.
+[   45.611589] rear_video_uhd_16_9_mif: no property in the node.
+[   45.619594] rear_video_uhd_16_9_i2c: no property in the node.
+[   45.627565] rear_video_uhd_16_9_hpg: no property in the node.
+[   45.635557] rear_video_uhd_i2c: no property in the node.
+[   45.643102] rear_video_uhd_60fps_i2c: no property in the node.
+[   45.651189] rear_video_fhd_capture_i2c: no property in the node.
+[   45.659428] rear_video_whd_capture_i2c: no property in the node.
+[   45.667686] rear_video_uhd_capture_i2c: no property in the node.
+[   45.675927] dual_preview_i2c: no property in the node.
+[   45.683325] dual_capture_i2c: no property in the node.
+[   45.690685] dual_video_fhd_i2c: no property in the node.
+[   45.698231] dual_video_fhd_capture_i2c: no property in the node.
+[   45.706480] dual_video_uhd_i2c: no property in the node.
+[   45.714042] dual_video_uhd_capture_i2c: no property in the node.
+[   45.722293] dual_sync_preview_i2c: no property in the node.
+[   45.730100] dual_sync_capture_i2c: no property in the node.
+[   45.737912] dual_sync_preview_whd_i2c: no property in the node.
+[   45.746065] dual_sync_whd_capture_i2c: no property in the node.
+[   45.754223] dual_sync_video_fhd_i2c: no property in the node.
+[   45.762207] dual_sync_video_fhd_capture_i2c: no property in the node.
+[   45.770894] dual_sync_video_uhd_i2c: no property in the node.
+[   45.778879] dual_sync_video_uhd_capture_i2c: no property in the node.
+[   45.787569] pip_preview_i2c: no property in the node.
+[   45.794857] pip_capture_i2c: no property in the node.
+[   45.802132] pip_video_i2c: no property in the node.
+[   45.809256] pip_video_capture_i2c: no property in the node.
+[   45.817071] preview_high_speed_fps_i2c: no property in the node.
+[   45.825306] video_high_speed_60fps_i2c: no property in the node.
+[   45.833551] video_high_speed_120fps_i2c: no property in the node.
+[   45.841888] video_high_speed_240fps_i2c: no property in the node.
+[   45.850227] video_high_speed_dualfps_i2c: no property in the node.
+[   45.858637] video_high_speed_60fps_capture_i2c: no property in the node.
+[   45.867585] ext_rear_int: no property in the node.
+[   45.874609] ext_rear_cam: no property in the node.
+[   45.881633] ext_rear_mif: no property in the node.
+[   45.888673] ext_rear_i2c: no property in the node.
+[   45.895709] ext_rear_hpg: no property in the node.
+[   45.902753] ext_front_i2c: no property in the node.
+[   45.909885] ext_secure_i2c: no property in the node.
+[   45.917085] max_i2c: no property in the node.
+[   45.923683] (null)int: no property in the node.
+[   45.930438] (null)cam: no property in the node.
+[   45.937194] (null)mif: no property in the node.
+[   45.943977] (null)i2c: no property in the node.
+[   45.950741] (null)hpg: no property in the node.
+[   45.957895] [@][WRN]There's no secure camera reserved memory
+[   45.965417] [@][WRN]no memory-region for reserved memory
+[   45.972962] [@]is_resourcemgr_init_mem
+[   46.008639] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[0]): 0x00011000
+[   46.009588] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[1]): 0x00011000
+[   46.010523] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[2]): 0x00011000
+[   46.012916] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[3]): 0x00011000
+[   46.021577] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[4]): 0x00011000
+[   46.030065] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[5]): 0x00011000
+[   46.127107] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[6]): 0x00011000
+[   46.127911] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[7]): 0x00011000
+[   46.129093] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[8]): 0x00011000
+[   46.131359] [@][RSC]memory_alloc(TOTAL_CAL_DATA_SIZE[9]): 0x00011000
+[   46.139311] [@][RSC]memory_alloc(DEBUG_REGION_SIZE): 0x0007d010
+[   46.147456] [@][RSC]memory_alloc(EVENT_REGION_SIZE): 0x0007d010
+[   46.156804] [@][RSC]memory_alloc(PARAM_REGION_SIZE x 9): 0x0002d000
+[   46.191331] [@][RSC] VRA_DMA memory size: 00800000
+[   46.218300] [@][RSC]memory_alloc(Internal total): 0x01153020
+[   46.218754] [@][RSC] Kernel virtual for debug: <address>
+[   46.218835] [@][RSC] is_init_mem done
+[   46.261150] [@][RSC]alloc & map(V/S): <address>(<address>)/0x5520000
+[   46.261581] [@][RSC] is_resourcemgr_probe(0)
+[   46.261772] [@]is is created
+[   46.261830] [@]isfw-msg is created
+[   46.267696] [@][VID] exynos-is-30s(110) is created. minor(0)
+[   46.275025] [@][VID] exynos-is-30c(111) is created. minor(1)
+[   46.282766] [@][VID] exynos-is-30p(112) is created. minor(2)
+[   46.283951] [@][ERR]is_3aa_video_open:206:is_resource_open is fail(-11)
+[   46.284917] [@][ERR]is_3xc_video_open:199:is_resource_open is fail(-11)
+[   46.286058] [@][ERR]is_3xp_video_open:199:is_resource_open is fail(-11)
+[   46.290296] [@][VID] exynos-is-31s(120) is created. minor(3)
+[   46.293345] [@][ERR]is_3aa_video_open:206:is_resource_open is fail(-11)
+[   46.333577] [@][VID] exynos-is-31c(121) is created. minor(4)
+[   46.336689] [@][ERR]is_3xc_video_open:199:is_resource_open is fail(-11)
+[   46.341473] [@][VID] exynos-is-31p(122) is created. minor(5)
+[   46.344755] [@][ERR]is_3xp_video_open:199:is_resource_open is fail(-11)
+[   46.367008] [@][VID] exynos-is-i0s(130) is created. minor(6)
+[   46.370139] [@][ERR]is_ixs_video_open:135:is_resource_open is fail(-11)
+[   46.375102] [@][VID] exynos-is-i0c(131) is created. minor(7)
+[   46.378529] [@][ERR]is_ixc_video_open:133:is_resource_open is fail(-11)
+[   46.400657] [@][VID] exynos-is-i0p(132) is created. minor(8)
+[   46.404301] [@][ERR]is_ixp_video_open:132:is_resource_open is fail(-11)
+[   46.408517] [@][VID] exynos-is-orb0c(196) is created. minor(9)
+[   46.411727] [@][ERR]is_orbxc_video_open:131:is_resource_open is fail(-11)
+[   46.435532] [@][VID] exynos-is-orb1c(197) is created. minor(10)
+[   46.442771] [@][VID] exynos-is-m0s(160) is created. minor(11)
+[   46.443027] [@][ERR]is_orbxc_video_open:131:is_resource_open is fail(-11)
+[   46.447655] [@][ERR]is_mcs_video_open:139:is_resource_open is fail(-11)
+[   46.450548] [@][VID] exynos-is-m1s(161) is created. minor(12)
+[   46.456168] [@][ERR]is_mcs_video_open:139:is_resource_open is fail(-11)
+[   46.485309] [@][VID] exynos-is-m0p(170) is created. minor(13)
+[   46.488418] [@][ERR]is_mxp_video_open:264:is_resource_open is fail(-11)
+[   46.493211] [@][VID] exynos-is-m1p(171) is created. minor(14)
+[   46.496806] [@][ERR]is_mxp_video_open:264:is_resource_open is fail(-11)
+[   46.518910] [@][VID] exynos-is-m2p(172) is created. minor(15)
+[   46.526073] [@][ERR]is_mxp_video_open:264:is_resource_open is fail(-11)
+[   46.526901] [@][VID] exynos-is-m3p(173) is created. minor(16)
+[   46.530802] [@][ERR]is_mxp_video_open:264:is_resource_open is fail(-11)
+[   46.552595] [@][VID] exynos-is-m4p(174) is created. minor(17)
+[   46.556429] [@][ERR]is_mxp_video_open:264:is_resource_open is fail(-11)
+[   46.560590] [@][VID] exynos-is-m5p(175) is created. minor(18)
+[   46.565492] [@][ERR]is_mxp_video_open:264:is_resource_open is fail(-11)
+[   46.586323] [@][VID] exynos-is-vra(180) is created. minor(19)
+[   46.592780] [@][ERR]is_vra_video_open:102:is_resource_open is fail(-11)
+[   46.594284] [@][VID] exynos-is-i0g(136) is created. minor(20)
+[   46.598235] [@][ERR]is_ixg_video_open:101:is_resource_open is fail(-11)
+[   46.620023] [@][VID] exynos-is-i0v(133) is created. minor(21)
+[   46.623895] [@][ERR]is_ixv_video_open:101:is_resource_open is fail(-11)
+[   46.628088] [@][VID] exynos-is-i0w(134) is created. minor(22)
+[   46.631503] [@][ERR]is_ixw_video_open:101:is_resource_open is fail(-11)
+[   46.653494] [@][ITFC][ID: 1] 3AA VA(<address>)
+[   46.661072] [@][ITFC][ID: 2] 3AA VA(<address>)
+[   46.668479] [@][ITFC][ID: 5] ITP0 VA(<address>)
+[   46.676008] [@][ITFC][ID: 7] MCSC0 VA(<address>)
+[   46.683720] [@][ITFC][ID: 8] MCSC1 VA(<address>)
+[   46.691340] [@][HW:3AA0]probe done
+[   46.696877] [@][HW:3AA1]probe done
+[   46.702524] [@][HW:ISP0]probe done
+[   46.708159] [@][HW:MCS0]probe done
+[   46.713824] [@][HW:MCS1]probe done
+[   46.719471] [@][HW:3AA0]sfr 0 dump memory (V/P/S):(<address>/<address>/0x10000)[0x14440000~0x1444FFFF]
+[   46.732221] [@][HW:3AA1]sfr 0 dump memory (V/P/S):(<address>/<address>/0x10000)[0x14450000~0x1445FFFF]
+[   46.744978] [@][HW:ISP0]sfr 0 dump memory (V/P/S):(<address>/<address>/0x10000)[0x14460000~0x1446FFFF]
+[   46.757751] [@][HW:MCS0]sfr 0 dump memory (V/P/S):(<address>/<address>/0x10000)[0x14470000~0x1447FFFF]
+[   46.770504] [@][HW:MCS1]sfr 0 dump memory (V/P/S):(<address>/<address>/0x10000)[0x12CA0000~0x12CAFFFF]
+[   46.783303] [@]E850_CAMERA_CORE_READY
+[   46.789186] [@]is_probe:end
+[   46.794937] exynos-is-sensor 14410000.is_sensor1: has sysmmu 14550000.sysmmu (total count:1)
+[   46.804893] exynos-is-sensor 14410000.is_sensor1: device link to 14550000.sysmmu
+[   46.814544] exynos-is-sensor 14410000.is_sensor1: attached with pgtable <address>
+[   46.825024] exynos-is-sensor 14410000.is_sensor1: Adding to iommu group 2
+[   46.834041] exynos-is-sensor 14410000.is_sensor1: attached with pgtable <address>
+[   46.844869] platform mfc: Reserved IOMMU mapping [0x0..0x10000000)
+[   46.852977] platform mfc: Reserved IOMMU mapping [0x10000000..0x10100000)
+[   46.862352] [@]skip multi_ch bool data read (-22)
+[   46.862359] [@]use_cphy read is fail(-22)
+[   46.868934] [@]scramble read is fail(-22)
+[   46.875178] [@]use_module_sel = 0
+[   46.886963] [@]i2c_dummy_enable is false(-22)
+[   46.887253] [@][0][CSI1] use_cphy(0)
+[   46.899430] [@][WRN]failed to get DMA MUX memory resources
+[   46.907152] [@][0][CSI1] is_csi_probe(0)
+[   46.913567] [@][VID] exynos-is-ss1(102) is created. minor(23)
+[   46.920135] [@][ERR]is_ssx_video_open:127:[SS1:V] is_resource_open is fail(-11)
+[   46.921576] [@][VID] exynos-is-ssdevice_idvc0(214) is created. minor(24)
+[   46.928457] [@][ERR]is_ssxvc0_video_open:149:is_resource_open is fail(-11)
+[   46.949147] [@][VID] exynos-is-ssdevice_idvc1(215) is created. minor(25)
+[   46.955802] [@][ERR]is_ssxvc1_video_open:141:is_resource_open is fail(-11)
+[   46.967221] [@][VID] exynos-is-ssdevice_idvc2(216) is created. minor(26)
+[   46.974059] [@][ERR]is_ssxvc2_video_open:141:is_resource_open is fail(-11)
+[   46.976318] [@][VID] exynos-is-ssdevice_idvc3(217) is created. minor(27)
+[   46.984273] [@][ERR]is_ssxvc3_video_open:141:is_resource_open is fail(-11)
+[   47.003067] [@]E850_CAMERA_SENSOR_READY device_id=1
+[   47.010165] [@][SS1:D] is_sensor_probe(0)
+[   47.017137] [@]i2c_addr dt parsing skipped
+[   47.022753] [@][WRN]use_retention_mode read is skipped(-22)
+[   47.030582] [@][WRN]use_binning_ratio_table read is skipped(-22)
+[   47.038873] [@][WRN]sensor_module_type read is skipped(-22)
+[   47.046650] [@]rom_id dt parsing skipped
+[   47.052816] [@]rom_type dt parsing skipped
+[   47.059112] [@]rom_cal_index dt parsing skipped
+[   47.065914] [@]rom_dualcal_id dt parsing skipped
+[   47.072750] [@]rom_dualcal_index dt parsing skipped
+[   47.079919] [@]power_seq[scenario_vision_off] : sensor_scenario=1, gpio_scenario=1
+[   47.089729] [@]power_seq[scenario_vision_on] : sensor_scenario=1, gpio_scenario=0
+[   47.099598] [@]power_seq[scenario_normal_off] : sensor_scenario=0, gpio_scenario=1
+[   47.109642] [@]power_seq[scenario_normal_on] : sensor_scenario=0, gpio_scenario=0
+[   47.119390] [@]sensor_module_probe(S5KRC1S) pdata->id(1), module_count = 0
+[   47.128165] [@]module->cfg=<address> module->cfgs=1
+[   47.135767] E850_DVS_PORT_READY device_id=1 sensor=42
+[   47.143079] [@]sensor_module_probe(0)

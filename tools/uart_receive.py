@@ -54,7 +54,8 @@ def main():
             if 0 in ready:
                 need(os.read(0,1)==b'Q','listener control EOF')
                 break
-            need(time.monotonic()-start<260,'FTDI deadline')
+            # 170 s for physical power, then at most 180 s for service startup.
+            need(time.monotonic()-start<375,'FTDI deadline')
     finally:
         if old is not None:
             termios.tcsetattr(fd,termios.TCSANOW,old)

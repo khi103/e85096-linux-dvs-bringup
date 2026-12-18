@@ -2931,3 +2931,21 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/driver-6js411ip/fimc-is.ko` | `c21790689e8f68325376f8d903fffdd70a8e21cf418a921d67ffc8b2f9b7cafe` |
 | `build/driver-6js411ip/is-cis-s5krc1s.ko` | `cf1b63c4b3d41ea3c84f7bc456a3908a156e22c47e42290651b059cb26d1f99d` |
 | `build/driver-6js411ip/ports.dtb` | `3367578bdbf5843861af19d22320011261f5dc3e2b25265cde857d8c26110a99` |
+
+## 2026-12-18 15:42~15:50 KST · 시간순 UART 2455줄과 수신 종료 조건 수정
+
+- 기존 수신 16건 중 수정판 원본은 230,938바이트다. CRLF 2,450개와 단독 CR 5개, NUL 6개, ANSI 지우기 5개, 탭 21개를 확인했다. 개인용 텍스트 230,887바이트와 별도 식별 정보 제거본 모두 원본 순서 2,455줄과 커널 시각 2,417개를 보존했다. 정리본은 손실된 내용을 복원한 파일이 아니다. 이후 세션의 집계와 종료 기록을 붙이지 않았다.
+- `test_uart_stream.py --private`, `test_uart_report.py`, `test_rollout.py`, `test_shutdown_observer.py`, `test_dc.py --private`, `rollout.py --check`를 통과했다. 원본 끝에서 중단된 실제 사례와 커널 시각·순서·큐 조건이 맞는 합성 추가 표식을 구분한다. 대기 시각 169초, 분할 수신, 기동 이후 56초 초과, 전송 없음, 초과 입력과 다른 원문의 공개 거부를 확인했다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/uart_text.py` | `f73b109071cc9fd5356667301c59d5c125118b73fc92d2d71bb25f5c003d4bdc` |
+| `tools/uart_report.py` | `da62aeac8d0ec9bd2b433074fa07636ed17e9784963a6663c9a6529b522d43f2` |
+| `tools/hardware_trial.py` | `8c6af6379dd95667bd39110e5035b77096e5944a5a19db99e798a93804a72b44` |
+| `tools/rollout.py` | `86e15587b7ebd2e412325f0b63604b2e3a1317c77f2fab0de9fc02d397a681bd` |
+| `tools/uart_receive.py` | `6882e268f62d971f0f682f553fb6578c60e6cfb30ccbf7f49859f73eb8518894` |
+| `tests/test_uart_stream.py` | `89ab96adea2c3faf5ae4e6862f390c8a8089d972117266c014e7a566667ba3d3` |
+| `docs/evidence/dvs-power-20261218.md` | `cb6c15ebd89523877afa0dfbe3f0a9290338b89abac1958864bed6b53c848a5a` |
+| `docs/evidence/dvs-power-20261218.txt` | `643976a79968d26fb498314102975ae5747e0b552d5e8c0eec5d8e87d3b745ff` |
+| `evidence-private/UART-20261218-1523/E850-DVS-boot.txt` | `d1e47fef9109ce0e785b78e6ce29b485e982a2df952ba360979f2b11f70983c1` |
+| `evidence-private/run-listen-boot-r_nfhu2j/serial.uart` | `83c23cc62a4ec56ccd60d71496732588e2868806b43daeca1ce32cf0e9d5ca7b` |

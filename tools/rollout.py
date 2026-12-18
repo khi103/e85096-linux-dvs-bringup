@@ -985,17 +985,12 @@ def run(action,out):
                 if action=='listen-only':
                     time.sleep(10)
                 else:
-                    end=time.monotonic()+170
-                    seen=False
-                    while time.monotonic()<end:
-                        if not seen and b'U-Boot 2026.01-dirty' in data:
-                            seen=True
-                            end=time.monotonic()+56
-                            print('BOOT_OBSERVED',flush=True)
-                        time.sleep(.25)
+                    trial.wait_for_boot(data)
         if action=='listen-boot':
             trial.uart_proof(bytes(data))
-            print('BOOT_UART_VERIFIED',flush=True)
+            times=trial.stream_stamps(bytes(data))
+            print('BOOT_UART_VERIFIED', 'DVS_DMA_ON' if times else 'NO_COMPLETE_STREAM_RECORD',
+                  times[-1:] if times else [],flush=True)
             return
         print('DIAGNOSTIC_ONLY',len(data),'bad',bool(shutdown_observer.BAD.search(data)),
               'down',bool(shutdown_observer.MARKERS[-1].search(data)),flush=True)

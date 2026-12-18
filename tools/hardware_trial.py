@@ -306,6 +306,65 @@ def serial_console(boot,permit,script,out,check):
     need(acm.parse(reply,len(lines))==permit,'reboot receipt')
 
 
+STREAM_MARKERS=(
+    b'E850_DVS_PROFILE sha256=3367578bdbf5843861af19d22320011261f5dc3e2b25265cde857d8c26110a99 devices=1',
+    b'E850_CAMERA_CORE_READY',b'E850_CAMERA_SENSOR_READY device_id=1',
+    b'E850_DVS_PORT_READY device_id=1 sensor=42',
+    b'E850_DVS_CIS_BOUND port=1 addr=10 no transfer',
+    b'E850_DVS_POWER enabled=1',
+    b'E850_DVS_CIS op=0 state=1',b'E850_DVS_CIS op=1 state=2',
+    b'E850_DVS_CIS op=2 state=3',b'E850_DVS_CIS op=3 state=4',
+)
+DMA_START=re.compile(rb'\[CSI1\]\[VC0\]\[F[23]\] DMA on \[([0-8])/1/([0-8])\]$')
+
+
+def stream_stamps(capture):
+    """Return complete, increasing kernel timestamps only for one ordered start."""
+    expected=iter(STREAM_MARKERS)
+    pending=next(expected)
+    found=[]
+    for row in capture.split(b'\n')[:-1]:
+        line=row.removesuffix(b'\r')
+        dma=DMA_START.search(line)
+        if not line.endswith(STREAM_MARKERS) and not dma:
+            continue
+        stamp=re.match(rb'^\[ *(\d+\.\d{6})\][ I]\[\d+:[^]\r\n]{1,64}\] ',line)
+        if not stamp or (found and float(stamp[1])<=found[-1]):
+            return []
+        if dma:
+            if pending or len(found)!=len(STREAM_MARKERS) or int(dma[1])+int(dma[2])>7:
+                return []
+        elif not pending or not line.endswith(pending):
+            return []
+        found.append(float(stamp[1]))
+        pending=next(expected,None)
+    return found if len(found)==len(STREAM_MARKERS)+1 else []
+
+
+def wait_for_boot(data,clock=time.monotonic,pause=time.sleep):
+    """Observe a cold boot and its first stream. Never send anything to the tty."""
+    limit=clock()+170
+    seen=drain=None
+    previous=-1
+    while clock()<limit:
+        if len(data)!=previous:
+            capture=bytes(data)
+            previous=len(capture)
+            need(len(capture)<=4000000 and capture.count(b'U-Boot 2026.01-dirty')<=1,
+                 'oversize or repeated boot')
+            if seen is None and b'U-Boot 2026.01-dirty' in capture:
+                seen=clock()
+                limit=seen+180
+                print('BOOT_OBSERVED',flush=True)
+            if seen is not None and drain is None and b' DMA on [' in capture:
+                if stream_stamps(capture):
+                    drain=clock()+15
+                    print('DVS_DMA_ON_OBSERVED',flush=True)
+        if drain is not None and clock()>=drain:
+            break
+        pause(.25)
+
+
 def uart_proof(capture):
     rows=re.findall(rb'(?m)^\[ *\d+\.\d+\].*?Kernel command line: ([^\r\n]+)',capture)
     need(len(rows)==1 and sha(rows[0].strip())==device_health.OV_ARGS and

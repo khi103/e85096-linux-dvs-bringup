@@ -16,7 +16,7 @@ E850-96의 기존 Debian 시스템에 이벤트 센서를 연결해 실제 이�
 
 **12월 18일 15:34 KST, 현재 설치본으로 [DC 단독 부팅과 Wi-Fi 자동 연결](docs/REPORT_EVIDENCE_KO.md#수정판의-dc-단독-실측)을 확인했다.** J1 USB와 J5 UART를 모두 분리하고 사용자가 POWER를 눌렀다. 기존에 로그인된 Windows PC에 원격 화면이 다시 열리고 DVS가 자동으로 촬영을 시작했다. 21.148초 시점의 실물 수신은 342쌍, 화면 표시 670회, CPU·Mali 대조 48회였다. 별도 화면 검사에서 CSI CRC 오류는 0건이었다.
 
-[촬영 중단 원인과 수정 내역](docs/REPORT_EVIDENCE_KO.md#촬영이-멈춘-뒤의-기동과-분석-대기열) · [자동 시작이 보류된 UART 기록](docs/evidence/dvs-hold-20261218.md) · [수정판의 유선 부팅 기록](docs/evidence/dvs-power-20261218.md)
+[촬영 중단 원인과 수정 내역](docs/REPORT_EVIDENCE_KO.md#촬영이-멈춘-뒤의-기동과-분석-대기열) · [자동 시작이 보류된 UART 기록](docs/evidence/dvs-hold-20261218.md) · [수정판 UART 시간순 2,455줄](docs/evidence/dvs-power-20261218.txt) · [주요 시각과 수신 범위](docs/evidence/dvs-power-20261218.md)
 
 - DVS 화면의 청록색은 밝아짐, 주황색은 어두워짐이다. [보기 전환과 초점 확인](docs/FIELD_KO.md)에서 표시 범위와 조작 순서를 확인한다.
 - [종이 한 장으로 하는 분류 실험](docs/FIELD_KO.md#사람이-없어도-가능한-분류-실험)에서 이동 방향, 3×3 위치와 ON/OFF 비율을 확인할 수 있다. 실물에서 연속 추적이 어려우면 방향을 보류한다.
