@@ -40,10 +40,10 @@ from profile_dtb import need
 import staging
 
 PINS={
-    'replay':('1708cd9de6d231435558e54ea76734c86a32836ba0918fa9f2cef46ece0ce891',
-              'dd12f00c58b46d0bfa21e48023ba36df01a63c88d7278b112fd591006e35afa9'),
-    'install':('85eda96486b98a3206fdeda1d2464ee113ad6cca8c07040bee2172fbd36bdcdf',
-               'afa54b8c5cd0ff42b3a9eb56536f96b42638893de30a604974fbd4c862148a0f'),
+    'replay':('3abe144541403c51b9072b724b1b817ab1440b1b48fe263eeb700c9695c609f5',
+              'c81a2b1779d9dd272e6e293c36eefdb555cbd24094a0c258934d4ec1e0538093'),
+    'install':('91c21d9606aab97a2370906a9f6c9b3a54e122f619ece774a314f02be54a9979',
+               '35ffdaadcac14c78b65dd57a632af3f7c2bc4b21a9441aecb55d94c236808ac2'),
 }
 LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26bf',
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
@@ -343,45 +343,45 @@ def icon_code(boot,action):
 
 
 def isolated_panel(boot):
-    idle=r'''
-import tkinter as tk
-def geometry():
-    root=tk.Tk()
-    try:
-        root.title('DVS display check')
-        root.geometry(f'{panel.WIDTH}x{panel.HEIGHT}+14+43')
-        root.resizable(False,False)
-        box=tk.Canvas(root,bg=panel.BG,width=panel.WIDTH,height=panel.HEIGHT,highlightthickness=0,borderwidth=0)
-        box.pack()
-        box.create_text(380,245,text='Display check    /    Sensor off',fill=panel.CYAN)
-        root.update_idletasks()
-        times=[]
-        for i in range(12):
-            root.update()
-            row=[int(box.winfo_ismapped()),box.winfo_width(),box.winfo_height(),
-                 box.winfo_screenwidth(),box.winfo_screenheight()]
-            if not times or times[-1][1:]!=row:
-                times.append([i,*row])
-            time.sleep(.05)
-        return times
-    finally:
-        root.destroy()
-def read_state():
-    need(read('/sys/module/is_cis_s5krc1s/parameters/dvs_status')=='5 0 0000 0' and
-         read('/sys/module/fimc_is/parameters/e850_csi_crc_count')=='0' and
+    # Load the exact candidate panel in memory as the desktop user. No service
+    # control messages or event inputs and only one Tk interpreter.
+    body=desktop.DISPLAY.split('import panel')[0]+r'''
+import types,tkinter as tk,subprocess,time
+def idle():
+    need(identity()==BOOT and read('/sys/module/is_cis_s5krc1s/parameters/dvs_status')=='5 0 0000 0'
+         and read('/sys/module/fimc_is/parameters/e850_csi_crc_count')=='0' and
          subprocess.check_output(['systemctl','show','e850-dvs.service','-p','ActiveState',
                                   '--value'],text=True,timeout=4).strip()=='failed','failed service only')
-    return 'STOPPED',73
+idle()
+need(digest(PANEL)==HASH,'candidate panel')
+panel=types.ModuleType('panel')
+panel.__file__=str(root/'panel.py')
+exec(compile(PANEL,'candidate-panel','exec'),panel.__dict__)
+sent=[]
+v=panel.View(tk,types.SimpleNamespace(sendall=sent.append))
+try:
+    c=v.canvas
+    c.create_text(250,245,text='Display check    /    Sensor off',fill=panel.CYAN)
+    rows=[]
+    for i in range(10):
+        v.window.update()
+        panel.check_geometry(c)
+        row=[c.winfo_width(),c.winfo_height(),c.winfo_rootx(),c.winfo_rooty(),
+             c.winfo_screenwidth(),c.winfo_screenheight()]
+        if not rows or rows[-1]!=row:
+            rows.append(row)
+        time.sleep(.05)
+    need(not sent,'unexpected interaction')
+finally:
+    v.window.destroy()
+idle()
+print(json.dumps(dict(phase='FAILED',generation=73,geometry=rows,panel=HASH)))
 '''
-    code=ICON_CHECK[:ICON_CHECK.index('def read_state():')]+idle+ICON_CHECK[ICON_CHECK.index('phase,generation=read_state()'):]
-    code=code[:code.index("if ACTION in ('on','off'")]+"""
-proof['geometry']=geometry()
-read_state()
-need(identity()==BOOT,'desktop changed')
-print(json.dumps(dict(phase='FAILED',generation=73,**proof)))
-"""
-    return user_code(desktop.DISPLAY.split("x=C.CDLL(")[0]+code,boot,CODES=viewer_files(),
-                     ICON=desktop.ICON,ACTION='preview')
+    codes=viewer_files()
+    digest=codes['panel.py']
+    codes['panel.py']='eff990a2f371fa9fcaf116503a7525ece8ad513ae1d859b90b8b8febf60987b3'
+    return user_code(body,boot,CODES=codes,ICON=desktop.ICON,HASH=digest,
+                     PANEL=(HERE/'runtime/panel.py').read_bytes())
 
 
 def desktop_origin(boot,release):
@@ -832,7 +832,13 @@ def run(action,out):
         return
     if action=='digit-panel':
         need(boot==digit_update.BOOT and board['active']['e850-dvs']=='failed','idle desktop')
-        print(json.loads(ssh(cfg,out,'panel',isolated_panel(boot))),flush=True)
+        row=json.loads(ssh(cfg,out,'panel',isolated_panel(boot)))
+        need(row['panel']==viewer_files()['panel.py'] and row['geometry'] and
+             all(w==766 and h==500 and 0<=x<=sw-w and 0<=y<=sh-h
+                 for w,h,x,y,sw,sh in row['geometry']),'candidate geometry')
+        print(row,flush=True)
+        result.update(row)
+        acm.save(out,'success.json',(json.dumps(dict(result,action=action,at_ns=time.time_ns()))+'\n').encode())
         return
     if action=='digit-status':
         need(boot==digit_update.BOOT,'unexpected boot')

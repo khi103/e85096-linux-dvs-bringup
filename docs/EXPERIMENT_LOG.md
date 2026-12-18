@@ -1861,3 +1861,28 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/dvs-digit-status-vk_5phu4/stdout` | `e3a1a3e3e47cad1e70ab39b4f214d6532d56ff293e1d3d2546dd0270f68870ce` |
 | `evidence-private/dvs-digit-status-vk_5phu4/target.py` | `1df453188932b6edd6d0e18d0791b487acb90bb1a3949b145cb33d96c94ee600` |
 | `evidence-private/dvs-digit-status-vk_5phu4/transport.ps1` | `a52fcb22157f3b5d1ea10786be955f2391375fcd43d6862c0c6dcb36b4ba2391` |
+
+## 2026-12-18 14:06~14:08 KST · 실제 801×600 화면에 맞춰 창 검사 수정
+
+- eeb0181의 독립 진단에서 화면은 처음부터 끝까지 801×600, 창은 766×500이었다. 두 번째 Tk 루트에서 파괴된 이전 창의 ThemeChanged 진단이 발생해 해당 명령은 실패 처리했다. 하나의 Tk와 실제 View 생성자로 다시 검사하도록 했다. 화면 검사와 같은 부팅의 단회 복구 세대 74만 바꿨고 두 종류의 추적 상자가 동시에 겹치지 않게 했다. 기존 센서 경로와 공급 전원, Xfce·VNC 설정을 유지했다. 허용 3종과 거부 6종, 모의 수신·오류 74건·기동과 정적 명령 검사가 통과했다. 새 패키지 ID 35ffdaadcac14c78b65dd57a632af3f7c2bc4b21a9441aecb55d94c236808ac2.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `cbe7244f5a62a488230e5432a622349646dfc0f0f1f0dbe58d14fb59b6a98730` |
+| `tools/runtime/boot.py` | `e3afde8700c2661620764007169df381c8b5835ce8e319e13423c958d8edc4ae` |
+| `tools/runtime/panel.py` | `6e9612500a516f86f9767e6ae458fa4d57911c532ed82c5882d421ab61428c93` |
+| `tests/test_icon.py` | `db2feed675a7c6549525e16dbd05f71ebd18287187fd0a7f4a24ad64265d2b12` |
+| `build/delivery-re30y7hp/install.zip` | `91c21d9606aab97a2370906a9f6c9b3a54e122f619ece774a314f02be54a9979` |
+| `build/delivery-re30y7hp/receipts.json` | `c18af1a8166a24225a37127a259b51db2b80148425b8e9f3aca4f477a0f0bc21` |
+| `build/delivery-re30y7hp/replay.zip` | `3abe144541403c51b9072b724b1b817ab1440b1b48fe263eeb700c9695c609f5` |
+| `build/digit74-mock.log` | `3d3fe4bba9f861ad0104cffc611db7b8a9a79eb949c1f13f3d34d5332d3fab87` |
+| `build/digit74-power.log` | `74992d98192766cd21c41e224ec4390b002643b99b8385d2cc87a5c6ebc3554c` |
+| `build/digits/geometry74.log` | `dfbed981b90bbed78e393bdee7b9b64cf4c89a8edcca79380ec77a48b15752ad` |
+| `build/digits/fit74.log` | `d17ba39b8e6e3610d5c6152641b74b6514fa690c1e8202aa38fdf815452e2f85` |
+| `evidence-private/run-digit-panel-6_dtw1s2/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-panel-6_dtw1s2/identity.out` | `7a588e454e5d4e89db878a74e1d62e253289f62eeaee619f8df52d31e7ca82c0` |
+| `evidence-private/run-digit-panel-6_dtw1s2/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-panel-6_dtw1s2/panel.err` | `15c3630eac50160a0127b84c3420a9c45d6a338f92ca5219a9ed483c825f9144` |
+| `evidence-private/run-digit-panel-6_dtw1s2/panel.out` | `edfc480cc4056028146fdce3f313f9c346041f78f289d85f003ba7be8d649ecf` |
+| `evidence-private/run-digit-panel-6_dtw1s2/panel.py` | `7c8ca3736b38b2a244fcd92da27d66712b6e3c27e94528b08a74b2d9aa52e9dd` |
+| `evidence-private/run-digit-panel-6_dtw1s2/revision` | `5f026a9809dae8b0c84698f3295ae226adcda0ab8a34cbe454941171ed3e68bc` |

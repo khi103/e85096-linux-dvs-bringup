@@ -130,7 +130,7 @@ def links(guard):
 def retained_links(guard,review):
     # Recover registration evidence from this same boot. The new live log
     # contains only the events after the application was replaced.
-    if review.get('selection',{}).get('generation')==72:
+    if review.get('selection',{}).get('generation') in (72,74):
         prior=STATE/'desktop-71'/'stopped-68'
     else:
         prior=STATE/('failure-60' if guard.rest==0 else 'failure-21')
@@ -352,7 +352,7 @@ def main():
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
         used=STATE/('desktop-consumed-'+suffix+'.json')
-        need(data['generation'] in (52,72) and data['release']==release and review['selection']==data
+        need(data['generation'] in (52,72,74) and data['release']==release and review['selection']==data
              and review['retained'] and not os.path.lexists(used),'invalid desktop upgrade')
         proof.rename(used)
         selector.directory_sync(STATE)

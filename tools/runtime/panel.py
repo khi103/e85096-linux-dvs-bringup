@@ -1,4 +1,4 @@
-"""Fixed-size, non-root viewer for the 800 x 600 E850 Xfce session."""
+"""Fixed-size, non-root viewer for the E850 Xfce session."""
 from contextlib import contextmanager
 import ctypes as C
 import hashlib
@@ -205,6 +205,17 @@ def number(count):
     return str(count)
 
 
+def check_geometry(canvas):
+    # VNC may negotiate a different root size when reconnecting. Only the
+    # fixed-size application canvas and its containment affect our drawing.
+    w,h=canvas.winfo_width(),canvas.winfo_height()
+    left,top=canvas.winfo_rootx(),canvas.winfo_rooty()
+    sw,sh=canvas.winfo_screenwidth(),canvas.winfo_screenheight()
+    need(canvas.winfo_ismapped() and (w,h)==(WIDTH,HEIGHT) and
+         0<=left<=sw-w and 0<=top<=sh-h,
+         f'E850 X11 geometry {w}x{h}+{left}+{top} on {sw}x{sh}')
+
+
 class View:
     def __init__(self,tk,sock):
         self.sock=sock
@@ -232,9 +243,7 @@ class View:
         self.window.report_callback_exception=self.failed
         self.window.update_idletasks()
         self.window.update()
-        need(self.canvas.winfo_width()==WIDTH and self.canvas.winfo_height()==HEIGHT and
-             self.canvas.winfo_screenwidth()==800 and self.canvas.winfo_screenheight()==600,
-             'E850 X11 geometry')
+        check_geometry(self.canvas)
         self.window.lift()
 
     def failed(self,typ,value,tb):
@@ -485,7 +494,7 @@ class View:
             actual=pixels(self.canvas,X,Y,W,H)
             need(actual==rgb,'X11 preview mismatch')
             proof=hashlib.sha256(actual).digest()
-        if not self.live or self.choice!=2:
+        if not self.live or (self.choice!=2 and not (self.digits and 'card' in d)):
             self.outline(d['box'])
         self.canvas.update_idletasks()
         if d['snapshot']:

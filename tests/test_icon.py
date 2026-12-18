@@ -115,6 +115,14 @@ def exercise(base):
 
 
 def display(base):
+    def layout(sw,sh,x=14,y=43,w=766,h=500,mapped=True):
+        panel.check_geometry(SimpleNamespace(winfo_screenwidth=lambda:sw,winfo_screenheight=lambda:sh,
+             winfo_rootx=lambda:x,winfo_rooty=lambda:y,winfo_width=lambda:w,winfo_height=lambda:h,
+             winfo_ismapped=lambda:mapped))
+    for width in (800,801,1024):
+        layout(width,600)
+    for bad in [dict(x=-1),dict(w=765),dict(y=101),dict(mapped=False),dict(x=36),dict(h=501)]:
+        reject(lambda:layout(801,600,**bad),'X11 geometry')
     incoming=io.BytesIO(b'READY20A1XD')
     link=panel.Link(SimpleNamespace(recv=incoming.read),base)
     assert link.mode==1 and link.next()==b'A' and link.mode==0 and not link.stopped
