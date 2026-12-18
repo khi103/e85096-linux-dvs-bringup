@@ -46,7 +46,8 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',*STANDBY,*field.VIEWS)
+         'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
+         'resume-viewer',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -417,7 +418,41 @@ def checkall():
     print('STATIC_ONLY no device or shell invocation on target')
 
 
+def resume_viewer(out):
+    # Use the enrolled user's existing launcher, with its own singleton and host-key checks.
+    ps='\n'.join(observe_ov.local_script().splitlines()[:6])+r'''
+$target=Join-Path $d "Open-E850-Auto.ps1"
+if((Get-Item $target).Attributes -band [IO.FileAttributes]::ReparsePoint){throw "path"}
+if((Get-FileHash $target).Hash -ne "5bbf2897a9e4420625ffacde8d850c9e5fd141ed175be22af3cdf8849ac26d10"){throw "auto"}
+function Get-E850ViewerCount {
+    return @(Get-Process -Name vncviewer -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq "$d\vncviewer.exe"}).Count
+}
+if((Get-E850ViewerCount) -ne 0){throw "viewer already active"}
+$lock=[IO.File]::Open((Join-Path $d "auto.lock"),"Open","Read","None")
+$lock.Dispose()
+$exe=Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\powershell.exe"
+$launchArgs='-NoLogo -NoProfile -NonInteractive -File "'+$target+'" -AutoConnect'
+$job=Start-Process -FilePath $exe -ArgumentList $launchArgs -WindowStyle Minimized -WorkingDirectory $d -PassThru
+for($i=0;$i -lt 52;$i++){
+    if($job.WaitForExit(1000)){throw "launcher exited"}
+    if((Get-E850ViewerCount) -eq 1){ "VIEWER_RUNNING"; exit 0 }
+}
+throw "no viewer"
+'''
+    acm.save(out,'resume.ps1',ps.encode())
+    result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',ps],
+                          capture_output=True,timeout=65)
+    acm.save(out,'out',result.stdout)
+    acm.save(out,'err',result.stderr)
+    need(result.returncode==0 and result.stdout.strip()==b'VIEWER_RUNNING','PC viewer unavailable')
+    print('PC_VIEWER_RUNNING')
+
+
 def run(action,out):
+    if action=='resume-viewer':
+        options(False)
+        resume_viewer(out)
+        return
     if action=='orderly':
         options(False)
         recovery.orderly(out,PINS['install'][1],False)

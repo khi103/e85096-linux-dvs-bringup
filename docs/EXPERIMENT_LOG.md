@@ -778,3 +778,27 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `tools/recovery.py` | `892f76df49fa05cf9c177081c2d0c58faf2fa167fac8fb04cb4c7b23327e003c` |
 | `evidence-private/dvs-blocked-z30kk86x/target.py` | `960504938ea50317828cb15393acd18c751de4499b8e184dac8fde1e16cd5ec1` |
 | `evidence-private/dvs-blocked-z30kk86x/result.json` | `c8cabc45e36fe214d71be9e915ebb67428aab29df829955b894b09c748107ddf` |
+
+## 2026-12-18 10:33~10:40 KST · 정상 재시작 후 새 부팅과 HOLD 확인
+
+- 직전 시작 오류로 PID 1183이 장시간 정지했다. `--orderly`는 1회만 전송했다. UART 220초 범위에서 systemd 종료 대기까지 확인하고 수신을 종료했다. U-Boot 전문과 최종 종료 방식은 이 기록으로 확정하지 않는다. 이후 `--status`는 다른 부팅 지문, 정상 프로필과 비활성 센서, 서비스 HOLD 14를 확인했다. PC 뷰어가 0개여서 기존 자동 실행기의 SHA와 단일 실행 잠금을 확인한 뒤 복구하는 `--resume-viewer`를 추가했다. 보드 측 재시작을 반복하지 않는다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `0c2022bdff654e5d856ad25a0874308f26102396a158bb9c0715807172294789` |
+| `tools/recovery.py` | `892f76df49fa05cf9c177081c2d0c58faf2fa167fac8fb04cb4c7b23327e003c` |
+| `evidence-private/run-orderly-zzar5vos/before.py` | `fa6bcdac00d246b65fa6d62f1e47a7cd2819def3e7745bfb5a38219fafed105f` |
+| `evidence-private/run-orderly-zzar5vos/commands.json` | `b592e1bd1c8d77e7e9818b3e9d49704f2ad5c4d5ec1ecbf2b374fb2bd3bce1a5` |
+| `evidence-private/run-orderly-zzar5vos/err` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/run-orderly-zzar5vos/out` | `64143c1e192786d4dc4074ffb941603a263d30f8efac0c4fbb95e9da211c6ddd` |
+| `evidence-private/run-orderly-zzar5vos/reboot.ps1` | `0e9d740d746ae5c122e2ebd95aec6e49a87e7c072acfebb5d8abf3233d2f03d6` |
+| `evidence-private/run-orderly-zzar5vos/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-orderly-zzar5vos/revision` | `6438d9090789a6b7f524627d4fd2dc5d0fc2fd5e04d39433bee58dd347540ad8` |
+| `evidence-private/run-orderly-zzar5vos/serial.uart` | `f2e53f9cf8d25af47a441180aed28daed68fb48d03c90e2d44f93b2da3b8ef4d` |
+| `evidence-private/run-status-_vxgxb0w/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-status-_vxgxb0w/identity.out` | `ff4a4965c3ef922d47485d1c5e16c6a722d6f9f7abefcc82035649b832e27267` |
+| `evidence-private/run-status-_vxgxb0w/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-status-_vxgxb0w/outcome.json` | `6db3931b64b0ed2398e6400611c7a946ec704b9c75b5d18f02e45ce9bc9d35dd` |
+| `evidence-private/run-status-_vxgxb0w/revision` | `6438d9090789a6b7f524627d4fd2dc5d0fc2fd5e04d39433bee58dd347540ad8` |
+| `evidence-private/run-status-_vxgxb0w/success.json` | `c6eaf0453d48918f6d7763b7935005491fe89fac4e6513d9cdc91614c890c937` |
+| `evidence-private/dvs-status-hrkfc8t9/result.json` | `5fd1adffe6866bd9fd379a05365a4634cba15a2475d904afc3226b75b91c891c` |
