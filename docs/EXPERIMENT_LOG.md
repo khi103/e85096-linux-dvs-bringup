@@ -627,3 +627,15 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-standby-span-ug3isxpt/success.json` | `943dd811821ec33fae086d9b64799554737f830c638575aef806efda9c257276` |
 | `docs/BEFORE_SWAP_KO.md` | `95738959969f64f58c602e4545f52e65e3eddec979cb69544aaa90331eb57ccf` |
 | `docs/REPORT_EVIDENCE_KO.md` | `3684cb6eb4511320e17ed4515795e51ac188d7e63b54df00c70242ef4dbfe571` |
+
+## 2026-12-18 10:04~10:07 KST · 종료 전 원격 연결 확인
+
+- 기존 뷰어 기록은 01:26:58 KST SSH 종료 코드 255, 01:27:00 뷰어 단절이다. 사용자 종료가 없었고 10:04에 뷰어 0, SSH 연결 시간 초과, USB COM12와 FTDI 연결을 확인했다. 종료 수신기는 아직 포트를 열지 않았다.
+- `--offline-status`는 기존 부팅에 한정해 USB로 보호와 대기 상태, 네트워크를 읽는다. 호스트 `--check`는 가상 부팅에서 21행, 최장 739바이트, 대상 코드 SHA-256 `61dc0ce786a19d5974cec9d98fc3d002a244e7274ded3b1ab774d5e627fd528d`. 실패 모의에서 SSH 호출과 성공 증거 생성이 없었다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `000d6a7cdb0e15df47826dec00a32611f07d6e76de6e0f63984244976ce8c23d` |
+| `evidence-private/run-observe-off-nl1cbmue/revision` | `9d5d0c120ea16ddf6ae4e5d41ab746972bc9b521e1309089f232a960bb26c568` |
+| `evidence-private/run-diagnose-wanesmdb/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-diagnose-wanesmdb/identity.err` | `44883fa47da4ab3d887ff33a1e4d8f4c3233544b6814f2f53d4c77f7a5e977d6` |

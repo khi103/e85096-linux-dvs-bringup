@@ -44,7 +44,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
       'mock.so':'5c9641121f9594e8f5d3ab68e5c7a9d84facd185a78642b2d86c82c018850760'}
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'continue-review','observe-off','sensor-report','diagnose','standby-span',*STANDBY,*field.VIEWS)
+         'continue-review','observe-off','sensor-report','diagnose','offline-status','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -293,10 +293,59 @@ def standby(action,board,release,cfg,out):
     return result
 
 
+OFFLINE=r'''
+def inspect(result):
+    result['temperatures']=hardware(EXPECTED_BOOT,OV_ARGS)
+    state(EXPECTED_BOOT)
+    csi()
+    result['cis']=cis()
+    result['uptime']=int(float(read('/proc/uptime').split()[0]))
+    idle(rail_path())
+    result['rail']='disabled'
+    units=('e850-dvs','e850-wifi','e850-tailscaled','e850-access','e850-xfce@e850',
+           'e850-desktop@e850','e850-poweroff.socket','e850-platform')
+    for unit in units:
+        result[unit]=command('systemctl','show',unit,'-p','ActiveState','--value')
+    for name in ('wlan0','tailscale0'):
+        net=Path('/sys/class/net')/name
+        if net.exists():
+            result[name]=[read(net/'operstate'),read(net/'flags')]
+            if int(result[name][1],16)&1:
+                result[name].append(read(net/'carrier'))
+    result['routes']=[r.split()[0] for r in read('/proc/net/route').splitlines()[1:]
+                      if r.split()[1]=='00000000']
+    result['listeners']=sorted({int(r.split()[1].split(':')[1],16)
+        for n in ('tcp','tcp6') for r in read('/proc/net/'+n).splitlines()[1:]
+        if r.split()[3]=='0A' and int(r.split()[1].split(':')[1],16) in (2222,5900,5901)})
+    store=Path('/var/lib/e850-dvs/selection.json')
+    selection=json.loads(store.read_bytes())
+    result['phase']=selection['phase']
+    result['generation']=selection['generation']
+    failure=Path('/run/e850-dvs/failure.json')
+    if failure.is_file():
+        result['failure']=failure.read_text()[:500]
+    state(EXPECTED_BOOT)
+    need(selection==dict(boot=EXPECTED_BOOT,phase='READY',generation=6,release=RELEASE)
+         and result['cis']==0 and not failure.exists(),'standby lost')
+    trusted_application().selector.check_heartbeat(selection)
+    state(EXPECTED_BOOT)
+    csi()
+
+
+run_checked(inspect,EXPECTED_BOOT)
+'''
+
+
+def offline(boot,release,check):
+    code=trial.telemetry()+staging.values(RELEASE=release)+trial.TRUST+OFFLINE
+    return acm.console(code,boot,'dvs-offline',check=check,timeout=30)
+
+
 def checkall():
     boot='1'*64
     previous={'token':'0'*16,'proof':'0'*64}
     release=PINS['install'][1]
+    offline(boot,release,True)
     for mode in ('replay','prepare','withdraw'):
         transfer(mode,None,None,boot,True)
     trial.receiver_test(None,boot,True)
@@ -317,6 +366,16 @@ def checkall():
 
 
 def run(action,out):
+    if action=='offline-status':
+        options(False)
+        release=PINS['install'][1]
+        prior=receipt('confirm',release=release)
+        need(prior['phase']=='READY' and prior['generation']==6,'expected standby receipt')
+        result=offline(prior['boot'],release,False)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print({k:v for k,v in result.items() if k not in ('boot','failure')},flush=True)
+        need(result['ok'],'standby lost, inspect private record')
+        return
     if action=='replay':
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
