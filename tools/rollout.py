@@ -22,6 +22,7 @@ from baseline import REL,sha
 import bundle
 import check_board
 import decoder
+import dc_check
 import desktop_evidence as desktop
 import device_health
 import field_check as field
@@ -47,7 +48,7 @@ LIBS={'host.so':'e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'repair-stream',*ICON_ACTIONS,
+         'repair-stream','dc-preflight','dc-live',*ICON_ACTIONS,
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -353,6 +354,51 @@ def observe(action,board,release,cfg,out):
     return dict(boot=boot,ok=True,release=release,summary=summary)
 
 
+def wireless(action,board,release,cfg,out):
+    dc=action=='dc-live'
+    boot=board['boot']
+    desktop_origin(boot,release)
+    need((boot!=repair.BOOT)==dc and
+         all(v=='active' for k,v in board['active'].items() if k!='serial-getty@ttyGS0') and
+         set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'power-test profile')
+    if dc:
+        before=receipt('dc-preflight',repair.BOOT,release)
+        shutdown=receipt('observe-off',repair.BOOT,release)
+        need(before['at_ns']<shutdown['at_ns'] and shutdown['shutdown']['markers']==7
+             and before['generation']==shutdown['generation'],'orderly shutdown required')
+        generation=before['generation']+3
+    else:
+        stopped=receipt('sensor-report',boot,release)
+        need(stopped['summary']['state']=='STOPPED' and
+             receipt('view-stopped',boot,release)['summary']['mode']=='IDLE_AFTER_STREAM',
+             'normal stop required')
+        generation=stopped['summary']['generation']
+    pc=dc_check.host(out,dc)
+    if dc:
+        dc_check.reconnected(before['pc'],pc)
+    code=user_code(dc_check.READ,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=dc)
+    def sample(stem):
+        data=json.loads(ssh(cfg,out,stem,code))
+        return dc_check.validate(data,boot,release,generation,dc)
+    counts=sample('wifi')
+    if dc:
+        view=observe('view-live',board,release,cfg,out)['summary']
+        later=sample('wifi-end')
+        if counts['buffers']==later['buffers']:
+            time.sleep(3)
+            later=sample('wifi-next')
+        dc_check.progress(counts,later)
+        counts=later
+    else:
+        for key in ('buffers','rows','on','off','windows','directions','polarities','zones'):
+            need(counts[key]==stopped['summary'][key],'cable and network reports differ')
+        view=None
+    print('WIRELESS',dict(auto=pc['auto'],usb=pc['usb'],uart=pc['uart'],state=counts['phase'],
+          source=counts['source'],buffers=counts['buffers'],peak=counts['peak'],directions=counts['directions'],
+          polarities=counts['polarities'],compared=counts['compared']),flush=True)
+    return dict(boot=boot,ok=True,release=release,generation=generation,pc=pc,counts=counts,view=view)
+
+
 def diagnose(board,cfg,out):
     code=user_code(field.readers()+field.DIAGNOSTIC,board['boot'])
     data=json.loads(ssh(cfg,out,'diagnostic',code))
@@ -502,6 +548,7 @@ def checkall():
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
     repair.audit(boot,release,True)
     repair.desktop_upgrade(None,package,receipt,True,user_code,ssh,remote)
+    compile(user_code(dc_check.READ,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=True),'wifi','exec')
     for mode in ICON_ACTIONS:
         compile(icon_code(boot,mode),'desktop-action','exec')
     for mode in ('bands-test','bands-start'):
@@ -622,7 +669,7 @@ def run(action,out):
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
-                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span'))
+                network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -673,6 +720,8 @@ def run(action,out):
         print(result,flush=True)
         need(result['ok'] and result['phase']=='TESTED','passive recovery incomplete')
         result['release']=release
+    elif action in ('dc-live','dc-preflight'):
+        result=wireless(action,board,release,cfg,out)
     elif action=='observe-off':
         desktop_origin(boot,release)
         stopped=receipt('sensor-report',boot,release)
@@ -684,6 +733,7 @@ def run(action,out):
              current_icon['generation']==stopped['summary']['generation'],'changed after stop')
         need(all(v=='active' for v in board['active'].values()) and
              set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'expected standby')
+        result['generation']=current_icon['generation']
         result['shutdown']=shutdown_observer.listen(out,board['uptime'])
         print('ORDERLY_SHUTDOWN_OBSERVED',result['shutdown'],flush=True)
     elif action=='sensor-report':

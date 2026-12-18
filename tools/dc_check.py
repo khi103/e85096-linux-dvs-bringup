@@ -1,0 +1,90 @@
+"""Compare one existing desktop session with an attended DC-only boot. No power operations."""
+import json
+import re
+import subprocess
+
+import acm
+import desktop_evidence as desktop
+import observe_ov
+from profile_dtb import need
+from sensor_report import classifications
+
+
+def windows():
+    return '\n'.join(observe_ov.local_script().splitlines()[:6])+r'''
+$target=Join-Path $d "Open-E850-Auto.ps1"
+if(((Get-Item $target).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+   (Get-FileHash $target).Hash -ne "5bbf2897a9e4420625ffacde8d850c9e5fd141ed175be22af3cdf8849ac26d10"){throw "auto"}
+$view=@(Get-Process -Name vncviewer -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq "$d\vncviewer.exe"})
+if($view.Count -ne 1 -or !$view[0].Responding){throw "viewer"}
+$peer=@(Get-NetTCPConnection -State Established -OwningProcess $view[0].Id -RemoteAddress 127.0.0.1 -RemotePort 15990)
+$listen=@(Get-NetTCPConnection -State Listen -LocalPort 15990)
+if($peer.Count -ne 1 -or $listen.Count -ne 1 -or $listen[0].LocalAddress -ne "127.0.0.1"){throw "forward"}
+$tunnel=Get-CimInstance Win32_Process -Filter ("ProcessId="+$listen[0].OwningProcess)
+$client=Get-CimInstance Win32_Process -Filter ("ProcessId="+$view[0].Id)
+$owner=Get-CimInstance Win32_Process -Filter ("ProcessId="+$tunnel.ParentProcessId)
+$matched=($owner.Name -eq "powershell.exe" -and $owner.CommandLine -like ("*"+$target+"*") -and
+  $owner.CommandLine -match '(?:^|\s)-AutoConnect(?:\s|$)' -and $client.ParentProcessId -eq $owner.ProcessId -and
+  $tunnel.ExecutablePath -eq "$env:WINDIR\System32\OpenSSH\ssh.exe")
+[pscustomobject]@{
+    auto=[bool]$matched
+    start=[string]$owner.CreationDate.ToUniversalTime().Ticks
+    view=[string]$client.CreationDate.ToUniversalTime().Ticks
+    tunnel=[string]$tunnel.CreationDate.ToUniversalTime().Ticks
+    acm=[bool]([IO.Ports.SerialPort]::GetPortNames() -contains "COM12")
+} | ConvertTo-Json -Compress
+'''
+
+
+def host(out,dc):
+    script=windows()
+    acm.save(out,'viewer.ps1',script.encode())
+    result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],
+                          capture_output=True,timeout=22)
+    acm.save(out,'viewer.out',result.stdout)
+    acm.save(out,'viewer.err',result.stderr)
+    need(not result.returncode and not result.stderr,'viewer receipt')
+    row=json.loads(result.stdout)
+    ids=subprocess.check_output(['usbipd.exe','list'],timeout=12).split(b'Persisted:')[0]
+    devices=re.findall(rb'(?mi)^\s*\d+-[\d.]+\s+([0-9a-f]{4}:[0-9a-f]{4})\s+',ids.lower())
+    row.update(usb=devices.count(b'1d6b:0104'),uart=devices.count(b'0403:6001'))
+    need(row['auto'] is True and row['acm'] is (not dc) and
+         row['usb']==row['uart']==int(not dc),'check viewer launcher and cables')
+    return row
+
+
+READ=desktop.DISPLAY.split('x=C.CDLL(')[0]+r'''
+need(identity()==BOOT,'network boot')
+routes=[line.split() for line in read('/proc/net/route').splitlines()[1:]]
+default=[r[0] for r in routes if r[1]=='00000000' and r[7]=='00000000' and int(r[3],16)&1]
+need(default==['wlan0'] and read('/sys/class/net/wlan0/carrier')=='1','wireless route')
+udc=read('/sys/class/udc/13600000.dwc3/state')
+need(udc==('not attached' if DC else 'configured'),'USB device state')
+counts=json.loads(panel.control('counters'))
+need(identity()==BOOT and counts['boot']==BOOT,'counter boot')
+print(json.dumps(dict(counters=counts,route=default,usb=udc)))
+'''
+
+
+def validate(d,boot,release,generation,dc):
+    need(d['route']==['wlan0'] and d['usb']==('not attached' if dc else 'configured'),'network or USB')
+    s=d['counters']
+    need(s['boot']==boot and s['release']==release and s['generation']==generation and
+         s['phase']==('LIVE' if dc else 'STOPPED') and s['source']==('power' if dc else 'icon')
+         and s['start']==generation-(1 if dc else 2),'wrong session')
+    need(5000<=s['peak']<76000 and 0<s['gap']<800 and 0<=s['queue']<56 and
+         s['rows']==s['buffers']*128 and s['buffers']>=16 and min(s['on'],s['off'])>0 and
+         s['windows']==s['elapsed_us']//60000 and 0<s['shown']<=s['windows'] and
+         s['preferred'] in ('CPU','Mali') and s['gpu']>=s['compared']>=7,'live counters')
+    classifications(s)
+    return s
+
+def reconnected(before,after):
+    need(before['auto'] is after['auto'] is True and before['start']==after['start'] and
+         all(int(after[k])>int(before[k]) for k in ('view','tunnel')),'not the same automatic launcher')
+
+
+def progress(before,after):
+    need(all(before[k]==after[k] for k in ('boot','generation','release','source','start')) and
+         all(before[k]<after[k] for k in ('buffers','elapsed_us','on','off','shown','compared')) and
+         after['phase']==before['phase']=='LIVE','no fresh sensor and display proof')
