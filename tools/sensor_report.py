@@ -183,11 +183,11 @@ def verify(result,boot,previous,release,dtb,*,ready_generation=6):
     stopped=result['phase']=='STOPPED'
     generation=result['generation']
     need(doc['state']==result['phase'] and doc['boot']==boot and doc['release']==release and
-         type(ready_generation) is int and ready_generation in (6,11,18,25,32,36) and type(generation) is int,
+         type(ready_generation) is int and ready_generation in (6,11,18,25,32,39) and type(generation) is int,
          'profile, generation or state')
-    if ready_generation==36:
+    if ready_generation==39:
         need(doc['source'] in ('icon','power') and type(doc['start']) is int and
-             doc['start']>=(37 if doc['source']=='icon' else 38) and
+             doc['start']>=(40 if doc['source']=='icon' else 41) and
              doc['start']+1+int(stopped)==generation and doc['preview'] in (0,1,2),
              'desktop generation or state')
     else:
@@ -197,9 +197,9 @@ def verify(result,boot,previous,release,dtb,*,ready_generation=6):
     summary=dict(state=doc['state'],generation=generation,crc=0,**stats,
                  **guard(doc['protection'],doc['stats'],stopped,dtb,result['prefix']),
                  **screen(doc,stopped))
-    if ready_generation==36:
-        summary.update(source=doc['source'],preview=('Raw','Clean','Focus')[doc['preview']])
-    if ready_generation in (25,32,36):
+    if ready_generation==39:
+        summary.update(source=doc['source'],missing_gpu=doc['protection']['missing_gpu'],preview=('Raw','Clean','Focus')[doc['preview']])
+    if ready_generation in (25,32,39):
         queue=doc['queue']
         need((ready_generation==25 or queue['bands']==4) and
              0<=queue['peak']<=(32 if ready_generation==25 else 64) and min(queue['delay_us'],queue['interval_us'])>=0,'analysis queue')

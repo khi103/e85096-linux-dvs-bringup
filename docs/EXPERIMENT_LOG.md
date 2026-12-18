@@ -1016,3 +1016,38 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `build/icon-field.log` | `932c01faa1755bb2a5a39ecf3bab6361dbf6b99a6fcc684eaa14734e14d2eb07` |
 | `build/icon-selector.log` | `752cfe16dab9c6ca6fd33dd3952bd0e0681e1e194d05d97dd10354492136e849` |
 | `build/icon-check.log` | `5b4573b45ef8ac90977f459e05cb9e096099cbb9d10db6e910f6c068c5dbff0c` |
+
+## 2026-12-18 11:37~11:50 KST · 아이콘 대기 성공 후 모니터 경계 중단과 교정
+
+- 0343776 배치 직후 사용자 화면에 Control unavailable이 나타났다. 서비스 최초 오류는 frequency or utilization range였다. 당시 세부 값은 저장되지 않아 정확한 원인은 미확정이다. 드라이버 gpexbe_utilization.c SHA-256 121a74850b28dbe7e84c88a02684e4f356d880c578c9bd1590538e0836a9e7a2와 gpex_dvfs_sysfs.c SHA-256 74bc6cb0cc2324fef0de616931b4094e44a0067a41ccc805ff2b1668003fe888에서 측정 구간이 없는 경우의 -1을 확인했다. 해당 값은 미측정으로 분리하고 다른 경계는 유지했다. 76°C와 주파수·사용률 오류 시험을 통과했다.
+- 기존 아이콘과 정확히 일치하는 파일만 DVS로 표시 이름을 바꾼다. 새 제어기는 이전 실패에서 센서 접근이 없었는지 검증한 뒤 이전 앱을 보존하고 3개 파일만 갱신한다. 시작 전 X11과 CPU·Mali 대조를 센서 전원 차단 상태에서 검증한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `evidence-private/run-install-icon-zc3244ao/success.json` | `3abe4b45c883a43b31ebcfefb6536bae7bf250d5f667b029b2ed8a80102e7092` |
+| `evidence-private/dvs-install-icon-3xfohq4b/target.py` | `6339e736ef183532e77b11f67b5bc78e0afc6948049eb805dbd95eba081deb8a` |
+| `evidence-private/dvs-install-icon-3xfohq4b/result.json` | `c00386ac662142b499575731dbed15a1a43d482a03ffaceb126ec7dc31a3ab86` |
+| `evidence-private/run-icon-status-jzvfe4bh/success.json` | `ee8de1cc48d4ae07e30c65e6b20173be34527fbedffef24deeedbd98a48779c4` |
+| `evidence-private/run-icon-on-6hbrc3li/control.err` | `cbbb6d4d822c723f455343aead31278cbba7b79239df1a88827d20028acd8765` |
+| `evidence-private/run-icon-on-6hbrc3li/control.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-icon-on-6hbrc3li/control.py` | `391b59beb6d52e651d74e6d2b3370967645866c4567179b75a84a1226cbafce0` |
+| `evidence-private/run-diagnose-vi5mtw_y/diagnostic.out` | `e303e4949173e3ab1e08263eed2b53294e74f5b7a28d3b8197c153148b80de9b` |
+| `evidence-private/run-fault-log-ro_2_znx/fault.out` | `a537401d17ecec6beff36775f15741014ad9796cfd1fabc6bf0ac1cd340e4f5c` |
+| `evidence-private/dvs-status-4wd0446q/result.json` | `2daf68c38357bf698256bb5af5a9b6548830ab8587feb75e3c06c0ae2115e5be` |
+| `evidence-private/run-status-wg1d_vr3/success.json` | `b8aa2b56762e86ac77db3403f562b7b8c32516ed3557d4e45d64d2911c549e2d` |
+| `tools/field_repair.py` | `f96e311c92bed8d1e4fd2facd24b68db09d004b9d496395b265b89eaf178eec8` |
+| `tools/rollout.py` | `0b37e587409da70560643e13326a55f8c349a91dbf2c81a9da846138f3302955` |
+| `tools/field_check.py` | `1cf9c5d4be03760ea63f606e9b26861386aa40c556e69ffc97216dda223620da` |
+| `tools/runtime/boot.py` | `8c263f868c75c8e34a649ab408f657ff0a019c6e5a92a3f16e29cad5100d7144` |
+| `tools/runtime/panel.py` | `64e08854cf9b3b26c3011aae734b4b689bf2953fccfd039159c5eed6eac4e80e` |
+| `tools/runtime/protection.py` | `a6cbf8c54424d393d766fd3631e052fa29d8a552e5574e7dd63c727d007d3011` |
+| `tools/sensor_report.py` | `d0f5fae0b3aefac5e9d56d00f693c6a6629ee8729f5cfe6268c6f33b8d4796bc` |
+| `tests/test_icon.py` | `8c74ff23a0e1bff3301d6443e7f7f2bef2cc92b20be6893c5b7b101afad63894` |
+| `build/repair-icon-check.log` | `3075d4a3f61309b6a3e292a96761faaf2f4ba7fa9979228f2a583d89bb6c925d` |
+| `build/repair-icon-field.log` | `203e36a0065edb0ed2269540a5cc046bb8644cb17a7e50dc46c5925a8d73945c` |
+| `build/repair-icon-meter.log` | `d17ba39b8e6e3610d5c6152641b74b6514fa690c1e8202aa38fdf815452e2f85` |
+| `build/repair-icon-protection.log` | `6042765f7680a682563079bb3a63800b37273ec847af0548d7ee99a46a8c1217` |
+| `build/delivery-dzticrxu/install.zip` | `2ee07928c95356f45d3bb465d5f30e1a4e55617c8a110f4c4651160118bf5c7a` |
+| `build/delivery-dzticrxu/receipts.json` | `5f671b4bb7fc98da8598fd19316b007e061b013c5fc6446224b01d3db17cba8d` |
+| `build/delivery-dzticrxu/replay.zip` | `a13d6b3f0ef59545359c238b82028f070bcd7a38f800754eb8a4ce6fc997619b` |
+| `build/desktop-audit-0343776.log` | `6da81619d8eb092e6931fcdb0c9e4d988ff04ac2371242c3fc04299a3deb21d5` |

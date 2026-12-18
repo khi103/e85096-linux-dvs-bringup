@@ -158,7 +158,7 @@ def accepted(data,stage,boot,previous):
              all(type(t) is int and 5000<=t<76000 and t!=10000 for t in temps.values()),'TMU')
         hottest=max(hottest,*temps.values())
         need(len(row['khz'])==2 and all(0<x<=max(device.FREQUENCIES) for x in row['khz']) and
-             0<=row['gpu_khz']<=1001000 and 0<=row['gpu']<=100 and len(row['load'])==8 and
+             0<=row['gpu_khz']<=1001000 and (row['gpu'] is None or 0<=row['gpu']<=100) and len(row['load'])==8 and
              all(v is None or type(v) is int and 0<=v<=100 for v in row['load']),'usage range')
     span=rows[-1]['time_ns']-rows[0]['time_ns']
     need((1000000000 if stage==5 else 2000000000)<=span<10000000000 and
@@ -173,7 +173,8 @@ def accepted(data,stage,boot,previous):
              'frozen, hidden or inconsistent display')
     return dict(mode=MODES[stage],seconds=round(span/1e9,3),peak_mC=hottest,crc=0,
                 display_clock=len(clock),display_counts=len(counters),load=rows[-1]['load'],
-                gpu_peak=max(row['gpu'] for row in rows),gpu_khz=max(row['gpu_khz'] for row in rows))
+                gpu_peak=max((row['gpu'] for row in rows if row['gpu'] is not None),default=None),
+                gpu_khz=max(row['gpu_khz'] for row in rows))
 
 # A failed display or an unfinished boot is evidence, never a stream approval.
 # These values are already exported by systemd, the regulator and the drivers.

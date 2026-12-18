@@ -310,11 +310,12 @@ def main():
     review=None
     retained=False
     if data['phase']=='STOPPED' and data['boot']==boot:
-        proof=STATE/'desktop-review.json'
+        suffix=str(data['generation'])
+        proof=STATE/('desktop-review-'+suffix+'.json')
         selector.trusted(proof)
         review=json.loads(proof.read_bytes())
-        used=STATE/'desktop-consumed.json'
-        need(data['generation']==36 and data['release']==release and review['selection']==data
+        used=STATE/('desktop-consumed-'+suffix+'.json')
+        need(data['generation']==39 and data['release']==release and review['selection']==data
              and review['retained'] and not os.path.lexists(used),'invalid desktop upgrade')
         proof.rename(used)
         selector.directory_sync(STATE)
@@ -398,6 +399,15 @@ def main():
                 guard.checkpoint()
             if phase=='STOPPED':
                 guard.done_stream=True
+                with capture.exclusive(),pipeline.ready(guard,RUN,lib) as screen:
+                    screen.message('STANDBY','Checking display   /   Sensor off')
+                    guard.checkpoint()
+                guard.checkpoint()
+                protect.idle(guard.rail)
+                protect.unowned()
+                need(not guard.records.power and not guard.records.transitions and
+                     not guard.records.dma and protect.cis()==5,'desktop preflight sensor activity')
+                selector.atomic(RUN/'display.json',dict(screen=screen.summary(),protection=guard.summary()))
             with Switch(guard,stop,shutdown):
                 source='field' if trial else 'power'
                 while True:

@@ -42,7 +42,7 @@ DESKTOP=Path('/run/e850-desktop-e850/workspace/Desktop')
 ENDPOINT=b'\0e850-dvs-control-v1'
 ICON=b"""[Desktop Entry]
 Type=Application
-Name=DVS On-Off
+Name=DVS
 Comment=Start or stop the DVS monitor
 Icon=camera-video
 Exec=/usr/bin/python3 -IB /opt/e850-dvs/panel.py --toggle
@@ -65,6 +65,16 @@ def launcher(create=False):
             f.flush()
             os.fchmod(f.fileno(),0o700)
     st=path.lstat()
+    if (create and stat.S_ISREG(st.st_mode) and st.st_nlink==1 and st.st_uid==uid and
+            stat.S_IMODE(st.st_mode)==0o700 and st.st_size==len(ICON)+7 and
+            path.read_bytes()==ICON.replace(b'Name=DVS\n',b'Name=DVS On-Off\n')):
+        tmp=path.with_name('.DVS-'+os.urandom(8).hex())
+        with tmp.open('xb') as f:
+            need(f.write(ICON)==len(ICON),'desktop update')
+            f.flush()
+            os.fchmod(f.fileno(),0o700)
+        os.replace(tmp,path)
+        st=path.lstat()
     need(stat.S_ISREG(st.st_mode) and st.st_nlink==1 and st.st_uid==uid and
          stat.S_IMODE(st.st_mode)==0o700 and st.st_size==len(ICON) and
          path.read_bytes()==ICON,'existing launcher preserved')
@@ -103,7 +113,7 @@ def toggle():
     from tkinter import Tk,messagebox
     root=Tk()
     root.withdraw()
-    messagebox.showwarning('DVS On-Off',answer+'\nCheck the DVS service before starting.',parent=root)
+    messagebox.showwarning('DVS',answer+'\nCheck the DVS service before starting.',parent=root)
     root.destroy()
 
 
@@ -355,9 +365,10 @@ class View:
         thermal=[round(t[k]/1000) for k in ('LITTLE0','LITTLE1','G3D')]
         self.update('thermal','CPU %d / %d     GPU %d °C'%tuple(thermal),
                     GOLD if max(thermal)>=70 else DIM)
-        self.level('g',hw['gpu'])
+        self.level('g',hw['gpu'] or 0)
         g=d['renderer']
-        self.update('gpu',f"{hw['gpu']}%     {hw['gpu_khz']/1000:.0f} MHz")
+        load='—' if hw['gpu'] is None else str(hw['gpu'])+'%'
+        self.update('gpu',f"{load}     {hw['gpu_khz']/1000:.0f} MHz")
         self.update('jobs',f"{g['backend']}    /    {g['gpu']:,} GPU jobs")
         self.update('kernel',f"Kernel {g['kernel_us']*.001:.2f}   Total {g['gpu_us']*.001:.2f} ms")
         zoom=live and self.choice==2

@@ -178,6 +178,7 @@ class Meter:
         self.cores=[None]*8
         self.max_gpu=0
         self.max_clock=0
+        self.missing_gpu=0
         self.observations=0
         self.value={}
 
@@ -189,9 +190,15 @@ class Meter:
             self.last,self.previous=now,currents
         freq=[int(read(CPU/p/'scaling_cur_freq')) for p in ('policy0','policy4')]
         clock,load=(int(read(MALI/p)) for p in ('clock','utilization'))
-        need(0<=load<=100 and 0<=clock<=1001000 and
-             all(0<v<=max(device.FREQUENCIES) for v in freq),'frequency or utilization range')
-        self.max_gpu=max(self.max_gpu,load)
+        need(all(0<v<=max(device.FREQUENCIES) for v in freq),'CPU clock '+str(freq))
+        need(0<=clock<=1001000,'GPU clock '+str(clock))
+        # gpexbe_utilization_calc_utilization returns -1 for a zero time interval.
+        need(-1<=load<=100,'GPU utilization '+str(load))
+        if load==-1:
+            self.missing_gpu+=1
+            load=None
+        else:
+            self.max_gpu=max(self.max_gpu,load)
         self.max_clock=max(self.max_clock,clock)
         self.observations+=1
         self.value=dict(load=self.cores,khz=freq,gpu=load,gpu_khz=clock,temps=temps)
@@ -583,7 +590,8 @@ class Guard:
                     max_gap_ms=round(self.max_delay*1000,2),history=self.history,
                     overlap=getattr(self,'overlap',None),
                     kernel=self.records.summary(),states=self.stages,done=self.done_stream,
-                    max_gpu=self.meter.max_gpu,max_gpu_khz=self.meter.max_clock)
+                    max_gpu=self.meter.max_gpu,max_gpu_khz=self.meter.max_clock,
+                    missing_gpu=getattr(self.meter,'missing_gpu',0))
 
     def __exit__(self,typ,value,tb):
         self.done.set()

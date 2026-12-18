@@ -1,7 +1,7 @@
 """Local fixture for same-boot DVS control. Never accesses real X11 or hardware."""
 import os
 from pathlib import Path
-import socket
+import io
 import sys
 import tempfile
 import threading
@@ -81,12 +81,10 @@ def exercise(base):
 
 
 def display(base):
-    a,b=socket.socketpair()
-    with a,b:
-        b.sendall(b'READY20A1XD')
-        link=panel.Link(a,base)
-        assert link.mode==1 and link.next()==b'A' and link.mode==0 and not link.stopped
-        assert link.next()==b'D' and link.stopped and link.mode==1
+    incoming=io.BytesIO(b'READY20A1XD')
+    link=panel.Link(SimpleNamespace(recv=incoming.read),base)
+    assert link.mode==1 and link.next()==b'A' and link.mode==0 and not link.stopped
+    assert link.next()==b'D' and link.stopped and link.mode==1
     rgb=bytes([9,21,34,37,233,222,249,109,90])*(panel.N//9)
     assert panel.focus(rgb)==bytes([0]*3+[245]*6)*(panel.N//9)
     desktop=base/'session/workspace/Desktop'
@@ -97,12 +95,31 @@ def display(base):
             panel.launcher(True)
             panel.launcher()
             path=desktop/'DVS.desktop'
+            path.write_bytes(panel.ICON.replace(b'Name=DVS\n',b'Name=DVS On-Off\n'))
+            panel.launcher(True)
+            assert path.read_bytes()==panel.ICON
             path.write_bytes(b'personal')
             reject(lambda:panel.launcher(True),'existing launcher')
             assert path.read_bytes()==b'personal'
 
 
+def meter():
+    meter=p.Meter()
+    for row in ((546000,2002000,0,-1),(949000,1586000,377000,32)):
+        with patch.object(p,'read',side_effect=list(map(str,row))):
+            meter.sample({})
+            assert meter.value['gpu']==(None if row[-1]==-1 else row[-1])
+    assert meter.missing_gpu==1 and meter.max_gpu==32 and meter.max_clock==377000
+    for row,error in [((0,2002000,0,0),'CPU clock'),((546000,2002001,0,0),'CPU clock'),
+                      ((546000,650000,1001001,0),'GPU clock'),((546000,650000,-1,0),'GPU clock'),
+                      ((546000,650000,0,-2),'GPU utilization'),((546000,650000,0,101),'GPU utilization')]:
+        with patch.object(p,'read',side_effect=list(map(str,row))):
+            reject(lambda:meter.sample({}),error)
+
+
 if __name__=='__main__':
+    with patch.object(p,'cpu_times',return_value=[(0,0)]*8):
+        meter()
     with tempfile.TemporaryDirectory() as d:
         exercise(Path(d))
         display(Path(d))
