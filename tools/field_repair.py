@@ -210,6 +210,50 @@ def live(release,status):
             +trial.TRUST+START)
 
 
+AUDIT=r'''
+def audit(result):
+    import zlib
+    result['start']=hardware(EXPECTED_BOOT,OV_ARGS)
+    state(EXPECTED_BOOT)
+    app=trusted_application()
+    sel=app.selector
+    current=app.installed(RELEASE)
+    need(current['phase']=='FAILED' and current['boot']==EXPECTED_BOOT and
+         app.props(app.SERVICE)['ActiveState']=='failed','expected a stopped attempt')
+    sel.safe(sel.RUN,0o700)
+    modules(json.loads((app.ROOT/'policy.json').read_bytes())['notes'],True)
+    idle(rail_path())
+    unowned()
+    need(cis()==5,'CIS not stopped')
+    record={}
+    for path in sorted(sel.RUN.iterdir()):
+        sel.trusted(path)
+        record[path.name]=actual(path)
+    result.update(files=record,selection=current)
+    log=command('journalctl','-b','-u',app.SERVICE,'--no-pager','-n','180','-o','cat')
+    errors=[s for s in log.splitlines() if re.match(r'^[a-zA-Z.]+(?:Error|Exception):',s)]
+    result['causes']=errors[-10:]
+    result['journal']=digest(log.encode())
+    result['failure']=json.loads((sel.RUN/'failure.json').read_bytes())
+    doc=json.loads((sel.RUN/'status.json').read_bytes())
+    need(doc['boot']==EXPECTED_BOOT and doc['release']==RELEASE,'wrong snapshot')
+    result['state']=doc['state']
+    if doc['state']=='LIVE':
+        result['stats']=doc['stats']
+        result['display']=doc['screen']['shown']
+        result['peak']=doc['protection']['peak']
+    result['end']=state(EXPECTED_BOOT)
+
+
+run_checked(audit,EXPECTED_BOOT)
+'''
+
+
+def audit(boot,release,check):
+    code=trial.telemetry()+staging.values(RELEASE=release)+trial.TRUST+AUDIT
+    return acm.console(code,boot,'dvs-field-audit',check=check,timeout=45)
+
+
 def execute(action,board,cfg,out,package,receipt,ssh,code,remote,check=False):
     data,digest,release=package('install')
     token=secrets.token_hex(8)

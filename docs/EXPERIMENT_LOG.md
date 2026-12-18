@@ -837,3 +837,31 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-resume-viewer-yde95wd5/out` | `4e0e12521ea6dba09e65b80058fe1ee5db41e088d97cc9ecea7e85539607c7a5` |
 | `evidence-private/run-resume-viewer-yde95wd5/resume.ps1` | `cb136167f889b69d89af28200d5041b218aa463432a987b8e37c315dc1f0d1d3` |
 | `evidence-private/run-resume-viewer-yde95wd5/revision` | `27661a4a082f31933b09145c7a6df485dbd50bf8c8cf928adfb016be644dbd83` |
+
+## 2026-12-18 10:48~10:52 KST · 장착 상태에서 첫 실물 이벤트와 F143 중단
+
+- `--field-prepare`가 이전 설치본과 원본 21개를 확인하고 교환하여 TESTED 17에 도달했다. `--confirm`에서 READY 18, 모의 192 창과 56회 추론, Mali-G52와 CPU 대조 18회, 최대 50°C. `--field-start`에서 실제 CIS 4, LIVE 20과 측정 온도 43~47°C를 확인했다.
+- `--sensor-report`를 수집하기 전 서비스가 중단됐다. F2 DMA on부터 F143 off까지 약 9.19초. 2588번 off 당시 큐 1/0/6. 2593번은 종료 과정의 잔류 버퍼 경고로 최초 예외를 확정할 수 없다. F144의 NDONE 처리 뒤 SS1과 VC0의 닫기 0, 전원 해제, CRC 0, taint 12288. 이전 종료 교착은 재발하지 않았다. 최초 예외와 최종 유효 통계를 보존하는 읽기 전용 `--field-audit`를 추가했다. 연속 수신과 동작 인식은 아직 미확정이다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/field_repair.py` | `53191e5af6a7ca9b8d15abc567bf5d0c74814f33b3885ebf18345138d6f7fb7f` |
+| `tools/rollout.py` | `462a7c310215a3ab322eed225c1673c3ea094a7e35810e4b97768908bb7ce00e` |
+| `evidence-private/run-field-prepare-v3e94s61/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-field-prepare-v3e94s61/identity.out` | `125a826e92f5338cfde73003e405b925c91394b202929c752e8edfddea6b277f` |
+| `evidence-private/run-field-prepare-v3e94s61/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-field-prepare-v3e94s61/outcome.json` | `209dd347cf49bf6107f4a89e8b0459d5f19140d1e08e781db0e122ab1b52cbaf` |
+| `evidence-private/run-field-prepare-v3e94s61/revision` | `290acac290f18de0399c1c2913cbcf9e692ce632f88bcaa347a4b14c9ba2327e` |
+| `evidence-private/run-field-prepare-v3e94s61/send.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-field-prepare-v3e94s61/send.out` | `36b649a95aa7e5cc7c7b4f57e046cf8bcd03a5086db995fa4c9329f16a0d83e7` |
+| `evidence-private/run-field-prepare-v3e94s61/send.py` | `83a1b9b66303b113f1ceedb6d9ee052f2302e4b03307eeb50e1b275637c6d59e` |
+| `evidence-private/run-field-prepare-v3e94s61/success.json` | `ce9689d49322cb68425aafc071e38355ec9dc0d59a60d7deecef8549bc212c37` |
+| `evidence-private/dvs-field-prepare-9l4zmtbb/result.json` | `b3670b6d190ef5a4d58d014806f9109ce7f408928636ff6378ced64cea3ae203` |
+| `evidence-private/dvs-field-prepare-9l4zmtbb/target.py` | `3deca6a63c472cef3a57a66de9436c98cf06a4c1e4614858f63e0e58e3f3f004` |
+| `evidence-private/run-confirm-9jstdbor/success.json` | `b0718c902015abbec99dbca454cdb432bf84a8dfd91d5d988ce78ea885e3c375` |
+| `evidence-private/dvs-confirm-_pp0l2ax/target.py` | `7cc91d48f3709321ee42edafe567407694da8e70f99c21f0aa0ab0575554c0b3` |
+| `evidence-private/run-field-start-pxh0e_1y/success.json` | `ea23c376e7a22a7613988a2235043d75ad826cf1849ba78d74bf0d445114fd62` |
+| `evidence-private/dvs-field-start-4h_628l2/target.py` | `1b9b7446f617985132e62e6a80d17f8b3bf492b4b962b1eb531fb6b5c5906950` |
+| `evidence-private/run-sensor-report-m_1di1ff/identity.out` | `5d41dcf364ab70a4185725f58be4ca1069aef049752f8613658db27552017eda` |
+| `evidence-private/run-fault-log-vtayrkbw/fault.out` | `6d3bc95873e18ad8ec0f36f758cee7f69ff653cf8635e99a7f0e1eef98ca98d6` |
+| `evidence-private/dvs-status-z123ee0n/result.json` | `c8089e067f79cfe7ac566c5c214c1c78d7b1c1eb357b7f1a0abe0aefb8d5811f` |

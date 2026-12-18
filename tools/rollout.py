@@ -48,7 +48,7 @@ STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
-         'resume-viewer','field-prepare','field-start',*STANDBY,*field.VIEWS)
+         'resume-viewer','field-prepare','field-start','field-audit',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -405,6 +405,7 @@ def checkall():
     previous={'token':'0'*16,'proof':'0'*64}
     release=PINS['install'][1]
     repair.execute(None,None,None,None,package,receipt,ssh,user_code,remote,True)
+    repair.audit(boot,release,True)
     offline(boot,release,True)
     recovery.probe(release,True)
     recovery.blocked(True)
@@ -520,7 +521,7 @@ def run(action,out):
     if action=='replay':
         preflight(out)
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
-    cfg=options(action not in ('status','diagnose','history'),
+    cfg=options(action not in ('status','diagnose','history','field-audit'),
                 network=action in (*field.VIEWS,'diagnose','standby-span'))
     board=current(cfg,out,ov)
     if action=='history':
@@ -538,6 +539,11 @@ def run(action,out):
     boot=board['boot']
     release=PINS['install'][1]
     result=dict(boot=boot,ok=True,release=release)
+    if action=='field-audit':
+        result=repair.audit(boot,release,False)
+        print({k:v for k,v in result.items() if k not in ('files','boot','selection')},flush=True)
+        need(result['ok'],'stopped-state audit incomplete')
+        return
     if action in ('field-prepare','field-start'):
         result=repair.execute(action,board,cfg,out,package,receipt,ssh,user_code,remote)
     elif action=='recover-passive':
