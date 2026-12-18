@@ -742,3 +742,15 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `README.md` | `4dd246f3f8ef0108111df2526a498ebfd6ca02b4b8f90be1f102f9bb47716637` |
 | `docs/REPORT_EVIDENCE_KO.md` | `f920a9c0f9064aa758adf7539f9278704dafc19a0960df498285a491391df860` |
 | `docs/BEFORE_SWAP_KO.md` | `21d62c521994fa8e009faa99bb708886678b7e1c0c3ad67da79783fe77f23a25` |
+
+## 2026-12-18 10:27~10:28 KST · 센서 교체 후 첫 원격 연결 중단
+
+- Windows 연결기는 10:27:42에 바탕화면 준비 조회 시간 초과로 멈췄다. 로그인 자체는 됐으나 복합 검사에서 원인을 구분하지 못했다. J5 10초 표본은 0바이트다. 원래 판정은 유지하며 동일 계정의 읽기 전용 진단으로 온도, 부팅 인수 지문, 저장장치 오류 수, 커널 상태값과 서비스 상태를 나눠 수집한다. 진단 자체는 허가를 생성하지 않는다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `d1f7d3817f7dd9b9e8ab6cb11eb040cbff4f13f60b47fa423e19d5653c41fd6c` |
+| `evidence-private/run-diagnose-3v86qzpc/identity.err` | `dbad604a4817ea8eadee7b0ba6eb94c46cf5b86b07d61389222e2bbb3c0ae1ee` |
+| `evidence-private/run-diagnose-3v86qzpc/identity.out` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-diagnose-3v86qzpc/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-listen-only-kj1fp6tt/serial.uart` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |

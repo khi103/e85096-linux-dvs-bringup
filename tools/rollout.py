@@ -46,7 +46,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'listen-boot','history','recover-passive','standby-span',*STANDBY,*field.VIEWS)
+         'listen-boot','history','fault-log','recover-passive','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -346,6 +346,41 @@ def offline(boot,release,check):
     return acm.console(code,boot,'dvs-offline',check=check,timeout=30)
 
 
+FAULT_LOG=r'''
+import subprocess,re
+need(os.getuid()==1000 and os.uname().release==KERNEL and read('/proc/1/comm')=='systemd','host')
+boot=digest(read('/proc/sys/kernel/random/boot_id').encode())
+need(boot!=PRIOR,'rehearsal boot')
+result={'boot':boot,'uptime':read('/proc/uptime').split()[0],
+        'errors':read('/sys/fs/ext4/mmcblk0p24/errors_count'),
+        'ro':read('/sys/block/mmcblk0boot1/force_ro'),
+        'taint':read('/proc/sys/kernel/tainted'),'args':digest(read('/proc/cmdline').encode()),
+        'thermal':{read(z/'type'):[read(z/'temp'),read(z/'mode')]
+                   for z in Path('/sys/class/thermal').glob('thermal_zone*')},
+        'missing':[n for n in PROTECT if not Path('/sys/module',n).is_dir()],
+        'modules':[n for n in ('fimc_is','is_cis_ov5647','is_cis_s5krc1s','e850_dvs_ports')
+                   if Path('/sys/module',n).is_dir()]}
+for p in ('is_cis_s5krc1s/parameters/dvs_status','fimc_is/parameters/e850_csi_crc_count'):
+    path=Path('/sys/module')/p
+    if path.is_file(): result[path.name]=read(path)
+for p in Path('/sys/class/regulator').glob('regulator.*'):
+    if read(p/'name')=='vdd_ldo32':
+        result['sensor']=[read(p/'state'),read(p/'num_users')]
+print(json.dumps(result),flush=True)
+need(all(5000<=int(t)<76000 and int(t)!=10000 for t,m in result['thermal'].values()),'TMU stop')
+for unit in ('e850-dvs','e850-platform','e850-access','e850-xfce@e850','e850-desktop@e850',
+             'e850-wifi','e850-debug-kinfo','e850-poweroff.socket'):
+    state=subprocess.check_output(['systemctl','show',unit,'-p','ActiveState,SubState,Result,ExecMainStatus'],
+                                  text=True,timeout=5)
+    print(json.dumps([unit,state.splitlines()]),flush=True)
+for args in (['dmesg','--color=never'],['journalctl','-b','-u','e850-dvs','-u','e850-platform',
+          '-u','e850-desktop@e850','--no-pager','-n','60','-o','cat']):
+    p=subprocess.run(args,capture_output=True,timeout=7)
+    print(json.dumps([args[0],p.returncode,p.stderr[:600].decode(errors='replace'),
+                      p.stdout[-2097152:].decode(errors='replace')]),flush=True)
+need(digest(read('/proc/sys/kernel/random/boot_id').encode())==boot,'boot changed')
+'''
+
 HISTORY=r'''
 need(identity()==BOOT and BOOT!=PRIOR,'new boot required')
 with open('/proc/last_kmsg','rb') as src:
@@ -381,6 +416,15 @@ def checkall():
 
 
 def run(action,out):
+    if action=='fault-log':
+        cfg=options(False,network=True)
+        before=receipt('confirm',release=PINS['install'][1])
+        receipt('observe-off',before['boot'],before['release'])
+        rows=ssh(cfg,out,'fault',user_code(FAULT_LOG,PRIOR=before['boot'])).splitlines()
+        print('DIAGNOSTIC_ONLY',json.loads(rows[0]))
+        for row in rows[1:9]:
+            print(json.loads(row))
+        return
     if action in ('listen-only','listen-boot'):
         options(False,network=True)
         with (out.parent/'board.lock').open('a') as lock:
