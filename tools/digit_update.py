@@ -246,8 +246,9 @@ def inspect(result):
         sel.trusted(path)
         result['files'][path.name]=actual(path)
     journal=command('journalctl','-b','-u',app.SERVICE,'-o','cat','--no-pager','-n','110')
-    last=journal.rsplit('Traceback (most recent call last):',1)[0]
-    result['viewer']=last.rsplit('Traceback (most recent call last):',1)[-1][-1350:]
+    trace=journal.split('Traceback (most recent call last):')
+    matches=[part for part in trace if 'View(tk,sock)' in part or 'in layout' in part or 'TclError:' in part]
+    result['viewer']=(matches[-1] if matches else trace[-3])[-1300:]
     err=json.loads((app.RUN/'failure.json').read_bytes())
     need(err['at']=='STOPPED' and err['boot']==EXPECTED_BOOT and
          err['first']=='RuntimeError: X11 panel IPC closed','unexpected failure')

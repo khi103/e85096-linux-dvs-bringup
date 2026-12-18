@@ -1811,3 +1811,25 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-digit-status-dro82gdt/identity.out` | `2a07be06cd37754482bc6049bb18035dac5de402ecfcae32bbaf92e871516e17` |
 | `evidence-private/run-digit-status-dro82gdt/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
 | `evidence-private/run-digit-status-dro82gdt/revision` | `7f35b2ec952844da0460427ef8b3fc8506d4877b38904b24c2ff283c0db8d001` |
+
+## 2026-12-18 14:05 KST · 중단 시 레일과 커널 보호 확인
+
+- 8df003a로 중단 기록을 확인했다. 예외가 여러 번 기록돼 뒤에서 두 번째 기록도 부모의 예외였다. 화면 생성 부분을 명시적으로 찾고 별도의 비표시 합성 창에서 현재 코드의 화면 요소와 키 등록을 재현하도록 분리했다. 무전송 상태와 서비스 실패를 전후로 확인한다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `8df2b944ca6c45df931a1c2b291bde4ccb6338007c5826f32920c6be7c637bd3` |
+| `tools/digit_update.py` | `9eb68b250aca40a6c5912427a5e3204d7b48da2af4cbd13841fbf57f7d1caa2b` |
+| `build/digits/desktop-check.log` | `013819df49917414185fdfb4d1865d0c8bf4801e26da8122fe24746518224b72` |
+| `evidence-private/dvs-digit-status-x9forp1e/request.json` | `a3fac3f4bdfb8c37df67db04bdf78588740a2d4859adfc8abfbd7ee0f51fed26` |
+| `evidence-private/dvs-digit-status-x9forp1e/result.json` | `4165016178be4583ff3dbd52b97beaa93682d65a81969249f7dfca2da523cfb4` |
+| `evidence-private/dvs-digit-status-x9forp1e/returncode` | `5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9` |
+| `evidence-private/dvs-digit-status-x9forp1e/start-ns` | `86508e357c191fbd7bf11ab49cf4519d6b4b9d0f33160677be8958faf8d134a3` |
+| `evidence-private/dvs-digit-status-x9forp1e/stderr` | `c77d2fd7a35979cec83ce4515d1357668647cc3a0290e9cf51fe3fbb6f7082d2` |
+| `evidence-private/dvs-digit-status-x9forp1e/stdout` | `098077171b95969f3cb96519c5bb4fd8efe2f7ca9c93b4e3a84cbe7eeff0c063` |
+| `evidence-private/dvs-digit-status-x9forp1e/target.py` | `f38e824033c3c9259d6285ca7cf08eb90bff6b8bcb4dfa1763ac2c8d4a60260d` |
+| `evidence-private/dvs-digit-status-x9forp1e/transport.ps1` | `a52fcb22157f3b5d1ea10786be955f2391375fcd43d6862c0c6dcb36b4ba2391` |
+| `evidence-private/run-digit-status-a4bwb8kh/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-digit-status-a4bwb8kh/identity.out` | `cb0b571f7f16fcb1f9b26a81dedee0268e1e0a6a5fb04111102b1c4685f3731a` |
+| `evidence-private/run-digit-status-a4bwb8kh/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-digit-status-a4bwb8kh/revision` | `c3f44d5a0b4de495d5d63ecc9694df69526e8a79479dc1c48caa714c98bc642c` |

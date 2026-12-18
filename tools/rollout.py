@@ -50,7 +50,7 @@ LIBS={'host.so':'c54ee502d0d0b26d644a1987d5ebe4b321f6c8cb89406fe4c1c0539fc4ab26b
 STANDBY=('panel','power-check','power-dry')
 ICON_ACTIONS=('icon-status','icon-on','icon-off','icon-preview','icon-click-off','icon-click-on','icon-sample')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
-         'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status',*ICON_ACTIONS,
+         'repair-stream','dc-preflight','dc-live','digit-ready','digit-install','digit-status','digit-panel',*ICON_ACTIONS,
          'continue-review','gpu-inspect','gpu-repair','wifi-off','wifi-trial','observe-off','sensor-report','diagnose','offline-status','listen-only',
          'listen-boot','history','fault-log','blocked','orderly','recover-passive','standby-span',
          'resume-viewer','field-prepare','field-start','field-audit','bands-test','bands-start',*STANDBY,*field.VIEWS)
@@ -342,6 +342,21 @@ def icon_code(boot,action):
                      ICON=desktop.ICON,ACTION=action.split('-',1)[1])
 
 
+def isolated_panel(boot):
+    idle=r'''
+def read_state():
+    need(read('/sys/module/is_cis_s5krc1s/parameters/dvs_status')=='5 0 0000 0' and
+         read('/sys/module/fimc_is/parameters/e850_csi_crc_count')=='0' and
+         subprocess.check_output(['systemctl','show','e850-dvs.service','-p','ActiveState',
+                                  '--value'],text=True,timeout=4).strip()=='failed','failed service only')
+    return 'STOPPED',73
+'''
+    code=ICON_CHECK[:ICON_CHECK.index('def read_state():')]+idle+ICON_CHECK[ICON_CHECK.index('phase,generation=read_state()'):]
+    code=code[:code.index("if ACTION in ('on','off'")]+code[code.index("need(identity()==BOOT,'desktop changed')"):]
+    return user_code(desktop.DISPLAY.split("x=C.CDLL(")[0]+code,boot,CODES=viewer_files(),
+                     ICON=desktop.ICON,ACTION='preview')
+
+
 def desktop_origin(boot,release):
     if release==PINS['install'][1] and release not in (grepair.PRIOR,digit_update.OLD):
         origin=receipt('digit-install',digit_update.BOOT,release)
@@ -602,6 +617,7 @@ def checkall():
     digit_update.ready(True)
     digit_update.deploy(None,package,receipt,True,user_code,ssh,remote)
     digit_update.status(release,True)
+    compile(isolated_panel(boot),'hidden-panel','exec')
     grepair.deploy(None,package,receipt,True,user_code,ssh,remote)
     compile(user_code(dc_check.READY,boot,CODES=viewer_files(),ICON=desktop.ICON,DC=False),'ready','exec')
     recovery_trial(recovery.COLD,release,True)
@@ -759,7 +775,7 @@ def run(action,out):
     ov=action in ('replay','prepare','withdraw','rx','rehearse')
     cfg=options(action not in ('status','diagnose','history','field-audit'),
                 network=action in (*field.VIEWS,*ICON_ACTIONS,'diagnose','standby-span','dc-live',
-                                   'digit-ready','digit-install','digit-status'))
+                                   'digit-ready','digit-install','digit-status','digit-panel'))
     board=current(cfg,out,ov)
     if action=='history':
         prior=receipt('confirm',recovery.CURRENT,repair.OLD)['boot']
@@ -786,6 +802,10 @@ def run(action,out):
         result=grepair.inspect(False)
         print({k:v for k,v in result.items() if k not in ('boot','files','protection')},flush=True)
         need(result['ok'],'review GPU diagnostic')
+        return
+    if action=='digit-panel':
+        need(boot==digit_update.BOOT and board['active']['e850-dvs']=='failed','idle desktop')
+        print(json.loads(ssh(cfg,out,'panel',isolated_panel(boot))),flush=True)
         return
     if action=='digit-status':
         need(boot==digit_update.BOOT,'unexpected boot')
