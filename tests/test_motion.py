@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from random import Random
 import sys
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'tools/runtime')]
@@ -40,6 +41,27 @@ def directions(lib):
     assert [motion.polarity(*x) for x in [(0,0),(99,0),(60,40),(40,60),(59,41),(41,59)]]==[
         'low','low','on','off','mixed','mixed']
     print('DIRECTION_MOCK_PASS axes=4 zones=9 polarity=6 diagonal=1 reversal=1 loss=1')
+
+
+def packet_directions(lib):
+    # A compact moving patch traverses the decoder's band boundaries.
+    axes={'right':(1,0),'left':(-1,0),'down':(0,1),'up':(0,-1)}
+    def patch_events(name,phase,_actor,_rng):
+        i=round(phase*11)+3
+        dx,dy=axes[name]
+        x=448+dx*(i-8)*12
+        y=328+dy*(i-8)*16
+        return [(u,v,int(i>=9),2) for u in range(x,x+64,2) for v in range(y,y+64,8)]
+    with patch.object(scene,'cloud',patch_events),decoder.Parallel(lib) as parser:
+        model=motion.Motion(lib)
+        results=[model.step(frame) for buf in scene.stream(axes) for frame in parser.feed(buf)]
+        assert parser.metrics()['error']==0 and parser.metrics()['wraps']==1
+    for index,name in enumerate(axes):
+        run=results[index*24:(index+1)*24]
+        assert len(run)==24 and all(x['direction']=='none' for x in run[:4]+run[22:])
+        assert all(x['direction']==name for x in run[7:22])
+        assert [x['polarity'] for x in run[4:22]]==['on']*9+['off']*9
+    print('DIRECTION_PACKETS_PASS motion_windows=60 polarity_windows=72 bands=4 clock_wrap=1')
 
 
 def stressed(spatial,model,seed):
@@ -85,6 +107,7 @@ def stressed(spatial,model,seed):
 def main():
     lib=decoder.native(ROOT/'build/exercises/host.so')
     directions(lib)
+    packet_directions(lib)
     m=motion.Motion(lib)
     assert motion.predict(m.model,[20]*motion.DIM)==('uncertain',0.)
     for n in range(1,17):

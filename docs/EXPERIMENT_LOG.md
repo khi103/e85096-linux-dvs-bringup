@@ -1318,3 +1318,19 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `docs/REPORT_EVIDENCE_KO.md` | `157df71a7ffdffb7d52a6116fc2ca5653b12b6c0f00a42d15d2c6fa0ec6de262` |
 | `docs/STARTUP_KO.md` | `41a46428222ded025dc8ba1dadeebe36d9da46dec20388cad21c050cbc2ac89c` |
 | `README.md` | `d5c0b0ef4998f6f08bc96ba764a444d4ac75f8d2b365b1e5f846a4e0cf2a8f7c` |
+
+## 2026-12-18 12:33 KST · 합성 패킷에서 네 방향과 두 극성 대조
+
+- 64×64픽셀 영역의 위치를 60ms마다 좌우 12픽셀 또는 상하 16픽셀씩 바꾸고 아홉 구간마다 극성을 전환했다. 4분할 해독과 시각 순환 1회를 거쳤다. 방향별 처음 세 구간과 정지 구간을 제외하고 4×15구간의 방향, 4×18구간의 극성이 모두 일치했다. 테스트에서만 입력 생성기를 교체했고 실제 영상·인물·정답을 사용하지 않았다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tests/test_motion.py` | `a4a5c71025b0cc803cc31202855526bd5950d473859c5fd7311b22c55df0ed7d` |
+| `tools/scene.py` | `7b74c031b21bea9f5771b307296201f31bee69e244c92f7758107e04c1f0e89f` |
+| `tools/runtime/decoder.py` | `ce657e14c1c36f6de58fead573cd6e5f6fbb77b3c12b03e4dbeb9c2b6a623ca4` |
+| `tools/runtime/motion.py` | `bf3a0908fe36c4b6d11322fe4d9b3fff58e3401cc95122000817db784c24abe1` |
+| `tools/runtime/events.c` | `f86a8a17bb72ed85d457fae49a515c49a0144090d99c05984daeb195a3ac08fc` |
+| `tools/runtime/track.c` | `464b64e44c9814e3a46b46ff344548a1e360964f8b2b6bed1c971c54751d8fe5` |
+| `build/exercises/host.so` | `e11636bfe1bbcd4b96158fa4cad9c7e78bceecb94fdff19c9e103107dae826d1` |
+| `build/r52c-packet-directions.log` | `c816926b0deb01ebfe514c26f191cb36fd74856c2a81300fc57b5d17d9f1fc85` |
+| `docs/ANALYSIS_KO.md` | `778ead28731bdd483c67722f59b9c2f9d8bf55b70fecaf2d8ff2c4b43afc72cb` |
