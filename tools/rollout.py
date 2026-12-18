@@ -29,6 +29,7 @@ import hardware_trial as trial
 import observe_ov
 import pipeline
 import registration
+import recovery
 import sensor_report
 import shutdown_observer
 from profile_dtb import need
@@ -45,7 +46,7 @@ LIBS={'host.so':'5089208935261323b985ebcfc72e0654fdd667dda7401faa27f0761a1d17cb7
 STANDBY=('panel','power-check','power-dry')
 ACTIONS=('check','replay','rx','prepare','withdraw','rehearse','status','confirm','review','correct',
          'continue-review','observe-off','sensor-report','diagnose','offline-status','listen-only',
-         'listen-boot','history','standby-span',*STANDBY,*field.VIEWS)
+         'listen-boot','history','recover-passive','standby-span',*STANDBY,*field.VIEWS)
 SHARED=(*bundle.COMMON,'events.so','samples.gz','device_health.py')
 
 
@@ -278,7 +279,8 @@ def read_report(board,release,out):
 def standby(action,board,release,cfg,out):
     boot=board['boot']
     confirm=receipt('confirm',boot,release)
-    need(action in STANDBY and confirm['phase']=='READY' and confirm['generation']==6 and
+    need(action in STANDBY and confirm['phase']=='READY' and
+         confirm['generation']==(11 if boot==recovery.CURRENT else 6) and
          all(v=='active' for v in board['active'].values()) and
          set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},'unverified standby')
     if action=='panel':
@@ -356,6 +358,7 @@ def checkall():
     previous={'token':'0'*16,'proof':'0'*64}
     release=PINS['install'][1]
     offline(boot,release,True)
+    recovery.probe(release,True)
     for mode in ('replay','prepare','withdraw'):
         transfer(mode,None,None,boot,True)
     trial.receiver_test(None,boot,True)
@@ -431,7 +434,15 @@ def run(action,out):
     boot=board['boot']
     release=PINS['install'][1]
     result=dict(boot=boot,ok=True,release=release)
-    if action=='observe-off':
+    if action=='recover-passive':
+        recovery.evidence(board,receipt('confirm',recovery.PREVIOUS,release),
+                          receipt('status',boot),release)
+        result=recovery.probe(release,False)
+        acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())
+        print(result,flush=True)
+        need(result['ok'] and result['phase']=='TESTED','passive recovery incomplete')
+        result['release']=release
+    elif action=='observe-off':
         for source in ('confirm','power-check','power-dry','view-ready'):
             receipt(source,boot,release)
         need(all(v=='active' for v in board['active'].values()) and
@@ -474,7 +485,12 @@ def run(action,out):
         confirm=action=='confirm'
         original=''
         corrected=False
-        if confirm:
+        recovered=confirm and boot==recovery.CURRENT
+        if recovered:
+            replay=receipt('recover-passive',boot,release)
+            need(replay['phase']=='TESTED' and replay['generation']==10,'fresh trial needed')
+            original=recovery.PREVIOUS
+        elif confirm:
             try:
                 original=receipt('rehearse',release=release)['boot']
             except ValueError:
@@ -482,10 +498,11 @@ def run(action,out):
                 need(change['prior']==registration.INITIAL,'repair origin')
                 original=receipt('rehearse',release=change['prior'])['boot']
                 corrected=True
+        if confirm:
             need(boot!=original and all(v=='active' for v in board['active'].values()) and
                  set(board['modules'])=={'fimc_is','is_cis_s5krc1s','e850_dvs_ports'},
                  'unexpected postboot profile')
-        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected)
+        result=trial.postboot(boot,original,release,decoder.CALIBRATION,confirm,False,corrected,recovered)
         if confirm:
             result['release']=release
         acm.save(out,'outcome.json',(json.dumps(result,sort_keys=True)+'\n').encode())

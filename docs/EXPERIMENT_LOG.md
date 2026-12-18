@@ -679,3 +679,25 @@ WSL에서 [드라이버 후보](DRIVER_KO.md)를 조립했다. 이 구간에는 
 | `evidence-private/run-listen-boot-d4jr1qph/receiver.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `evidence-private/run-listen-boot-d4jr1qph/revision` | `7fda8bbee3e9adfb5126a0a1ebd387bc31e983aff6b06ba200fb3b07e312f9e1` |
 | `evidence-private/run-listen-boot-d4jr1qph/serial.uart` | `d6a5510db096e3d774786e27abc199621d7e050f83eff4b3bd057460ba6f2452` |
+
+## 2026-12-18 10:17~10:20 KST · 직전 WLBT 장애 확인 및 현장 재검사 준비
+
+- 직전 DSS SEQ 2에서 5765초에 WLBT CR4 → PERI 읽기와 쓰기 DECERR, ITMON err_decerr의 s2d 처리와 WDT 부재 패닉을 확인했다. [생성 소스](https://github.com/khi103/e85096-linux-dvs-bringup/blob/main/tools/recovery.py)의 대조 입력은 비공개다. 원인은 아직 미확정이다. 기동 후 보호를 재검사하고 센서 무전원 상태만 다룬다.
+- UART와 DSS 지문, 직전 READY 및 실제 HOLD를 대조해서 지난 부팅을 기준으로 수동 TRIAL만 재발행한다. 현재 부팅에서 TESTING 9, TESTED 10이 검증된 경우에만 READY 11을 별도 확인한다. 호스트에서 5개 변조를 거부했다. 프로필과 서비스 파일을 수정하지 않는다.
+
+| 파일 | SHA-256 |
+| --- | --- |
+| `tools/rollout.py` | `fc6102c72fda3413cd761401b7137e407d5ebf4073e7d326c64727102717944c` |
+| `tools/hardware_trial.py` | `b962a6c2fc621710bf0f817b7e9666f4c53085c5acf5d96664e28f28960d6b4c` |
+| `tools/recovery.py` | `93a207a3294c69942518bc1c780d1489effb37defa24f3a436b55dfb709da578` |
+| `evidence-private/run-history-ppj98j_w/identity.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-history-ppj98j_w/identity.out` | `5f0792112e1594d41f885082d19f114dffbcbc085e930dd469277fe73f0d90e5` |
+| `evidence-private/run-history-ppj98j_w/identity.py` | `744404a26042463ae9c1dbcec703158c4d4bb0e0c17a4f6d605808bdbe4c5935` |
+| `evidence-private/run-history-ppj98j_w/last.kmsg` | `517663dd3b6634f167d18805d71e2033d0f6d36d8c915a72c1dd94fb2cb4d788` |
+| `evidence-private/run-history-ppj98j_w/previous.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `evidence-private/run-history-ppj98j_w/previous.out` | `1ea82c592bd329d11ea6a0cc9c74c48dc1f46d69067e322e3c4fcd40bca0d317` |
+| `evidence-private/run-history-ppj98j_w/previous.py` | `8b1687eb61f186442144b5b9d239e45b88a13829fe9a2452831b7d6ed2ee20cd` |
+| `evidence-private/run-history-ppj98j_w/revision` | `20a8f767cf6099412e402ae4b82c7dfc04d7b0e52235cf3e8670ec59fc4fde72` |
+| `evidence-private/run-status-bett7sf3/success.json` | `dc14680073fe67f299138c57a785b7f6ce179792a48ad4e0940a69a303ffb72b` |
+| `evidence-private/dvs-status-ryhadyhj/target.py` | `cd5561550960d60a0f5fd87a6c4d575fa565e3a200f388f772904033711b0aec` |
+| `evidence-private/dvs-status-ryhadyhj/result.json` | `5151b11673e846f696a91db7a9d911726c8aa6917694f4bbd6d2e26d120defd2` |
